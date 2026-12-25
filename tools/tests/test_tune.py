@@ -41,6 +41,13 @@ def test_scattered_results_do_not_count_as_better():
     assert tune.clearly_better([0.80, 0.85, 0.82], [1.07, 1.28, 1.02])
 
 
+def test_notices_a_bump_but_not_a_commanded_turn():
+    turning = [tick(turn=1.5 * (i >= 100), yaw=min(86, max(0, i - 100) * 1.7)) for i in range(300)]
+    assert not tune.bumped(turning)
+    hit = [tick(yaw=0 if i < 200 else -137) for i in range(300)]
+    assert tune.bumped(hit)
+
+
 def test_the_plan_finds_the_effect_of_each_parameter():
     trials = tune.plan()
     assert len(trials) == 24

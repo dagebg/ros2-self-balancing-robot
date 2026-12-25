@@ -66,6 +66,9 @@ METRICS = {
     "curve_error": (1, 0.05),
     "curve_shake": (1, 4.0),
 }
+YAW_KICK = (
+    90.0  # [deg/s] in 0.1 s without a turn command. Clean trials stay below 52, bumps above 130.
+)
 SAFE_TILT, SAFE_SHAKE = 16.0, 130.0  # [deg], [deg/s] rms: go back to the good values at once
 
 
@@ -75,6 +78,10 @@ class Stopped(Exception):
 
 class Fallen(Exception):
     """The robot is not balancing any more."""
+
+
+class Bumped(Exception):
+    """The robot got stuck or hit something: the trial says nothing about the parameters."""
 
 
 def rms(values):
@@ -105,6 +112,15 @@ def speeds(ticks, window=8):
         span = max(1, min(i, window)) * TICK
         result.append(METRES_PER_COUNT * counts / 2 / span + 0.040 * math.radians(tick["rate"]))
     return result
+
+
+def bumped(ticks):
+    """True if something turned the robot although the turn command had not changed for 0.3 s."""
+    return any(
+        ticks[i]["turn"] == ticks[i - 30]["turn"] == ticks[i - 60]["turn"]
+        and abs(ticks[i]["yaw"] - ticks[i - 20]["yaw"]) > YAW_KICK
+        for i in range(60, len(ticks))
+    )
 
 
 def fast_part(values, window=50):
@@ -439,9 +455,9 @@ class Tuner:
                     break
                 ticks.setdefault(part, []).extend(new)
         metrics = evaluate(ticks, parameters) if stable else None
-        self.session.add_trial(
-            {"time": time.time(), "note": note, "parameters": parameters, "metrics": metrics}
-        )
+        hit = bumped(self.live)
+        entry = {"time": time.time(), "note": note, "parameters": parameters, "metrics": metrics}
+        self.session.add_trial({**entry, "bumped": True} if hit else entry)
         if not stable:
             self.robot.send("drive 0 0")
             self.active = {}
@@ -449,6 +465,8 @@ class Tuner:
             self.run_for(2.0)
         self.come_back()
         self.session.save()
+        if hit:
+            raise Bumped
         return metrics
 
     # --- procedure ----------------------------------------------------------------------------
@@ -462,11 +480,13 @@ class Tuner:
                 if self.state != "2":
                     self.start()
                 return action()
+            except Bumped:
+                self.voice.say("Hängengeblieben. Ich wiederhole den Durchgang.", wait=False)
             except Fallen:
                 self.session.save()
                 self.state = "0"
                 self.voice.say("Umgekippt. Die Daten sind gesichert.", wait=True)
-                if self.on_fall():
+                if self.on_fall() and not bumped(self.live):
                     return None
             except OSError as error:
                 self.session.save()
@@ -510,8 +530,10 @@ class Tuner:
     def screen(self):
         """Runs the plan. Every sixth trial is a check with the current values."""
         state, trials = self.session.state, plan()
-        while len(state["runs"]) < len(trials):
-            number = len(state["runs"])
+        runs = state["runs"]
+        for number in range(len(trials)):
+            if number < len(runs) and runs[number] != "redo":
+                continue
             if number % 6 == 0 and len(state["references"]) <= number // 6:
                 state["references"].append(self.reference())
                 self.session.save()
@@ -522,7 +544,7 @@ class Tuner:
             }
             note = f"Plan {number + 1}"
             metrics = self.measure({**state["best"], **values}, ALL_PARTS, note, may_fall=True)
-            state["runs"].append(metrics)
+            runs[number : number + 1] = [metrics]
             self.session.save()
 
     def choose(self):
