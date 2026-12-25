@@ -4,6 +4,10 @@ A two-wheeled robot that stands up from the floor by itself, balances, drives an
 ESP32 closes the balance loop at 200 Hz, a Raspberry Pi 4 runs ROS 2 Jazzy as the high-level layer,
 and a web app controls the robot from any browser.
 
+```{image} ../img/run_light.gif
+:alt: The robot stands up, takes a push, drives and lies down; its tilt is drawn below
+```
+
 - **Source:** [github.com/dagebg/ros2-self-balancing-robot](https://github.com/dagebg/ros2-self-balancing-robot)
 - **Changes:** {doc}`changelog` and {doc}`overview/roadmap`
 

@@ -14,8 +14,8 @@ and a web app in the browser controls it.
 **[Full documentation → dagebg.github.io/ros2-self-balancing-robot](https://dagebg.github.io/ros2-self-balancing-robot/)**
 
 <p align="center">
-  <img src="docs/img/robot_front.JPG" width="48%" alt="Robot, front" />
-  <img src="docs/img/robot_back.JPG" width="48%" alt="Robot, back" />
+  <img src="docs/img/robot_front.webp" width="49%" alt="The balancing robot from the front" />
+  <img src="docs/img/robot_side.webp" width="49%" alt="The balancing robot from the side" />
 </p>
 
 <picture>
