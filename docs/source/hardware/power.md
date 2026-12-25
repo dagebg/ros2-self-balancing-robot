@@ -38,7 +38,7 @@ All grounds are common.
 
 - Feeding the Pi through the 5V header bypasses its USB-C input protection, which is why the
   rail is set slightly high (5.1 V) to cover cable losses.
-- The motor rail (11 V) stays below the 12 V rating of the N20 motors, but the firmware limits the
-  PWM duty cycle to 60 %: at full power the motors' noise breaks the WiFi connection and disturbs
-  the I2C bus.
+- The motor rail (11 V) stays below the 12 V rating of the N20 motors, but full power is
+  limited to bursts of 0.3 s and 60 % otherwise: held longer, the motors' noise breaks the WiFi
+  connection.
 - There is no battery-voltage measurement yet; see {doc}`known-issues`.

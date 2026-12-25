@@ -26,6 +26,10 @@ struct ControlConfig {
   bool left_encoder_inverted = false;
   bool right_encoder_inverted = false;
   float nominal_period = 0.005F;  ///< [s] expected time between ticks
+  /// Largest motor command after `max_boost_time` at more than that. Running the motors at full
+  /// power for longer makes so much electrical noise that the WiFi connection breaks.
+  float sustained_command = 1.0F;
+  float max_boost_time = 0.3F;  ///< [s]
   balance::BalanceConfig balance{};
   balance::SafetyConfig safety{};
   balance::GyroBiasEstimator::Config bias{};  ///< calibration window (default 2 s)
@@ -97,6 +101,7 @@ class ControlLoop {
   float last_right_angle_ = 0.0F;
   std::uint16_t max_tick_us_ = 0;
   bool overrun_ = false;
+  float boost_time_ = 0.0F;  ///< [s] recently spent above the sustained command
   balance::SafetyState last_state_ = balance::SafetyState::kDisarmed;
 };
 

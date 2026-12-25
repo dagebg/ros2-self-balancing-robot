@@ -103,6 +103,7 @@ app::ControlConfig makeControlConfig() {
   control.left_encoder_inverted = board::kLeftEncoderInverted;
   control.right_encoder_inverted = board::kRightEncoderInverted;
   control.nominal_period = static_cast<float>(kControlPeriodMs) * 1e-3F;
+  control.sustained_command = config::kSustainedMotorDuty / board::kMaxMotorDuty;
   return control;
 }
 

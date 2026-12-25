@@ -158,8 +158,12 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
     input.target_yaw_rate = command.link_alive ? command.angular : 0.0F;
     input.dt = dt;
     const balance::BalanceOutput result = controller_.update(input);
-    out.left = result.left;
-    out.right = result.right;
+    const bool boost =
+        std::max(std::fabs(result.left), std::fabs(result.right)) > config_.sustained_command;
+    boost_time_ = std::clamp(boost_time_ + (boost ? dt : -dt), 0.0F, config_.max_boost_time);
+    const float limit = boost_time_ < config_.max_boost_time ? 1.0F : config_.sustained_command;
+    out.left = std::clamp(result.left, -limit, limit);
+    out.right = std::clamp(result.right, -limit, limit);
     out.motors_enabled = true;
   }
 

@@ -52,10 +52,9 @@ inline constexpr MotorPins kRightMotor = config::kLeftMotorChannel == 0 ? kChann
 inline constexpr bool kLeftMotorInverted = config::kLeftMotorInverted == 1;
 inline constexpr bool kRightMotorInverted = config::kRightMotorInverted == 1;
 
-/// Largest PWM duty cycle: keeps the effective motor voltage at or below its rating and limits the
-/// motors' electrical noise.
+/// Largest PWM duty cycle: keeps the effective motor voltage at or below its rating.
 inline constexpr float kMaxMotorDuty =
-    std::min(config::kMaxMotorDuty, config::kMotorRatedVoltage / config::kMotorSupplyVoltage);
+    std::min(1.0F, config::kMotorRatedVoltage / config::kMotorSupplyVoltage);
 static_assert(kMaxMotorDuty > 0.0F, "motor voltages in robot_params.yaml must be positive");
 
 // --- Encoders -----------------------------------------------------------------------------------
