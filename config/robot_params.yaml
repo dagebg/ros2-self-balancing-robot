@@ -50,14 +50,15 @@ drivetrain:
     measured: true
     doc: Pulses per motor-shaft revolution on one encoder channel (before x4 decoding).
   motor_supply_voltage:
-    value: 11.5
+    value: 11.0
     unit: V
     measured: true
     doc: Voltage of the motor rail (U3 converter) feeding TB6612 VM.
+  # From the datasheet of the Waveshare DCGM-N20-12V-EN-200RPM.
   motor_rated_voltage:
-    value: 6.0
+    value: 12.0
     unit: V
-    measured: false
+    measured: true
     doc: Rated voltage of the N20 motors; limits the maximum PWM duty cycle.
 
 control:
@@ -84,19 +85,19 @@ link:
 
 wiring:
   left_motor_channel:
-    value: 0
+    value: 1
     unit: "-"
-    measured: false
+    measured: true
     doc: TB6612 channel driving the left wheel (0 = A, 1 = B); the other wheel uses the other one.
   left_motor_inverted:
     value: 0
     unit: "-"
-    measured: false
+    measured: true
     doc: 1 if a positive command turns the left wheel backwards.
   right_motor_inverted:
-    value: 1
+    value: 0
     unit: "-"
-    measured: false
+    measured: true
     doc: 1 if a positive command turns the right wheel backwards.
   left_encoder_connector:
     value: 6

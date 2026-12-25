@@ -38,6 +38,6 @@ All grounds are common.
 
 - Feeding the Pi through the 5V header bypasses its USB-C input protection, which is why the
   rail is set slightly high (5.1 V) to cover cable losses.
-- The motor rail (11.5 V) is higher than many N20 variants are rated for. Until the motor rating is
-  confirmed, the firmware limits the maximum PWM duty cycle (see the calibration guide).
+- The motor rail (11 V) stays below the 12 V rating of the N20 motors, so the firmware may use the
+  full PWM duty cycle.
 - There is no battery-voltage measurement yet; see {doc}`known-issues`.

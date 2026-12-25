@@ -24,10 +24,9 @@ inline constexpr float kGearRatio = 153.0F;
 /// Pulses per motor-shaft revolution on one encoder channel (before x4 decoding). [1]
 inline constexpr std::int32_t kEncoderPulsesPerMotorRev = 7;
 /// Voltage of the motor rail (U3 converter) feeding TB6612 VM. [V]
-inline constexpr float kMotorSupplyVoltage = 11.5F;
-/// Rated voltage of the N20 motors; limits the maximum PWM duty cycle. [V] PLACEHOLDER: not
-/// measured yet.
-inline constexpr float kMotorRatedVoltage = 6.0F;
+inline constexpr float kMotorSupplyVoltage = 11.0F;
+/// Rated voltage of the N20 motors; limits the maximum PWM duty cycle. [V]
+inline constexpr float kMotorRatedVoltage = 12.0F;
 
 // --- control -----------------------------------------------------------------------------------
 /// Rate of the balance control loop on the ESP32. [Hz]
@@ -41,12 +40,11 @@ inline constexpr std::int32_t kUartBaud = 460800;
 
 // --- wiring ------------------------------------------------------------------------------------
 /// TB6612 channel driving the left wheel (0 = A, 1 = B); the other wheel uses the other one. [-]
-/// PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kLeftMotorChannel = 0;
-/// 1 if a positive command turns the left wheel backwards. [-] PLACEHOLDER: not measured yet.
+inline constexpr std::int32_t kLeftMotorChannel = 1;
+/// 1 if a positive command turns the left wheel backwards. [-]
 inline constexpr std::int32_t kLeftMotorInverted = 0;
-/// 1 if a positive command turns the right wheel backwards. [-] PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kRightMotorInverted = 1;
+/// 1 if a positive command turns the right wheel backwards. [-]
+inline constexpr std::int32_t kRightMotorInverted = 0;
 /// Encoder connector of the left wheel (5 = J5, 6 = J6); the other wheel uses the other one. [-]
 inline constexpr std::int32_t kLeftEncoderConnector = 6;
 /// 1 if the left encoder counts down while the wheel turns forwards. [-]
