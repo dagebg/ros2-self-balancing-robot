@@ -23,8 +23,10 @@ on_pi() {
   sudo sed -i -E 's/console=(serial0|ttyAMA0|ttyS0),[0-9]+ ?//g' "$boot/cmdline.txt"
 
   if ! command -v docker >/dev/null; then
-    sudo apt-get update
-    sudo apt-get install -y docker.io docker-compose-v2
+    # A fresh Ubuntu installs updates in the background: wait for them, and ask no questions.
+    sudo apt-get -o DPkg::Lock::Timeout=600 update
+    sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+      apt-get -o DPkg::Lock::Timeout=600 install -y docker.io docker-compose-v2
   fi
   sudo usermod -aG docker,dialout "$USER"
   echo ROBOT_UART=/dev/ttyAMA0 >"$HOME/.env"
