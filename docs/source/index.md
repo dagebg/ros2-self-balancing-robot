@@ -1,12 +1,11 @@
 # ROS2 Self-Balancing Robot
 
-A two-wheeled, self-balancing differential-drive robot built from scratch: a 3D-printed chassis,
-an ESP32 running the real-time balance loop, and a Raspberry Pi 4 running ROS 2 Jazzy as the
-high-level layer, controlled from a browser.
+A two-wheeled robot that stands up from the floor by itself, balances, drives and lies down again. An
+ESP32 closes the balance loop at 200 Hz, a Raspberry Pi 4 runs ROS 2 Jazzy as the high-level layer,
+and a web app controls the robot from any browser.
 
 - **Source:** [github.com/dagebg/ros2-self-balancing-robot](https://github.com/dagebg/ros2-self-balancing-robot)
-- **Status:** software complete and verified in simulation; hardware bring-up next
-  ({doc}`overview/roadmap`).
+- **Changes:** {doc}`changelog` and {doc}`overview/roadmap`
 
 ## Where to start
 
@@ -15,7 +14,8 @@ high-level layer, controlled from a browser.
 | understand the system | {doc}`overview/architecture` |
 | see how it balances | {doc}`control` |
 | run it without hardware | {doc}`ros2/simulation` and {doc}`webapp` |
-| bring up the real robot | {doc}`hardware/bringup`, then {doc}`firmware/tuning` |
+| build and start the robot | {doc}`hardware/bringup`, {doc}`deployment/pi-setup`, {doc}`firmware/tuning` |
+| drive it | {doc}`webapp` or `tools/robot.py` ({doc}`firmware/tuning`) |
 | set up a development machine | {doc}`development/setup` |
 | know why things are the way they are | {doc}`development/adr/index` |
 

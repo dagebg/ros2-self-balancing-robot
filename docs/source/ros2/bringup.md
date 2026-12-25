@@ -32,8 +32,9 @@ At start-up the launch file logs every parameter in `robot_params.yaml` that is 
   `ros2 run teleop_twist_keyboard teleop_twist_keyboard` in a terminal.
 - **Browser:** the web app, through rosbridge.
 
-Arm first: `ros2 service call /robot_bridge/arm std_srvs/srv/SetBool "{data: true}"`, then hold the
-robot upright until it starts balancing.
+First let the robot stand up from its front edge:
+`ros2 service call /robot_bridge/stand_up std_srvs/srv/SetBool "{data: true}"`. With `false` it lies
+down again. `/robot_bridge/arm` starts it while somebody holds it upright.
 
 ## Parameters from robot_params.yaml
 

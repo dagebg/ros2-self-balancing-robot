@@ -35,7 +35,8 @@ With `restart: unless-stopped`, both containers come back after a reboot.
 - The web app is served at `http://<pi>:8080` and connects to rosbridge on port 9090.
 - The robot container uses host networking, so ROS 2 tools on other machines on the same network
   see its topics, and rosbridge listens on the Pi's own port 9090.
-- `ROBOT_UART=/dev/ttyAMA0 docker compose … up -d` selects another serial device.
+- `ROBOT_UART=/dev/ttyUSB0 docker compose … up -d` selects another serial device than
+  `/dev/ttyAMA0`.
 
 ## Building the images yourself
 

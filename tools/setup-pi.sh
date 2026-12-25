@@ -29,7 +29,7 @@ on_pi() {
       apt-get -o DPkg::Lock::Timeout=600 install -y docker.io docker-compose-v2
   fi
   sudo usermod -aG docker,dialout "$USER"
-  echo ROBOT_UART=/dev/ttyAMA0 >"$HOME/.env"
+  rm -f "$HOME/.env" # an earlier version of this script selected the serial port there
 }
 
 if [ "${1:-}" = "--on-pi" ]; then

@@ -1,7 +1,7 @@
 # Contributing
 
-This is a personal project, but it follows the workflow of a team project so that every change is
-reviewable and reproducible.
+Every change goes through a pull request with tests and documentation, so that it is reviewable and
+reproducible.
 
 ## Setup
 

@@ -1,4 +1,4 @@
-# ROS 2 Self-Balancing Differential-Drive Robot
+# ROS 2 Self-Balancing Robot
 
 ![ROS2](https://img.shields.io/badge/ROS2-Jazzy-blue?logo=ros)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus)
@@ -7,9 +7,9 @@
 [![Docs](https://github.com/dagebg/ros2-self-balancing-robot/actions/workflows/docs.yml/badge.svg)](https://dagebg.github.io/ros2-self-balancing-robot/)
 [![Docker images](https://github.com/dagebg/ros2-self-balancing-robot/actions/workflows/docker.yml/badge.svg)](https://github.com/dagebg/ros2-self-balancing-robot/actions/workflows/docker.yml)
 
-> A personal learning project: a two-wheeled self-balancing robot built from scratch, with an
-> ESP32 running the real-time balance loop, a Raspberry Pi 4 running ROS 2, and a 3D-printed
-> chassis. All while working on my master's thesis, so updates might come irregularly.
+A two-wheeled robot that stands up from the floor by itself, balances, drives from your phone and
+lies down again. An ESP32 closes the balance loop at 200 Hz, a Raspberry Pi 4 connects it to ROS 2,
+and a web app in the browser controls it.
 
 **[Full documentation → dagebg.github.io/ros2-self-balancing-robot](https://dagebg.github.io/ros2-self-balancing-robot/)**
 
@@ -17,6 +17,14 @@
   <img src="docs/img/robot_front.JPG" width="48%" alt="Robot, front" />
   <img src="docs/img/robot_back.JPG" width="48%" alt="Robot, back" />
 </p>
+
+| | |
+|---|---|
+| **Balance loop** | 200 Hz on a dedicated ESP32 core, sensors to motors in less than 5 ms |
+| **Standing up** | from lying on the floor to upright in about 0.2 s, without extra actuators |
+| **Lying down** | the motors brake the fall, so that it touches down softly |
+| **Driving** | up to 0.5 m/s, from a browser or phone, the keyboard, a gamepad or ROS 2 |
+| **Safety** | tilt cut-off, dead man's switch, sensor supervision and an independent motor stop |
 
 ## How it works
 
@@ -53,7 +61,7 @@ arms and tunes the robot through rosbridge.
   is upright in about 0.2 s; to lie down, it brakes its own fall with the motors.
 - **Tunes itself on the floor.** `tools/tune.py` compares parameters in repeated, interleaved trials
   and records all 200 control cycles per second over WiFi without gaps.
-- **Closed-loop tests before hardware.** A wheeled-inverted-pendulum model (Lagrangian dynamics,
+- **Closed-loop tests.** A wheeled-inverted-pendulum model (Lagrangian dynamics,
   DC-motor curve) with noisy, biased, delayed sensors checks balancing, push recovery and velocity
   tracking. The default gains keep it upright across ±30–40 % parameter error.
 - **A protocol that survives a noisy UART.** COBS framing, CRC-16 and version and enum
@@ -67,7 +75,25 @@ arms and tunes the robot through rosbridge.
 
 ## Quick start
 
-Everything except the hardware runs on a laptop. Requirements: Docker, Node.js, Python 3.
+### On the robot
+
+```bash
+# Firmware, over USB the first time and over WiFi afterwards
+cd firmware/esp32/robot-firmware && pio run -e esp32 -t upload
+
+# Raspberry Pi with a fresh Ubuntu Server 24.04: serial port, Docker, ROS 2 and the web app
+tools/setup-pi.sh user@robot-pi.local
+```
+
+Open `http://<pi>:8080` on a phone or computer, lay the robot on its front edge and press **Stand
+up**. Without the Pi, `tools/robot.py arm` does the same from the keyboard of any computer in the
+network. See the
+[tuning guide](https://dagebg.github.io/ros2-self-balancing-robot/firmware/tuning.html) for the first
+start.
+
+### In simulation
+
+Everything except the hardware runs on a laptop with Docker, Node.js and Python 3.
 
 ```bash
 # Simulation (Gazebo headless) with rosbridge published on port 9090
@@ -81,9 +107,6 @@ cd webapp && npm install && npm run dev
 
 All checks that CI runs can be run locally; see
 [Development environment](https://dagebg.github.io/ros2-self-balancing-robot/development/setup.html).
-
-On the robot: flash the firmware (`pio run -e esp32 -t upload` in `firmware/esp32/robot-firmware`)
-and start the Pi side with `docker compose -f docker/compose.yaml up -d`.
 
 ## Hardware
 
@@ -122,20 +145,9 @@ ros2-self-balancing-robot/
 ├── config/robot_params.yaml        single source of robot constants
 ├── docker/                         Pi images, dev container, compose file
 ├── docs/                           Sphinx + Doxygen documentation, ADRs
-├── tools/                          code generation, container and release helpers
+├── tools/                          driving, tuning and measuring, code generation, Pi setup
 └── mechanical_hardware/            CAD and KiCad schematics
 ```
-
-## Status
-
-| Area | State |
-|---|---|
-| Firmware, ROS 2 packages, web app, CI/CD, documentation | implemented and tested |
-| Balancing, driving, standing up and lying down | verified on the robot and in Gazebo with the firmware's own code |
-| Hardware bring-up | done: constants measured, controller tuned on the robot, driven from the web app |
-
-The [roadmap](https://dagebg.github.io/ros2-self-balancing-robot/overview/roadmap.html) and
-[changelog](CHANGELOG.md) track progress.
 
 ## License
 

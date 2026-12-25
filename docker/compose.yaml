@@ -11,7 +11,7 @@ services:
     network_mode: host
     ipc: host
     devices:
-      - ${ROBOT_UART:-/dev/serial0}:/dev/serial0
+      - ${ROBOT_UART:-/dev/ttyAMA0}:/dev/serial0
     command: ["ros2", "launch", "robot_bringup", "robot.launch.py", "port:=/dev/serial0"]
     restart: unless-stopped
 

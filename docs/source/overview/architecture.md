@@ -36,7 +36,7 @@ flowchart LR
 
 | Layer | Hardware | Software |
 |---|---|---|
-| Development | Fedora desktop, MacBook | Build, flash, SSH, RViz, web app |
+| Development | Linux or macOS computer | Build, flash, tune, RViz, web app |
 | High level | Raspberry Pi 4 Model B 4 GB | Ubuntu Server 24.04, ROS 2 Jazzy |
 | Real time | ESP32 DevKitC V4 (AZ-Delivery) | Arduino-ESP32 + FreeRTOS, C++17 |
 | Actuation | TB6612FNG, 2× N20 motors with Hall encoders | Firmware motor + encoder drivers |
@@ -67,8 +67,6 @@ See {doc}`../hardware/index` for the bill of materials, pinout and power system.
 | Link | Transport | Purpose |
 |---|---|---|
 | Pi ↔ ESP32 | UART (Pi GPIO14/15 ↔ ESP32 UART0) | Commands, telemetry, logs |
-| ESP32 → dev PC | WiFi SoftAP + telnet (port 23) | Debug log stream |
-| Fedora PC ↔ Pi | Direct Ethernet with NAT | SSH and internet during development, see {doc}`../deployment/networking` |
+| ESP32 ↔ computer | WiFi, telnet (port 23) | Logs, 200 Hz recording, driving and tuning without the Pi |
+| Computer ↔ Pi | WiFi, SSH | Set-up and updates, see {doc}`../deployment/networking` |
 | Browser ↔ Pi | WebSocket (rosbridge) | Web app control panel |
-
-Status of each piece is tracked in the {doc}`roadmap`.

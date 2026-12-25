@@ -21,8 +21,7 @@ npm run dev            # http://localhost:5173
 ```
 
 By default the app connects to `ws://<page host>:9090`; point it elsewhere with a query parameter,
-for example `http://localhost:5173/?ros=ws://10.42.0.100:9090` for the robot on the development
-network, or `?ros=ws://localhost:9090` for the simulation:
+for example `http://localhost:5173/?ros=ws://robot-pi.local:9090` for the robot, or `?ros=ws://localhost:9090` for the simulation:
 
 ```bash
 ROS_DOCKER_ARGS="-p 9090:9090" tools/ros-docker.sh \
