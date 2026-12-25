@@ -82,7 +82,7 @@ void stopMotors() {
 void printHelp() {
   g_log.info(
       "commands: i = IMU report, a / b = test motor channel A / B, "
-      "e = watch encoders 20 s, s = stop motors, h = help");
+      "e = watch encoders 60 s, s = stop motors, h = help");
   g_log.info("motor tests spin the wheels: put the robot on a stand first");
 }
 
@@ -149,10 +149,10 @@ void testChannel(drivers::HBridgeChannel& channel, const char* name) {
 }
 
 void watchEncoders() {
-  g_log.info("turn a wheel by hand; counting for 20 s");
+  g_log.info("turn a wheel by hand; counting for 60 s");
   const std::int32_t j5_start = g_count_j5.total();
   const std::int32_t j6_start = g_count_j6.total();
-  for (int i = 0; i < 40; ++i) {
+  for (int i = 0; i < 120; ++i) {
     waitMs(500);
     g_log.info("J5 %+ld  J6 %+ld", static_cast<long>(g_count_j5.total() - j5_start),
                static_cast<long>(g_count_j6.total() - j6_start));

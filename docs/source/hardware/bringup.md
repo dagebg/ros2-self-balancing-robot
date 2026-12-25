@@ -22,7 +22,7 @@ same network and press `h` and Enter for the command list.
 |---|---|
 | `i` | Initialize both IMUs and print five samples each, in sensor and body axes |
 | `a`, `b` | Drive TB6612 channel A or B at 30 % of the maximum duty for 1 s in each direction and report the counts of both encoder connectors |
-| `e` | Print both encoder counts for 20 s while you turn a wheel by hand |
+| `e` | Print both encoder counts for 60 s while you turn a wheel by hand |
 | `s` | Stop and disable the motors |
 
 ## 2. Motors and encoders → `wiring`
