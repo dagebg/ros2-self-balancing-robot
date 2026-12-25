@@ -7,17 +7,17 @@
 
 namespace robot::balance::sim {
 
-/// Physical parameters. Defaults mirror the placeholder values in config/robot_params.yaml plus
-/// estimates for an N20 100 RPM gear motor driven at its rated voltage.
+/// Physical parameters. Defaults mirror config/robot_params.yaml plus the datasheet values of the
+/// motors (12 V, 1.2 kg cm, 200 RPM) scaled to the 11 V motor rail.
 struct PendulumParams {
-  float body_mass = 0.9F;         ///< [kg] without wheels
-  float com_height = 0.08F;       ///< [m] centre of mass above the axle
-  float body_inertia = 0.0025F;   ///< [kg m^2] about the centre of mass, pitch axis
-  float wheel_radius = 0.0325F;   ///< [m]
-  float wheel_mass = 0.03F;       ///< [kg] per wheel
-  float track_width = 0.15F;      ///< [m]
-  float stall_torque = 0.15F;     ///< [N m] per motor at full command
-  float no_load_speed = 10.5F;    ///< [rad/s] wheel speed at full command (100 RPM)
+  float body_mass = 0.8F;         ///< [kg] without wheels
+  float com_height = 0.055F;      ///< [m] centre of mass above the axle
+  float body_inertia = 0.002F;    ///< [kg m^2] about the centre of mass, pitch axis
+  float wheel_radius = 0.04F;     ///< [m]
+  float wheel_mass = 0.05F;       ///< [kg] per wheel
+  float track_width = 0.28F;      ///< [m]
+  float stall_torque = 0.11F;     ///< [N m] per motor at full command
+  float no_load_speed = 19.0F;    ///< [rad/s] wheel speed at full command (183 RPM)
   float rolling_damping = 0.05F;  ///< [N s/m] lumped rolling and bearing losses
   float yaw_damping = 0.002F;     ///< [N m s] lumped scrubbing losses when turning
 };

@@ -181,7 +181,8 @@ struct Variant {
 
 class RobustnessTest : public ::testing::TestWithParam<Variant> {};
 
-// The real robot's parameters are not measured yet; the default gains must cope with a range.
+// The centre of mass is only estimated and the motors vary; the default gains must cope with a
+// range.
 TEST_P(RobustnessTest, DefaultGainsBalanceDespiteParameterError) {
   const Variant v = GetParam();
   rb::sim::PendulumParams params;

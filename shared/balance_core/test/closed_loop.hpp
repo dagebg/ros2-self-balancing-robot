@@ -20,7 +20,7 @@ struct SensorModel {
   float gyro_bias_z = -0.01F;      ///< [rad/s]
   float gyro_noise = 0.003F;       ///< [rad/s] standard deviation
   float accel_noise = 0.05F;       ///< [m/s^2] standard deviation
-  float counts_per_rev = 4200.0F;  ///< encoder counts per wheel revolution (x4)
+  float counts_per_rev = 4284.0F;  ///< encoder counts per wheel revolution (x4)
   unsigned seed = 1;
 };
 

@@ -7,16 +7,17 @@
 namespace robot::config {
 
 // --- geometry ----------------------------------------------------------------------------------
-/// Radius of the drive wheels, including the tyre. [m] PLACEHOLDER: not measured yet.
-inline constexpr float kWheelRadius = 0.0325F;
-/// Distance between the contact points of the two wheels. [m] PLACEHOLDER: not measured yet.
-inline constexpr float kTrackWidth = 0.15F;
-/// Height of the centre of mass above the wheel axle. [m] PLACEHOLDER: not measured yet.
-inline constexpr float kComHeight = 0.08F;
-/// Total mass of the robot without the wheels. [kg] PLACEHOLDER: not measured yet.
-inline constexpr float kBodyMass = 0.9F;
-/// Mass of one wheel including its tyre. [kg] PLACEHOLDER: not measured yet.
-inline constexpr float kWheelMass = 0.03F;
+/// Radius of the drive wheels, including the tyre. [m]
+inline constexpr float kWheelRadius = 0.04F;
+/// Distance between the contact points of the two wheels. [m]
+inline constexpr float kTrackWidth = 0.28F;
+/// Height of the centre of mass above the wheel axle. Estimated from the parts, about +-15 mm. [m]
+/// PLACEHOLDER: not measured yet.
+inline constexpr float kComHeight = 0.055F;
+/// Total mass of the robot without the wheels. [kg]
+inline constexpr float kBodyMass = 0.8F;
+/// Mass of one wheel including its tyre. [kg]
+inline constexpr float kWheelMass = 0.05F;
 
 // --- drivetrain --------------------------------------------------------------------------------
 /// Motor revolutions per wheel revolution. [1]
