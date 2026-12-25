@@ -35,6 +35,12 @@ def test_a_calmer_robot_gets_a_better_score():
     assert tune.score(trial(2.0), baseline) < tune.score(trial(8.0), baseline)
 
 
+def test_scattered_results_do_not_count_as_better():
+    # Scores of the same values on the real robot scatter from 1.02 to 1.28.
+    assert not tune.clearly_better([1.09, 1.06, 1.22], [1.07, 1.28, 1.02])
+    assert tune.clearly_better([0.80, 0.85, 0.82], [1.07, 1.28, 1.02])
+
+
 def test_a_session_continues_where_it_stopped(tmp_path, monkeypatch):
     monkeypatch.setattr(tune, "FOLDER", tmp_path)
     session = tune.Session(tmp_path / "2026-01-01_120000")

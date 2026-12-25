@@ -6,8 +6,9 @@ tools/tune.py --new     starts from the beginning
 tools/tune.py --measure only measures the current values
 
 Every trial stands, gets the same push from the motors, drives and turns. One parameter is changed
-at a time and only kept if two trials are better. All data is on disk at once (logs/tune/...): the
-raw recording, one line per trial and the state to continue from. Enter switches the robot off.
+at a time and only kept if three trials, taken in turns with the old value, are clearly better. All
+data is on disk at once (logs/tune/...): the raw recording, one line per trial and the state to
+continue from. Enter switches the robot off.
 """
 
 import argparse
@@ -43,7 +44,8 @@ SEARCH = {
     "yaw_ki": (0.1, 1.5, 1.5),
 }
 DRIVE_LEVELS = ((0.3, 0.6), (0.35, 0.8), (0.4, 1.0), (0.45, 1.2))  # max_vel, max_acc
-BETTER = 0.97  # a change must improve the score by this factor
+BETTER = 0.03  # a change must improve the score by at least this share
+BROKEN = 1.6  # a score this bad with the good values means that something came loose
 # Metric: (weight, smallest value that still counts as a difference)
 METRICS = {
     "stand_shake": (2, 1.0),  # [deg/s] rms of the pitch rate
@@ -156,6 +158,18 @@ def score(metrics, baseline):
         total += weight * max(value, floor) / max(baseline[name], floor)
         weights += weight
     return total / weights
+
+
+def mean(values):
+    return sum(values) / len(values)
+
+
+def clearly_better(new, old):
+    """True if the difference is larger than what the spread of the trials explains."""
+    spread = sum((v - mean(group)) ** 2 for group in (new, old) for v in group)
+    variance = spread / max(1, len(new) + len(old) - 2)
+    noise = math.sqrt(variance * (1 / len(new) + 1 / len(old)))
+    return mean(old) - mean(new) > max(BETTER * mean(old), noise)
 
 
 class Session:
@@ -422,9 +436,23 @@ class Tuner:
             state["baseline"] = {name: sum(r[name] for r in runs) / 2 for name in METRICS}
             self.session.save()
 
+    def scored(self, parameters, parts, note, may_fall=False):
+        metrics = self.measure(parameters, parts, note, may_fall)
+        return score(metrics, self.session.state["baseline"]) if metrics else math.inf
+
+    def reference(self, name, parts):
+        """The score of the best values so far, measured again and again because it varies."""
+        while True:
+            value = self.scored(self.session.state["best"], parts, f"{name}: bisher")
+            if value < BROKEN:
+                return value
+            self.robot.send("disarm")
+            self.state = "0"
+            self.voice.say("Plötzlich viel unruhiger. Bitte Räder und Kabel prüfen.", wait=True)
+
     def tune(self):
         state = self.session.state
-        for name, (smallest, largest, step) in SEARCH.items():
+        for name in SEARCH:
             if name in state["done"]:
                 continue
             self.voice.say(f"Ich prüfe {SPOKEN[name]}.")
@@ -433,42 +461,45 @@ class Tuner:
                 if name.startswith("yaw")
                 else ("stand", "push+", "push-", "drive")
             )
-            best = score(self.measure(state["best"], parts, f"{name}: bisher"), state["baseline"])
+            old = [self.reference(name, parts)]
             for up in (True, False):
                 improved = False
                 while True:
-                    value = state["best"][name]
-                    value = (
-                        (value + step if up else value - step)
-                        if step < 1
-                        else (value * step if up else value / step)
-                    )
-                    if not smallest <= round(value, 5) <= largest:
+                    value = self.neighbour(name, up)
+                    if value is None:
                         break
-                    candidate = {**state["best"], name: round(value, 5)}
-                    results = []
-                    for _ in range(2):  # one lucky trial is not enough
-                        metrics = self.measure(
-                            candidate, parts, f"{name}={value:.4g}", may_fall=True
+                    candidate, new = {**state["best"], name: value}, []
+                    for _ in range(3):
+                        new.append(
+                            self.scored(candidate, parts, f"{name}={value:.4g}", may_fall=True)
                         )
-                        results.append(score(metrics, state["baseline"]) if metrics else math.inf)
-                        if results[-1] > best * BETTER:
-                            break
-                    mean = sum(results) / len(results)
-                    better = len(results) == 2 and mean < best * BETTER
+                        if mean(new) > 1.05 * mean(old):
+                            break  # not worth more trials
+                        old.append(self.reference(name, parts))
+                    better = len(new) == 3 and clearly_better(new, old)
                     print(
-                        f"\r\033[K  {name} = {value:.4g}: Note {mean:.2f} (bisher {best:.2f})",
-                        end="",
+                        f"\r\033[K  {name} = {value:.4g}: "
+                        f"Note {mean(new):.2f} (bisher {mean(old):.2f})"
+                        + ("  -> übernommen" if better else "")
                     )
-                    print("  -> übernommen" if better else "")
                     if not better:
                         break
-                    state["best"], best, improved = candidate, mean, True
+                    state["best"], old, improved = candidate, new, True
                     self.session.save()
                 if improved:
                     break
             state["done"].append(name)
             self.session.save()
+
+    def neighbour(self, name, up):
+        """The next value to try, or None at the end of the range."""
+        smallest, largest, step = SEARCH[name]
+        value = self.session.state["best"][name]
+        if step < 1:
+            value += step if up else -step
+        else:
+            value *= step if up else 1 / step
+        return round(value, 5) if smallest <= round(value, 5) <= largest else None
 
     def faster(self):
         """Raises speed and acceleration as long as the robot follows cleanly."""
