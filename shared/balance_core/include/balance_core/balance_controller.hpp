@@ -19,7 +19,7 @@ struct BalanceConfig {
   // light pushes. Seven times higher pitch gains work on the WheeledPendulum model, but make the
   // real robot oscillate because of the play and friction in its gearboxes.
   PidGains pitch_gains{4.0F, 20.0F, 0.05F};    ///< pitch error [rad] -> motor command
-  PidGains velocity_gains{0.3F, 0.0F, 0.0F};   ///< velocity error [m/s] -> lean angle [rad]
+  PidGains velocity_gains{0.3F, 0.1F, 0.0F};   ///< velocity error [m/s] -> lean angle [rad]
   PidGains yaw_rate_gains{0.12F, 0.4F, 0.0F};  ///< yaw-rate error [rad/s] -> steering command
 
   float max_lean = degToRad(8.0F);     ///< [rad] largest lean the velocity loop may request

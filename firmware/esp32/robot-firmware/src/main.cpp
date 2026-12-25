@@ -137,6 +137,8 @@ std::array<RecordedTick, kRecordedTicks> g_recording{};
 std::atomic<int> g_recorded{0};
 std::atomic<std::uint32_t> g_last_tick_ms{0};
 std::atomic<bool> g_armed_by_telnet{false};
+std::atomic<float> g_drive_linear{0.0F};         ///< [m/s] used while armed by telnet
+std::atomic<float> g_drive_angular{0.0F};        ///< [rad/s]
 std::atomic<bool> g_stand_up{false};             ///< applies to the next arming by telnet
 std::atomic<std::uint32_t> g_last_telnet_ms{0};  ///< time of the last byte from the telnet client
 
@@ -215,8 +217,10 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
 
     const app::MotionTarget target = g_motion.read();
     const bool link_alive = target.received_any && start - target.last_rx_us < kLinkTimeoutUs;
-    const app::ControlOutput out =
-        g_control.step(frame, {target.linear, target.angular, link_alive});
+    const app::MotionCommand command =
+        g_armed_by_telnet ? app::MotionCommand{g_drive_linear, g_drive_angular, true}
+                          : app::MotionCommand{target.linear, target.angular, link_alive};
+    const app::ControlOutput out = g_control.step(frame, command);
     applyMotors(out);
     record(out);
     g_telemetry.publish({out.telemetry, out.primary_sample, out.secondary_sample});
@@ -251,6 +255,8 @@ void sendFromTelnet(const protocol::Message& message) {
 }
 
 void setArmedFromTelnet(bool armed) {
+  g_drive_linear = 0.0F;
+  g_drive_angular = 0.0F;
   g_armed_by_telnet = armed;
   sendFromTelnet(protocol::SetArmed{armed});
 }
@@ -282,6 +288,9 @@ void handleTelnetLine(const char* line) {
   } else if (command == "arm" || command == "standup") {
     g_stand_up = command == "standup";
     setArmedFromTelnet(true);
+  } else if (command == "drive" && fields == 3) {
+    g_drive_linear = kp;
+    g_drive_angular = ki;
   } else if (command == "dump") {
     dumpRecording();
   } else if (command == "pitch" && fields == 4) {
@@ -292,7 +301,8 @@ void handleTelnetLine(const char* line) {
     sendFromTelnet(protocol::SetGains{protocol::GainLoop::kYawRate, kp, ki, kd});
   } else {
     g_log.info(
-        "commands: arm, standup, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>, dump");
+        "commands: arm, standup, disarm (or just Enter), drive <m/s> <rad/s>, pitch|vel|yaw <kp> "
+        "<ki> <kd>, dump");
   }
 }
 

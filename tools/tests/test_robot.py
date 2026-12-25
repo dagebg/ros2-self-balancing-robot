@@ -49,6 +49,8 @@ class FakeRobot:
             *lines, buffer = buffer.split(b"\n")
             for line in lines:
                 self.commands.append(line.decode())
+                if line.startswith(b"drive"):
+                    continue
                 self.state = 2 if line in (b"arm", b"standup") else 0
                 client.sendall(b"INF arm/disarm: ok\r\n")
             client.sendall(
@@ -95,6 +97,17 @@ def test_enter_disarms(balancing):
     process.stdin.flush()
     assert process.wait(5) == 0
     assert robot.state == 0
+
+
+def test_arrow_keys_drive_and_space_stops(balancing):
+    robot, process = balancing
+    for keys in (b"\x1b[A\x1b[A", b"\x1b[D", b" "):
+        process.stdin.write(keys)
+        process.stdin.flush()
+        time.sleep(0.3)
+    drives = [command for command in robot.commands if command.startswith("drive")]
+    assert drives == ["drive0.050.00", "drive0.100.00", "drive0.100.50", "drive0.000.00"]
+    assert robot.state == 2
 
 
 def test_picking_it_up_disarms(balancing):

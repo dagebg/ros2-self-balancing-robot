@@ -3,6 +3,7 @@
 
 tools/robot.py arm      lets the robot balance until Enter, Ctrl-C or `disarm`. Lying on the edge of
                         its chassis it stands up by itself, otherwise hold it upright.
+                        Arrow keys: faster, slower, turn left, turn right. Space: stop.
 tools/robot.py disarm   switches the motors off, from any terminal
 
 `arm` has to keep running: the robot disarms when it does not hear from it for a second.
@@ -20,7 +21,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import termios
 import time
+import tty
 
 HOST = os.environ.get("ROBOT_HOST", "robot.local")
 PORT = int(os.environ.get("ROBOT_PORT", "23"))
@@ -30,6 +33,9 @@ STATUS = re.compile(r" state (\d) pitch\s+(\S+) deg rate\s+\S+ deg/s vel\s+(\S+)
 DISARMED, ARMED, BALANCING, FAULT = "0", "1", "2", "3"
 START_TILT = 3.0  # [deg] the firmware starts balancing within this
 LYING_TILT = (10.0, 34.0)  # [deg] range in which it can stand up by itself
+SPEED_STEP, SPEED_LIMIT = 0.05, 0.2  # [m/s] per key press
+TURN_STEP, TURN_LIMIT = 0.5, 1.5  # [rad/s] per key press, positive to the left
+DRIVE_TIME = 5.0  # [s] stops when no key was pressed for this long
 RUNAWAY_SPEED, RUNAWAY_TIME = 0.5, 0.5  # [m/s], [s] for example when the robot is picked up
 
 
@@ -90,10 +96,56 @@ class Robot:
         raise ConnectionError(f"Keine Antwort vom Roboter ({text})")
 
 
-def enter_pressed(watch):
-    if watch and select.select([sys.stdin], [], [], 0)[0]:
-        return sys.stdin.readline() != ""
-    return False
+KEYS = {b"\n": "off", b" ": "stop", b"A": "faster", b"B": "slower", b"C": "right", b"D": "left"}
+
+
+class Keyboard:
+    """Single key presses, without waiting for Enter. Restores the terminal at the end."""
+
+    def __enter__(self):
+        self.open = True
+        self.terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
+        if self.terminal:
+            tty.setcbreak(sys.stdin)
+        return self
+
+    def __exit__(self, *_):
+        if self.terminal:
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, self.terminal)
+
+    def pressed(self):
+        if not self.open or not select.select([sys.stdin], [], [], 0)[0]:
+            return []
+        data = os.read(sys.stdin.fileno(), 64)
+        self.open = data != b""
+        # An arrow key is ESC [ A or ESC O A.
+        found = re.findall(rb"\x1b[\[O]([ABCD])|([\n ])", data)
+        return [KEYS[arrow or other] for arrow, other in found]
+
+
+class Drive:
+    """Speed and turning rate that the arrow keys set in steps, so that curves are possible."""
+
+    def __init__(self, robot):
+        self.robot, self.speed, self.turn, self.last_key = robot, 0.0, 0.0, 0.0
+
+    def press(self, key):
+        speed = {"faster": SPEED_STEP, "slower": -SPEED_STEP}.get(key, 0.0)
+        turn = {"left": TURN_STEP, "right": -TURN_STEP}.get(key, 0.0)
+        if key == "stop":
+            self.set(0.0, 0.0)
+        elif speed or turn:
+            self.set(self.speed + speed, self.turn + turn)
+
+    def set(self, speed, turn):
+        self.speed = round(max(-SPEED_LIMIT, min(SPEED_LIMIT, speed)), 2)
+        self.turn = round(max(-TURN_LIMIT, min(TURN_LIMIT, turn)), 2)
+        self.last_key = time.monotonic()
+        self.robot.send(f"drive {self.speed:.2f} {self.turn:.2f}")
+
+    def stop_when_forgotten(self):
+        if (self.speed or self.turn) and time.monotonic() - self.last_key > DRIVE_TIME:
+            self.set(0.0, 0.0)
 
 
 def lies_still(robot, seconds=1.0):
@@ -105,7 +157,7 @@ def lies_still(robot, seconds=1.0):
     return LYING_TILT[0] < lowest and highest < LYING_TILT[1] and highest - lowest < 0.5
 
 
-def balance(robot, voice, stop):
+def balance(robot, voice, keyboard, stop):
     """Runs from arming to the end and returns the reason for the end."""
     robot.send("disarm")  # clears an old fault
     robot.wait_for("arm/disarm:")
@@ -117,16 +169,21 @@ def balance(robot, voice, stop):
     end = time.monotonic() + COUNTDOWN
     while time.monotonic() < end:  # keep the connection alive during the countdown
         robot.lines()
-        if stop() or enter_pressed(sys.stdin.isatty()):
+        if stop() or "off" in keyboard.pressed():
             return "Abgebrochen."
     robot.send("standup" if lying else "arm")
     if "ok" not in robot.wait_for("arm/disarm:"):
         return "Abgelehnt. Leg den Roboter kurz still hin und versuch es noch einmal."
 
     state, hint_time, fast_since, top_speed = ARMED, 0.0, None, 0.0
+    drive = Drive(robot)
     while True:
-        if stop() or enter_pressed(True):
+        keys = keyboard.pressed()
+        if stop() or "off" in keys:
             return "Aus."
+        for key in keys:
+            drive.press(key)
+        drive.stop_when_forgotten()
         for line in robot.lines():
             match = STATUS.search(line)
             if not match:
@@ -153,7 +210,8 @@ def balance(robot, voice, stop):
             elif now - fast_since > RUNAWAY_TIME:
                 return "Zu schnell. Aus."
             print(
-                f"\r\033[KNeigung {pitch:+5.1f} Grad   Tempo {speed:+.2f} m/s   ENTER = AUS ",
+                f"\r\033[KNeigung {pitch:+5.1f} Grad   Tempo {speed:+.2f} m/s   "
+                f"Ziel {drive.speed:+.2f} m/s {drive.turn:+.1f} rad/s   ENTER = AUS ",
                 end="",
             )
             sys.stdout.flush()
@@ -175,7 +233,8 @@ def arm(voice):
     robot = None
     try:
         robot = Robot()
-        reason = balance(robot, voice, lambda: bool(stopped))
+        with Keyboard() as keyboard:
+            reason = balance(robot, voice, keyboard, lambda: bool(stopped))
     except OSError as error:
         reason = f"{error}. Ohne Verbindung schaltet sich der Roboter nach einer Sekunde ab."
     finally:
