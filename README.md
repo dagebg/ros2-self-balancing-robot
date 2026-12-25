@@ -18,6 +18,13 @@ and a web app in the browser controls it.
   <img src="docs/img/robot_back.JPG" width="48%" alt="Robot, back" />
 </p>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/run_dark.gif" />
+  <img src="docs/img/run_light.gif" width="100%" alt="The robot stands up, takes a push, drives and lies down; its tilt is drawn below" />
+</picture>
+
+<p align="center"><em>One recorded run, to scale. The arrow shows the motor command.</em></p>
+
 | | |
 |---|---|
 | **Balance loop** | 200 Hz on a dedicated ESP32 core, sensors to motors in less than 5 ms |
