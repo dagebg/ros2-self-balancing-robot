@@ -709,6 +709,9 @@ def main():
                             "Fertig. Gleich schalte ich aus, bitte festhalten."
                         )
                     tuner.robot.send("disarm")
+                    tuner.active = {}
+                    tuner.use(session.state["best"])  # not the values of the last trial
+                    tuner.robot.wait_for(f"set {list(session.state['best'])[-1]}", 2.0)
                 except OSError:
                     pass
             session.save()
