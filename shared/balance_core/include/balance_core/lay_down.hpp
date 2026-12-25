@@ -4,20 +4,19 @@
 
 namespace robot::balance {
 
-/// Found by a search on 400 variants of the WheeledPendulum. The gains are not higher than what the
-/// real robot tolerates without oscillating.
+/// Found by a search on a model that was fitted to seven recorded landings of the real robot.
 struct LayDownConfig {
   float reverse_speed = 0.32F;    ///< [m/s] so that the motors have room to brake the fall
   float reverse_time = 0.7F;      ///< [s] including the acceleration
-  float lower_time = 0.32F;       ///< [s] from upright to the edge
+  float lower_time = 0.34F;       ///< [s] from the start of the lean to the edge
   float edge = degToRad(27.0F);   ///< [rad] pitch at which the robot rests on its front edge
   float margin = degToRad(2.0F);  ///< [rad] motors off this much earlier
-  float timeout = 0.62F;          ///< [s] motors off after this time in any case
-  float hold_command = 1.18F;     ///< motor command per sin(pitch) that carries the leaning body
-  float turn_command = 0.011F;    ///< motor command per rad/s^2 of planned pitch acceleration
-  float no_load_speed = 19.0F;    ///< [rad/s] wheel speed at full command
+  float timeout = 0.64F;          ///< [s] motors off after this time in any case
+  float hold_command = 0.3F;      ///< motor command per sin(pitch) that carries the leaning body
+  float turn_command = 0.0098F;   ///< motor command per rad/s^2 of planned pitch acceleration
+  float speed_command = 0.0375F;  ///< motor command per rad/s of wheel speed
   float pitch_gain = 5.0F;        ///< motor command per rad behind the planned pitch
-  float pitch_rate_gain = 0.06F;  ///< motor command per rad/s
+  float pitch_rate_gain = 0.1F;   ///< motor command per rad/s
 };
 
 /// Lays the balancing robot down on its front edge, the reverse of standing up: it drives
@@ -48,7 +47,8 @@ class LayDown {
 
   LayDownConfig config_;
   Phase phase_ = Phase::kOff;
-  float time_ = 0.0F;  ///< [s] in this phase
+  float time_ = 0.0F;         ///< [s] in this phase
+  float start_pitch_ = 0.0F;  ///< [rad] when the lowering began
   float command_ = 0.0F;
 };
 

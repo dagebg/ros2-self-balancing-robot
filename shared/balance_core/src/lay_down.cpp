@@ -17,6 +17,7 @@ void LayDown::update(float pitch, float pitch_rate, float wheel_rate, float dt) 
   if (phase_ == Phase::kReversing && time_ > config_.reverse_time) {
     phase_ = Phase::kLowering;
     time_ = 0.0F;
+    start_pitch_ = pitch;
   }
   if (phase_ != Phase::kLowering) {
     return;
@@ -25,17 +26,18 @@ void LayDown::update(float pitch, float pitch_rate, float wheel_rate, float dt) 
     phase_ = Phase::kDone;
     return;
   }
-  // Planned pitch: a smooth step from upright to the edge.
+  // Planned pitch: a smooth step from where it is now to the edge.
+  const float lean = config_.edge - start_pitch_;
   const float s = std::min(1.0F, time_ / config_.lower_time);
-  const float planned = config_.edge * s * s * (3.0F - 2.0F * s);
-  const float planned_rate = config_.edge * 6.0F * s * (1.0F - s) / config_.lower_time;
+  const float planned = start_pitch_ + lean * s * s * (3.0F - 2.0F * s);
+  const float planned_rate = lean * 6.0F * s * (1.0F - s) / config_.lower_time;
   const float planned_acceleration =
       time_ < config_.lower_time
-          ? config_.edge * 6.0F * (1.0F - 2.0F * s) / (config_.lower_time * config_.lower_time)
+          ? lean * 6.0F * (1.0F - 2.0F * s) / (config_.lower_time * config_.lower_time)
           : 0.0F;
   command_ = std::clamp(
       config_.hold_command * std::sin(planned) - config_.turn_command * planned_acceleration +
-          wheel_rate / config_.no_load_speed + config_.pitch_gain * (pitch - planned) +
+          config_.speed_command * wheel_rate + config_.pitch_gain * (pitch - planned) +
           config_.pitch_rate_gain * (pitch_rate - planned_rate),
       -1.0F, 1.0F);
 }
