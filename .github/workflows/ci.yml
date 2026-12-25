@@ -144,7 +144,7 @@ jobs:
           {
             echo '### Firmware size'
             echo '```'
-            pio run -e esp32 -t size | grep -E '^(RAM|Flash):'
+            pio run -e esp32 -t checkprogsize | grep -E '^(RAM|Flash):'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
