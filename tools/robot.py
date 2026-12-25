@@ -33,7 +33,7 @@ STATUS = re.compile(r" state (\d) pitch\s+(\S+) deg rate\s+\S+ deg/s vel\s+(\S+)
 DISARMED, ARMED, BALANCING, FAULT = "0", "1", "2", "3"
 START_TILT = 3.0  # [deg] the firmware starts balancing within this
 LYING_TILT = (10.0, 34.0)  # [deg] range in which it can stand up by itself
-DRIVE_SPEED, TURN_SPEED = 0.2, 1.5  # [m/s], [rad/s] while a key is held
+DRIVE_SPEED, TURN_SPEED = 0.3, 1.5  # [m/s], [rad/s] while a key is held
 REPEAT_TIME = 0.6  # [s] a key counts as held this long if the terminal does not report releases
 RUNAWAY_SPEED, RUNAWAY_TIME = 0.5, 0.5  # [m/s], [s] for example when the robot is picked up
 

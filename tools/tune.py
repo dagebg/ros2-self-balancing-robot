@@ -4,6 +4,7 @@
 tools/tune.py           starts, or continues the last unfinished session
 tools/tune.py --new     starts from the beginning
 tools/tune.py --measure only measures the current values
+tools/tune.py --duel pitch_kd=0.09 vel_kp=0.24     compares these values with the current ones
 
 Every trial stands, gets the same push from the motors, drives and turns. One parameter is changed
 at a time and only kept if three trials, taken in turns with the old value, are clearly better. All
@@ -29,8 +30,8 @@ METRES_PER_COUNT = 2 * math.pi * 0.040 / 4284
 FIELDS = ("pitch", "rate", "yaw", "left", "right", "left_ticks", "right_ticks", "speed", "turn")
 SCALES = (0.01, 0.1, 0.1, 0.001, 0.001, 1, 1, 0.001, 0.001)
 
-START = {"pitch_kp": 4.0, "pitch_ki": 20.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
-START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.0, "lean_ff": 1.0})
+START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
+START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04, "lean_ff": 1.0})
 START.update({"max_vel": 0.3, "max_acc": 0.6, "max_lean": math.radians(10), "yaw_acc": 6.0})
 # Parameter: (smallest, largest, step). A step below 1 is added, above 1 it is a factor.
 SEARCH = {
@@ -509,6 +510,36 @@ class Tuner:
             state["done"].append(name)
             self.session.save()
 
+    def duel(self, changes, rounds=5):
+        """Current and changed values in turns. Shows every metric, because the overall score hides
+        clear differences behind the metrics that scatter most."""
+        best, runs = self.session.state["best"], ([], [])
+        candidate = {**best, **changes}
+        for number in range(rounds):
+            self.voice.say(f"Runde {number + 1} von {rounds}.")
+            runs[0].append(self.measure(best, ALL_PARTS, "duel: bisher"))
+            metrics = self.measure(candidate, ALL_PARTS, "duel: neu", may_fall=True)
+            if metrics is None:
+                print("\r\033[K  Die neuen Werte sind nicht stabil.")
+                return
+            runs[1].append(metrics)
+        lines = [f"{'Messwert':14} {'bisher':>14} {'neu':>14}"]
+        for name in METRICS:
+            old, new = ([metrics[name] for metrics in side] for side in runs)
+            spread = [
+                math.sqrt(sum((v - mean(g)) ** 2 for v in g) / (len(g) - 1)) for g in (old, new)
+            ]
+            error = math.sqrt((spread[0] ** 2 + spread[1] ** 2) / rounds)
+            verdict = "etwa gleich"
+            if abs(mean(new) - mean(old)) > 2 * error:
+                verdict = "BESSER" if mean(new) < mean(old) else "schlechter"
+            lines.append(
+                f"{name:14} {mean(old):7.2f} ±{spread[0]:5.2f} "
+                f"{mean(new):7.2f} ±{spread[1]:5.2f}  {verdict}"
+            )
+        (self.session.folder / "report.txt").write_text("\n".join(lines) + "\n")
+        print("\r\033[K" + "\n".join(lines))
+
     def neighbour(self, name, up):
         """The next value to try, or None at the end of the range."""
         smallest, largest, step = SEARCH[name]
@@ -591,10 +622,11 @@ def main():
     )
     parser.add_argument("--new", action="store_true", help="do not continue an unfinished session")
     parser.add_argument("--measure", action="store_true", help="measure only, change nothing")
+    parser.add_argument("--duel", nargs="+", metavar="NAME=VALUE", help="compare with these values")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
 
-    folder = None if options.new or options.measure else Session.last_unfinished()
+    folder = None if options.new or options.measure or options.duel else Session.last_unfinished()
     if folder:
         print(f"Setze {folder.name} fort.")
     session = Session(folder or FOLDER / datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
@@ -603,12 +635,21 @@ def main():
     with Keyboard() as keyboard:
         tuner = Tuner(session, voice, keyboard)
         try:
-            tuner.baseline()
+            if options.duel:
+                changes = {
+                    name: float(value) for name, value in (c.split("=") for c in options.duel)
+                }
+                if not changes.keys() <= START.keys():
+                    raise Stopped(f"Unbekannter Wert, möglich sind: {', '.join(START)}")
+                session.state["finished"] = True  # nothing to continue
+                tuner.duel(changes)
+            else:
+                tuner.baseline()
             if options.measure:
                 session.state["finished"] = True
                 for name, value in session.state["baseline"].items():
                     print(f"\r\033[K{name:14} {value:8.2f}")
-            else:
+            elif not options.duel:
                 tuner.try_candidates()
                 tuner.tune()
                 tuner.faster()

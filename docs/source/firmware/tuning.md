@@ -34,7 +34,7 @@ defaults live in `BalanceConfig` in `shared/balance_core`. Tune from the inside 
 |---|---|---|---|
 | Pitch $K_p$ | 4 | the robot oscillates quickly (several Hz) | back off by a third |
 | Pitch $K_d$ | 0.05 | oscillation is damped and it feels "stiff" | stop before motor buzz or jitter |
-| Pitch $K_i$ | 20 | a constant lean offset disappears | keep small; too much causes slow rocking |
+| Pitch $K_i$ | 26 | a constant lean offset disappears | keep small; too much causes slow rocking |
 | Velocity $K_p$ | 0.3 | the robot holds its position under small pushes | back off if it starts to rock slowly |
 | Velocity $K_i$ | 0.1 | it returns to rest without creeping | too much causes slow oscillation |
 | Yaw rate $K_p$, $K_i$ | 0.12, 0.4 | turns follow the command | reduce if turning upsets balance |

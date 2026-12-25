@@ -107,7 +107,7 @@ def test_drives_while_a_key_repeats_and_then_stands_still(balancing):
     process.stdin.write(b"\x1b[A")
     process.stdin.flush()
     time.sleep(1.0)
-    assert robot.drives() == ["0.20 0.00", "0.00 0.00"]
+    assert robot.drives() == ["0.30 0.00", "0.00 0.00"]
     assert robot.state == 2
 
 
@@ -130,8 +130,8 @@ def test_holding_and_releasing_several_keys(tmp_path):
         os.write(master, keys)
         time.sleep(0.8)  # longer than a key counts as held without release events
     assert robot.drives() == [
-        "0.20 0.00",  # forwards
-        "0.20 1.50",  # curve to the left
+        "0.30 0.00",  # forwards
+        "0.30 1.50",  # curve to the left
         "0.00 1.50",  # turns on the spot
         "0.00 0.00",
         "0.00 -1.50",

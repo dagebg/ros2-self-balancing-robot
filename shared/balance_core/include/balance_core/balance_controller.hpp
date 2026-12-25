@@ -15,22 +15,21 @@ namespace robot::balance {
 enum class Loop : std::uint8_t { kPitch = 0, kVelocity = 1, kYawRate = 2 };
 
 struct BalanceConfig {
-  // Pitch and velocity gains were tuned on the robot: it stands freely for 30 s and recovers from
-  // light pushes. Seven times higher pitch gains work on the WheeledPendulum model, but make the
-  // real robot oscillate because of the play and friction in its gearboxes.
-  PidGains pitch_gains{4.0F, 20.0F, 0.05F};    ///< pitch error [rad] -> motor command
+  // Tuned on the robot with tools/tune.py. Seven times higher pitch gains work on the
+  // WheeledPendulum model, but make the real robot oscillate.
+  PidGains pitch_gains{4.0F, 26.0F, 0.05F};    ///< pitch error [rad] -> motor command
   PidGains velocity_gains{0.3F, 0.1F, 0.0F};   ///< velocity error [m/s] -> lean angle [rad]
   PidGains yaw_rate_gains{0.12F, 0.4F, 0.0F};  ///< yaw-rate error [rad/s] -> steering command
 
-  float max_lean = degToRad(8.0F);     ///< [rad] largest lean the velocity loop may request
-  float max_velocity = 0.2F;           ///< [m/s] commands are clamped to this
+  float max_lean = degToRad(10.0F);    ///< [rad] largest lean the velocity loop may request
+  float max_velocity = 0.3F;           ///< [m/s] commands are clamped to this
   float max_yaw_rate = 2.0F;           ///< [rad/s]
-  float max_acceleration = 0.4F;       ///< [m/s^2] velocity command ramp
-  float max_yaw_acceleration = 4.0F;   ///< [rad/s^2] yaw-rate command ramp
+  float max_acceleration = 0.6F;       ///< [m/s^2] velocity command ramp
+  float max_yaw_acceleration = 6.0F;   ///< [rad/s^2] yaw-rate command ramp
   float max_steering = 0.3F;           ///< largest share of the motor command used for turning
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
   float lean_feedforward = 1.0F;       ///< lean at once for the commanded acceleration (1 = a / g)
-  float friction = 0.0F;               ///< motor command that overcomes the gearbox friction
+  float friction = 0.04F;              ///< motor command that overcomes the gearbox friction
 };
 
 struct BalanceInput {

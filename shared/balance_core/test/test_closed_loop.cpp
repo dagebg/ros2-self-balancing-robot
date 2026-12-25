@@ -108,8 +108,9 @@ TEST(BalanceControllerTest, LeansAtOnceForTheCommandedAcceleration) {
 
 TEST(BalanceControllerTest, OvercomesFrictionInBothDirections) {
   rb::BalanceConfig config;
+  config.friction = 0.0F;
+  rb::BalanceController plain(config);
   config.friction = 0.05F;
-  rb::BalanceController plain;
   rb::BalanceController controller(config);
   for (const float pitch : {degToRad(3.0F), degToRad(-3.0F)}) {
     const float without = plain.update(input(pitch)).left;
