@@ -8,6 +8,7 @@
 
 #include <Arduino.h>
 #include <ArduinoOTA.h>
+#include <WiFi.h>
 #include <esp_task_wdt.h>
 
 #include <array>
@@ -103,7 +104,6 @@ app::ControlConfig makeControlConfig() {
   control.left_encoder_inverted = board::kLeftEncoderInverted;
   control.right_encoder_inverted = board::kRightEncoderInverted;
   control.nominal_period = static_cast<float>(kControlPeriodMs) * 1e-3F;
-  control.sustained_command = config::kSustainedMotorDuty / board::kMaxMotorDuty;
   return control;
 }
 
@@ -171,8 +171,8 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
     while (const auto request = g_telnet_requests.pop()) {
       g_telnet_acks.push(g_control.handle(request->message, request->sequence));
     }
-    // Dead man's switch. It is checked here because the Arduino loop can block for seconds in a
-    // telnet write when the WiFi fails, for example due to noise from the motors.
+    // Dead man's switch, for example when the WiFi fails. It is checked here so that it does not
+    // depend on the Arduino loop.
     const std::uint32_t last_telnet_ms = g_last_telnet_ms;
     if (g_armed_by_telnet && millis() - last_telnet_ms > kTelnetTimeoutMs) {
       g_armed_by_telnet = false;
@@ -420,11 +420,11 @@ void loop() {
   if (millis() - last_stats_ms >= kStatsPeriodMs) {
     last_stats_ms = millis();
     const auto& rx = g_link.rxStats();
-    g_log.info("link: %lu ok, %lu crc, %lu cobs, %lu other, %lu lost; max loop %u us",
-               static_cast<unsigned long>(rx.frames_ok), static_cast<unsigned long>(rx.crc_errors),
-               static_cast<unsigned long>(rx.cobs_errors),
-               static_cast<unsigned long>(rx.other_errors),
-               static_cast<unsigned long>(g_link.rxLost()), telemetry.max_loop_time_us);
+    g_log.info(
+        "link: %lu ok, %lu crc, %lu cobs, %lu other, %lu lost; max loop %u us; WiFi %d dBm",
+        static_cast<unsigned long>(rx.frames_ok), static_cast<unsigned long>(rx.crc_errors),
+        static_cast<unsigned long>(rx.cobs_errors), static_cast<unsigned long>(rx.other_errors),
+        static_cast<unsigned long>(g_link.rxLost()), telemetry.max_loop_time_us, WiFi.RSSI());
   }
   delay(20);
 }

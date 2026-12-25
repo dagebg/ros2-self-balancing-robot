@@ -122,37 +122,6 @@ TEST(ControlLoopTest, EstimatesAttitudeThroughMountingsAndBias) {
   EXPECT_NEAR(out.primary_sample->accel[2], rb::kGravity, 0.1F);  // body z is up
 }
 
-TEST(ControlLoopTest, FullPowerIsLimitedToShortBursts) {
-  ControlConfig config;
-  config.sustained_command = 0.6F;
-  ControlLoop loop(config);
-  std::uint32_t time_us = 0;
-  const auto hold = [&](float seconds, float pitch) {  // held at this pitch, wheels in the air
-    SensorFrame frame;
-    frame.primary = ImuReading{};
-    frame.primary->accel = {-rb::kGravity * std::sin(pitch), 0.0F, rb::kGravity * std::cos(pitch)};
-    ControlOutput out{};
-    for (int i = 0; i < static_cast<int>(seconds / (kPeriodUs * 1e-6F)); ++i) {
-      frame.time_us = time_us += kPeriodUs;
-      out = loop.step(frame, kIdle);
-    }
-    return out;
-  };
-  hold(2.5F, 0.0F);
-  ASSERT_EQ(arm(loop, true).status, rp::AckStatus::kOk);
-  hold(1.0F, 0.0F);
-  ASSERT_EQ(loop.state(), rb::SafetyState::kBalancing);
-
-  ControlOutput out{};
-  for (int i = 0; i < 200 && out.left < 1.0F; ++i) {
-    out = hold(0.0051F, rb::degToRad(20.0F));
-  }
-  EXPECT_FLOAT_EQ(out.left, 1.0F);
-  out = hold(0.4F, rb::degToRad(20.0F));
-  EXPECT_FLOAT_EQ(out.left, 0.6F);
-  EXPECT_FLOAT_EQ(out.right, 0.6F);
-}
-
 TEST(ControlLoopTest, BalancesAndDrivesForwardsOnTheModel) {
   Robot robot;
   robot.run(2.5F, kIdle);

@@ -28,8 +28,6 @@ inline constexpr std::int32_t kEncoderPulsesPerMotorRev = 7;
 inline constexpr float kMotorSupplyVoltage = 11.0F;
 /// Rated voltage of the N20 motors; limits the maximum PWM duty cycle. [V]
 inline constexpr float kMotorRatedVoltage = 12.0F;
-/// Highest PWM duty for longer than 0.3 s. Full power for longer breaks the WiFi connection. [1]
-inline constexpr float kSustainedMotorDuty = 0.6F;
 
 // --- control -----------------------------------------------------------------------------------
 /// Rate of the balance control loop on the ESP32. [Hz]
