@@ -124,6 +124,17 @@ app::Link g_link{g_uart};
 app::CommsService g_comms{
     g_link, {g_motion, g_requests, g_acks, g_telemetry, g_log_queue}, kTelemetryPeriodUs};
 std::atomic<bool> g_ota_running{false};
+
+/// Flight recorder: every control tick of the last run, read with the telnet command `dump`.
+struct RecordedTick {
+  std::int16_t pitch;                    ///< [0.01 deg]
+  std::int16_t pitch_rate;               ///< [0.1 deg/s]
+  std::int16_t left, right;              ///< motor commands [0.001]
+  std::int16_t left_ticks, right_ticks;  ///< encoder counts, low 16 bits
+};
+constexpr int kRecordedTicks = 12 * config::kLoopRate;
+std::array<RecordedTick, kRecordedTicks> g_recording{};
+std::atomic<int> g_recorded{0};
 std::atomic<std::uint32_t> g_last_tick_ms{0};
 std::atomic<bool> g_armed_by_telnet{false};
 std::atomic<std::uint32_t> g_last_telnet_ms{0};  ///< time of the last byte from the telnet client
@@ -140,6 +151,27 @@ void applyMotors(const app::ControlOutput& out) {
     g_left_motor.coast();
     g_right_motor.coast();
     g_driver.disable();
+  }
+}
+
+/// Starts over whenever balancing starts and stops when the memory is full.
+void record(const app::ControlOutput& out) {
+  static bool was_balancing = false;
+  const bool balancing = out.telemetry.state == protocol::RobotState::kBalancing;
+  if (balancing && !was_balancing) {
+    g_recorded = 0;
+  }
+  was_balancing = balancing;
+  const int n = g_recorded;
+  if (balancing && n < kRecordedTicks) {
+    const protocol::Telemetry& t = out.telemetry;
+    g_recording[n] = {static_cast<std::int16_t>(t.pitch * RAD_TO_DEG * 100.0),
+                      static_cast<std::int16_t>(t.pitch_rate * RAD_TO_DEG * 10.0),
+                      static_cast<std::int16_t>(t.left_duty * 1000.0F),
+                      static_cast<std::int16_t>(t.right_duty * 1000.0F),
+                      static_cast<std::int16_t>(t.left_ticks),
+                      static_cast<std::int16_t>(t.right_ticks)};
+    g_recorded = n + 1;
   }
 }
 
@@ -185,6 +217,7 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
     const app::ControlOutput out =
         g_control.step(frame, {target.linear, target.angular, link_alive});
     applyMotors(out);
+    record(out);
     g_telemetry.publish({out.telemetry, out.primary_sample, out.secondary_sample});
 
     g_control.reportTickDuration(micros() - start);
@@ -221,6 +254,21 @@ void setArmedFromTelnet(bool armed) {
   sendFromTelnet(protocol::SetArmed{armed});
 }
 
+void dumpRecording() {
+  if (g_telemetry.read().telemetry.state == protocol::RobotState::kBalancing) {
+    return;
+  }
+  for (int i = 0; i < g_recorded; ++i) {
+    const RecordedTick& t = g_recording[i];
+    std::array<char, 64> line{};
+    std::snprintf(line.data(), line.size(), "REC %d %d %d %d %d %d %d", i, t.pitch, t.pitch_rate,
+                  t.left, t.right, t.left_ticks, t.right_ticks);
+    g_telnet.write(robot::logging::Level::kInfo, line.data());
+    delay(2);
+  }
+  g_log.info("dump complete: %d", g_recorded.load());
+}
+
 void handleTelnetLine(const char* line) {
   std::array<char, 8> word{};
   float kp = 0.0F;
@@ -232,6 +280,8 @@ void handleTelnetLine(const char* line) {
     setArmedFromTelnet(false);
   } else if (command == "arm") {
     setArmedFromTelnet(true);
+  } else if (command == "dump") {
+    dumpRecording();
   } else if (command == "pitch" && fields == 4) {
     sendFromTelnet(protocol::SetGains{protocol::GainLoop::kPitch, kp, ki, kd});
   } else if (command == "vel" && fields == 4) {
@@ -239,7 +289,7 @@ void handleTelnetLine(const char* line) {
   } else if (command == "yaw" && fields == 4) {
     sendFromTelnet(protocol::SetGains{protocol::GainLoop::kYawRate, kp, ki, kd});
   } else {
-    g_log.info("commands: arm, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>");
+    g_log.info("commands: arm, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>, dump");
   }
 }
 
