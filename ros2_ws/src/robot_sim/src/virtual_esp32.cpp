@@ -24,6 +24,7 @@
 #include "app/control_loop.hpp"
 #include "app/link.hpp"
 #include "app/mailbox.hpp"
+#include "balance_core/wheeled_pendulum.hpp"
 #include "hal/hal.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/imu.hpp"
@@ -93,8 +94,8 @@ class VirtualEsp32 : public rclcpp::Node {
             static_cast<std::uint32_t>(1e6 / declare_parameter<double>("telemetry_rate", 50.0))) {
     // Members declared after control_ are initialized after makeConfig() ran, so read here.
     counts_per_rev_ = get_parameter("counts_per_wheel_rev").as_double();
-    stall_torque_ = declare_parameter<double>("stall_torque", 0.15);
-    no_load_speed_ = declare_parameter<double>("no_load_speed", 10.5);
+    stall_torque_ = declare_parameter<double>("stall_torque", stall_torque_);
+    no_load_speed_ = declare_parameter<double>("no_load_speed", no_load_speed_);
     auto_arm_ = declare_parameter<bool>("auto_arm", false);
     left_joint_ = declare_parameter<std::string>("left_wheel_joint", "left_wheel_joint");
     right_joint_ = declare_parameter<std::string>("right_wheel_joint", "right_wheel_joint");
@@ -212,8 +213,8 @@ class VirtualEsp32 : public rclcpp::Node {
   double counts_per_rev_ = 4200.0;
   bool auto_arm_ = false;
   bool auto_armed_ = false;
-  double stall_torque_ = 0.15;
-  double no_load_speed_ = 10.5;
+  double stall_torque_ = robot::balance::sim::PendulumParams{}.stall_torque;
+  double no_load_speed_ = robot::balance::sim::PendulumParams{}.no_load_speed;
   std::string left_joint_;
   std::string right_joint_;
   double left_angle_ = 0.0;

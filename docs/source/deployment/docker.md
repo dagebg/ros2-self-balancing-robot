@@ -12,6 +12,9 @@ Tags: `latest` (main), the version of each release (e.g. `0.1.0`), and `sha-<com
 
 ## One-time setup on the Pi
 
+`tools/setup-pi.sh user@host` does all of this from a computer with the images built locally (see
+below, tagged like the published ones), without publishing anything. By hand:
+
 1. Set up the UART as described in {doc}`pi-setup`.
 2. Install Docker Engine for Ubuntu (see Docker's documentation) and let your user run it:
    `sudo usermod -aG docker "$USER"`, then log in again.
