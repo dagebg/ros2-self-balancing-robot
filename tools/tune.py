@@ -255,8 +255,8 @@ class Session:
             self.state.update(json.loads((folder / "state.json").read_text()))
 
     @staticmethod
-    def last_unfinished():
-        for folder in sorted(FOLDER.glob("20*"), reverse=True):
+    def last_unfinished(parent=None):
+        for folder in sorted((parent or FOLDER).glob("20*"), reverse=True):
             state = folder / "state.json"
             if state.exists() and not json.loads(state.read_text())["finished"]:
                 return folder
@@ -275,6 +275,10 @@ class Session:
             os.fsync(file.fileno())
         new.replace(self.folder / "state.json")  # never half written
 
+    def entries(self):
+        file = self.folder / "trials.jsonl"
+        return [json.loads(line) for line in file.open()] if file.exists() else []
+
     def add_trial(self, entry):
         with (self.folder / "trials.jsonl").open("a", encoding="utf-8") as file:
             file.write(json.dumps(entry) + "\n")
@@ -283,6 +287,8 @@ class Session:
 
 
 class Tuner:
+    stand_time = 3.0  # [s]
+
     def __init__(self, session, voice, keyboard):
         self.session, self.voice, self.keyboard = session, voice, keyboard
         self.robot, self.state, self.next_tick, self.active = None, "0", 0, {}
@@ -424,7 +430,7 @@ class Tuner:
         self.use(parameters)
         speed = parameters["max_vel"]
         plan = {
-            "stand": [(3.0, None)],
+            "stand": [(self.stand_time, None)],
             "push+": [(2.0, "push 0.35 50")],
             "push-": [(2.0, "push -0.35 50")],
             "drive": [

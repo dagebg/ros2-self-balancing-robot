@@ -170,9 +170,14 @@ void applyMotors(const app::ControlOutput& out) {
   }
 }
 
+/// Also records for 0.75 s after the motors were switched off, to see how the robot lands.
 void record(const app::ControlOutput& out, const app::MotionCommand& command) {
+  static int ticks_left = 0;
   const protocol::Telemetry& t = out.telemetry;
-  if (t.state != protocol::RobotState::kBalancing) {
+  if (t.state == protocol::RobotState::kBalancing) {
+    ticks_left = 150;
+  } else if (--ticks_left < 0) {
+    ticks_left = 0;
     return;
   }
   const auto scaled = [](double value, double scale) {
