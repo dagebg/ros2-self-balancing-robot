@@ -1,0 +1,158 @@
+# Robot parameters: the single source of truth for constants shared by the
+# firmware, the ROS 2 packages and the simulation.
+#
+# Every entry has a value, a unit and a `measured` flag. `measured: false` marks a
+# placeholder that still has to be determined on the real robot; see the
+# calibration guide in the docs.
+#
+# After editing, regenerate the firmware header:
+#   python tools/gen_config.py
+# (pre-commit and CI fail if the header is out of date.)
+
+geometry:
+  wheel_radius:
+    value: 0.040
+    unit: m
+    measured: true
+    doc: Radius of the drive wheels, including the tyre.
+  track_width:
+    value: 0.280
+    unit: m
+    measured: true
+    doc: Distance between the contact points of the two wheels.
+  com_height:
+    value: 0.055
+    unit: m
+    measured: false
+    doc: Height of the centre of mass above the wheel axle. Estimated from the parts, about +-15 mm.
+  body_mass:
+    value: 0.800
+    unit: kg
+    measured: true
+    doc: Total mass of the robot without the wheels.
+  wheel_mass:
+    value: 0.050
+    unit: kg
+    measured: true
+    doc: Mass of one wheel including its tyre.
+
+drivetrain:
+  # Measured as a product: 4284 counts per wheel revolution = 4 x 7 x 153. The split between
+  # gear ratio and pulses is assumed; only the product matters.
+  gear_ratio:
+    value: 153.0
+    unit: "1"
+    measured: true
+    doc: Motor revolutions per wheel revolution.
+  encoder_pulses_per_motor_rev:
+    value: 7
+    unit: "1"
+    measured: true
+    doc: Pulses per motor-shaft revolution on one encoder channel (before x4 decoding).
+  motor_supply_voltage:
+    value: 11.0
+    unit: V
+    measured: true
+    doc: Voltage of the motor rail (U3 converter) feeding TB6612 VM.
+  # From the datasheet of the Waveshare DCGM-N20-12V-EN-200RPM.
+  motor_rated_voltage:
+    value: 12.0
+    unit: V
+    measured: true
+    doc: Rated voltage of the N20 motors; limits the maximum PWM duty cycle.
+
+control:
+  loop_rate:
+    value: 200
+    unit: Hz
+    measured: true
+    doc: Rate of the balance control loop on the ESP32.
+  telemetry_rate:
+    value: 50
+    unit: Hz
+    measured: true
+    doc: Rate at which the ESP32 sends telemetry to the Pi.
+
+link:
+  uart_baud:
+    value: 460800
+    unit: Bd
+    measured: true
+    doc: Baud rate of the ESP32 <-> Raspberry Pi UART link.
+
+# --- Firmware only ---------------------------------------------------------------------------
+# Determined on the robot with the bring-up firmware (see the hardware bring-up guide).
+
+wiring:
+  left_motor_channel:
+    value: 1
+    unit: "-"
+    measured: true
+    doc: TB6612 channel driving the left wheel (0 = A, 1 = B); the other wheel uses the other one.
+  left_motor_inverted:
+    value: 0
+    unit: "-"
+    measured: true
+    doc: 1 if a positive command turns the left wheel backwards.
+  right_motor_inverted:
+    value: 0
+    unit: "-"
+    measured: true
+    doc: 1 if a positive command turns the right wheel backwards.
+  left_encoder_connector:
+    value: 6
+    unit: "-"
+    measured: true
+    doc: Encoder connector of the left wheel (5 = J5, 6 = J6); the other wheel uses the other one.
+  left_encoder_inverted:
+    value: 1
+    unit: "-"
+    measured: true
+    doc: 1 if the left encoder counts down while the wheel turns forwards.
+  right_encoder_inverted:
+    value: 0
+    unit: "-"
+    measured: true
+    doc: 1 if the right encoder counts down while the wheel turns forwards.
+
+imu_mounting:
+  mpu9250_body_x:
+    value: 3
+    unit: axis
+    measured: true
+    doc: MPU-9250 axis along body x (forward). 1/2/3 = sensor x/y/z, negative = reversed.
+  mpu9250_body_y:
+    value: -2
+    unit: axis
+    measured: true
+    doc: MPU-9250 axis along body y (left).
+  mpu9250_body_z:
+    value: 1
+    unit: axis
+    measured: true
+    doc: MPU-9250 axis along body z (up).
+  mpu6050_body_x:
+    value: -3
+    unit: axis
+    measured: true
+    doc: MPU-6050 axis along body x (forward).
+  mpu6050_body_y:
+    value: 2
+    unit: axis
+    measured: true
+    doc: MPU-6050 axis along body y (left).
+  mpu6050_body_z:
+    value: 1
+    unit: axis
+    measured: true
+    doc: MPU-6050 axis along body z (up).
+  mpu9250_balanced_pitch:
+    value: 1.4
+    unit: deg
+    measured: true
+    doc: Forward tilt that the MPU-9250 measures while the robot is balanced.
+  mpu6050_balanced_pitch:
+    value: -2.6
+    unit: deg
+    measured: true
+    doc: Forward tilt that the MPU-6050 measures while the robot is balanced.

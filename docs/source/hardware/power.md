@@ -16,7 +16,7 @@ flowchart LR
   B2 --> SW["SW2 main switch"]
   SW --> U1["U1 HW-140 → 5.1 V"]
   SW --> U2["U2 HW-140 → 5.0 V"]
-  SW --> U3["U3 HW-140 → 11.5 V"]
+  SW --> U3["U3 HW-140 → 11 V"]
   U1 --> PI["Raspberry Pi 5V header pins 2/4"]
   U2 --> ESP["ESP32 5V pin"]
   U3 --> VM["TB6612 VM (motor supply)"]
@@ -29,7 +29,7 @@ flowchart LR
 | Battery | Two 2S Li-Ion packs, wired in series in the schematic | DC-DC inputs via SW2 |
 | 5.1 V | U1 | Raspberry Pi (through the 5V header pins) |
 | 5.0 V | U2 | ESP32 DevKitC `5V` pin |
-| 11.5 V | U3 | TB6612FNG `VM`, i.e. the motors |
+| 11 V | U3 | TB6612FNG `VM`, i.e. the motors |
 | 3.3 V | ESP32 on-board regulator | MPU-9250, MPU-6050, both encoders, TB6612 `VCC` logic |
 
 All grounds are common.
@@ -38,6 +38,6 @@ All grounds are common.
 
 - Feeding the Pi through the 5V header bypasses its USB-C input protection, which is why the
   rail is set slightly high (5.1 V) to cover cable losses.
-- The motor rail (11.5 V) is higher than many N20 variants are rated for. Until the motor rating is
-  confirmed, the firmware limits the maximum PWM duty cycle (see the calibration guide).
+- The motor rail (11 V) stays below the 12 V rating of the N20 motors, so the firmware may use the
+  full PWM duty cycle.
 - There is no battery-voltage measurement yet; see {doc}`known-issues`.
