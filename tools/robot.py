@@ -58,7 +58,8 @@ class Voice:
 class Robot:
     """The firmware's telnet connection."""
 
-    def __init__(self):
+    def __init__(self, on_line=lambda line: None):
+        self.on_line = on_line  # sees every line, also those that nobody waits for
         self.socket = socket.create_connection((socket.gethostbyname(HOST), PORT), 5)
         self.buffer = b""
         self.last_heard = time.monotonic()
@@ -84,7 +85,10 @@ class Robot:
         elif now - self.last_heard > 2.0:
             raise ConnectionError("Der Roboter antwortet nicht mehr")
         *complete, self.buffer = self.buffer.split(b"\n")
-        return [line.decode("ascii", "replace").strip() for line in complete]
+        lines = [line.decode("ascii", "replace").strip() for line in complete]
+        for line in lines:
+            self.on_line(line)
+        return lines
 
     def wait_for(self, text, timeout=3.0):
         end = time.monotonic() + timeout
@@ -102,7 +106,7 @@ KEY_EVENT = re.compile(
     rb"\x1b(?:\[(?:1;\d+(?::(?P<arrow_event>\d))?)?|O)(?P<arrow>[ABCD])"
     rb"|\x1b\[(?P<code>\d+)(?:;(?P<modifiers>\d+)(?::(?P<event>\d))?)?u"
     rb"|\x1b\[(?P<focus>[IO])"
-    rb"|(?P<plain>[\r\nwasd])"
+    rb"|(?P<plain>[\r\n wasd])"
 )
 UNFINISHED = re.compile(rb"\x1b(?:\[[\d;:?]*|O)?$")
 RELEASED = b"3"
@@ -118,6 +122,7 @@ class Keyboard:
 
     def __enter__(self):
         self.open, self.buffer, self.held, self.reports_releases = True, b"", {}, False
+        self.space = False  # set when the space bar was pressed
         self.terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
         if self.terminal:
             tty.setcbreak(sys.stdin)
@@ -150,6 +155,8 @@ class Keyboard:
     def _handle(self, event):
         if event["plain"] in (b"\r", b"\n"):
             return True
+        if event["plain"] == b" ":
+            self.space = True
         if event["focus"]:  # another window is active and gets the releases
             self.held.clear()
             return False

@@ -12,3 +12,6 @@ select = [
     "SIM", # flake8-simplify
     "RUF", # ruff-specific rules
 ]
+
+[lint.per-file-ignores]
+"tools/tune.py" = ["B905"]  # runs with the system Python 3.9, which has no zip(strict=...)

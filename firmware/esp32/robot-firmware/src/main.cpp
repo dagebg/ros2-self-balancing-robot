@@ -374,7 +374,12 @@ void handleTelnetLine(const char* line) {
     g_push = kp;
     g_push_end_ms = millis() + static_cast<std::uint32_t>(std::clamp(ki, 0.0F, 200.0F));
   } else if (command == "stream") {
-    g_streamed = fields == 2 ? static_cast<int>(kp) : 0;
+    // Continue after the last tick the client has, unless the robot was restarted since.
+    const int recorded = g_recorded;
+    const int wanted = fields == 2 ? static_cast<int>(kp) : 0;
+    g_streamed =
+        std::max(wanted > recorded ? 0 : wanted, recorded - kRecordedTicks + kTicksPerLine);
+    g_log.info("stream from %d", g_streamed);
   } else if (command == "set") {
     setBalanceParameter(line);
   } else {

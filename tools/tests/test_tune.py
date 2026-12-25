@@ -1,0 +1,56 @@
+"""The parts of tools/tune.py that do not need a robot."""
+
+import json
+import struct
+
+import tune
+
+
+def tick(**values):
+    return {**dict.fromkeys(tune.FIELDS, 0.0), **values}
+
+
+def test_decodes_the_firmware_recording():
+    raw = (250, -1234, 5, 1000, -1000, 32767, -32768, 200, -1500)
+    line = "INF REC 41 " + struct.pack(">9h", *raw).hex() * 2
+    (first, a), (second, b) = tune.decode(line)
+    assert (first, second) == (41, 42)
+    assert a == b
+    assert a["pitch"] == 2.5
+    assert a["left"] == 1.0
+    assert a["turn"] == -1.5
+
+
+def test_speed_survives_the_counter_overflow():
+    ticks = [tick(left_ticks=n, right_ticks=n) for n in (32765, 32766, 32767, -32768, -32767)]
+    assert abs(tune.speeds(ticks)[-1] - tune.METRES_PER_COUNT / tune.TICK) < 1e-9
+
+
+def test_a_calmer_robot_gets_a_better_score():
+    def trial(shake):
+        ticks = [tick(rate=shake * (-1) ** (i // 10)) for i in range(600)]
+        return tune.evaluate({"stand": ticks, "push+": ticks}, tune.START)
+
+    baseline = {name: 5.0 for name in tune.METRICS}
+    assert tune.score(trial(2.0), baseline) < tune.score(trial(8.0), baseline)
+
+
+def test_a_session_continues_where_it_stopped(tmp_path, monkeypatch):
+    monkeypatch.setattr(tune, "FOLDER", tmp_path)
+    session = tune.Session(tmp_path / "2026-01-01_120000")
+    session.log("a line")
+    session.add_trial({"note": "first"})
+    session.state["done"].append("pitch_kd")
+    session.state["best"]["pitch_kd"] = 0.07
+    session.save()
+
+    folder = tune.Session.last_unfinished()
+    again = tune.Session(folder)
+    assert again.state["done"] == ["pitch_kd"]
+    assert again.state["best"]["pitch_kd"] == 0.07
+    assert json.loads((folder / "trials.jsonl").read_text())["note"] == "first"
+    assert "a line" in (folder / "raw.log").read_text()
+
+    again.state["finished"] = True
+    again.save()
+    assert tune.Session.last_unfinished() is None
