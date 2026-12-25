@@ -37,7 +37,9 @@ Attitude ComplementaryFilter::update(const Vec3& accel, const Vec3& gyro, float 
 
   // Correct towards the accelerometer when it plausibly measures gravity only.
   const float magnitude = std::sqrt(accel.x * accel.x + accel.y * accel.y + accel.z * accel.z);
+  time_without_gravity_ += dt;
   if (std::fabs(magnitude / kGravity - 1.0F) <= config_.accel_rejection) {
+    time_without_gravity_ = 0.0F;
     const float alpha = dt / (config_.time_constant + dt);
     attitude_.roll += alpha * (measured.roll - attitude_.roll);
     attitude_.pitch += alpha * (measured.pitch - attitude_.pitch);

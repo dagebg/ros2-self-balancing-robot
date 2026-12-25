@@ -44,6 +44,18 @@ TEST(ImuFusionTest, FlagsPersistentDisagreementAndFallsBackToPrimary) {
   EXPECT_FALSE(fusion.disagreement());  // recovers as soon as they agree again
 }
 
+TEST(ImuFusionTest, NoticesWhenTheAccelerometersDisagreeAboutTheTilt) {
+  rb::ImuFusion fusion;
+  for (int i = 0; i < 400; ++i) {  // 2 s, the usual mounting error of a few degrees
+    (void)fusion.update(sample(0.0F, 0.0F), sample(0.0F, 0.7F), 0.005F);
+  }
+  EXPECT_FALSE(fusion.tiltDisagreement());
+  for (int i = 0; i < 400; ++i) {  // seen on the robot: one sensor suddenly off by 4 m/s^2
+    (void)fusion.update(sample(0.0F, 0.0F), sample(0.0F, 4.2F), 0.005F);
+  }
+  EXPECT_TRUE(fusion.tiltDisagreement());
+}
+
 TEST(ImuFusionTest, ToleranceIsPerAxis) {
   rb::ImuFusion fusion({0.1F, 0.0F});  // no debounce
   const rb::ImuSampleBody a{{}, {0.0F, 0.0F, 0.0F}};

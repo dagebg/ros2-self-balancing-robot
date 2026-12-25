@@ -23,8 +23,14 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
   if (!primary || !secondary) {
     disagreement_duration_ = 0.0F;
     disagreement_ = false;
+    accel_difference_ = {};
     return primary ? primary : secondary;
   }
+
+  const float alpha = dt / (config_.accel_average_time + dt);
+  accel_difference_.x += alpha * (primary->accel.x - secondary->accel.x - accel_difference_.x);
+  accel_difference_.y += alpha * (primary->accel.y - secondary->accel.y - accel_difference_.y);
+  accel_difference_.z += alpha * (primary->accel.z - secondary->accel.z - accel_difference_.z);
 
   if (agree(primary->gyro, secondary->gyro, config_.gyro_tolerance)) {
     disagreement_duration_ = 0.0F;
@@ -39,6 +45,10 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
   }
   return ImuSampleBody{average(primary->accel, secondary->accel),
                        average(primary->gyro, secondary->gyro)};
+}
+
+bool ImuFusion::tiltDisagreement() const noexcept {
+  return !agree(accel_difference_, {}, config_.accel_tolerance);
 }
 
 }  // namespace robot::balance

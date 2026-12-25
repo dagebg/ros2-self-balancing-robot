@@ -47,10 +47,15 @@ class ComplementaryFilter {
 
   [[nodiscard]] const Attitude& attitude() const noexcept { return attitude_; }
 
+  /// False if the accelerometer has not measured plain gravity for a second: the angles then come
+  /// from integrating the gyroscope alone and drift away.
+  [[nodiscard]] bool reliable() const noexcept { return time_without_gravity_ < 1.0F; }
+
  private:
   Config config_;
   Attitude attitude_{};
   bool initialized_ = false;
+  float time_without_gravity_ = 1.0F;  ///< [s], unreliable until gravity was seen
 };
 
 /// Estimates the gyroscope's zero-rate offset while the robot is standing still.

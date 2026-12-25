@@ -28,6 +28,8 @@ class ImuFusion {
   struct Config {
     float gyro_tolerance = 0.35F;     ///< [rad/s] max difference per axis
     float disagreement_time = 0.05F;  ///< [s] debounce before flagging
+    float accel_tolerance = 2.0F;     ///< [m/s^2] max difference per axis, averaged over
+    float accel_average_time = 0.5F;  ///< [s] this time
   };
 
   ImuFusion() noexcept : ImuFusion(Config{}) {}
@@ -40,10 +42,15 @@ class ImuFusion {
   /// True while the gyroscopes disagree beyond the debounce time.
   [[nodiscard]] bool disagreement() const noexcept { return disagreement_; }
 
+  /// True while the accelerometers disagree about where "up" is. One of them is wrong, but there
+  /// is no telling which, so the tilt cannot be trusted.
+  [[nodiscard]] bool tiltDisagreement() const noexcept;
+
  private:
   Config config_;
   float disagreement_duration_ = 0.0F;
   bool disagreement_ = false;
+  Vec3 accel_difference_{};  ///< [m/s^2] averaged
 };
 
 }  // namespace robot::balance

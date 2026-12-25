@@ -13,6 +13,7 @@
 
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <optional>
 #include <string_view>
@@ -50,7 +51,7 @@ constexpr std::uint32_t kCommsPeriodMs = 2;
 constexpr std::uint32_t kWatchdogTimeoutS = 1;
 constexpr std::uint32_t kMaxControlStallMs = 25;
 constexpr std::uint32_t kTelnetTimeoutMs = 1000;
-constexpr std::uint32_t kStatsPeriodMs = 10'000;
+constexpr std::uint32_t kStatsPeriodMs = 2'000;
 constexpr std::uint32_t kStatusPeriodMs = 50;
 constexpr std::uint32_t kControlStackBytes = 6144;
 constexpr std::uint32_t kCommsStackBytes = 4096;
@@ -425,6 +426,14 @@ void loop() {
         static_cast<unsigned long>(rx.frames_ok), static_cast<unsigned long>(rx.crc_errors),
         static_cast<unsigned long>(rx.cobs_errors), static_cast<unsigned long>(rx.other_errors),
         static_cast<unsigned long>(g_link.rxLost()), telemetry.max_loop_time_us, WiFi.RSSI());
+    const app::TelemetrySnapshot snapshot = g_telemetry.read();
+    const auto tilt = [](const std::optional<protocol::ImuSample>& sample) {
+      return sample
+                 ? static_cast<double>(std::atan2(-sample->accel[0], sample->accel[2])) * RAD_TO_DEG
+                 : NAN;
+    };
+    g_log.info("tilt: MPU-9250 %+.1f, MPU-6050 %+.1f deg", tilt(snapshot.primary_sample),
+               tilt(snapshot.secondary_sample));
   }
   delay(20);
 }

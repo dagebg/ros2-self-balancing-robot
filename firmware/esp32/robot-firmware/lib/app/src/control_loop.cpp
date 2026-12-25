@@ -167,7 +167,7 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   t.timestamp_us = frame.time_us;
   t.state = static_cast<protocol::RobotState>(safety_.state());
   t.faults = safety_.faults();
-  if (fusion_.disagreement()) {
+  if (fusion_.disagreement() || fusion_.tiltDisagreement()) {
     t.faults |= protocol::fault::kImuDisagreement;
   }
   if (!command.link_alive) {
@@ -208,7 +208,9 @@ protocol::Ack ControlLoop::handle(const protocol::Message& message,
 
   if (const auto* arm = std::get_if<protocol::SetArmed>(&message)) {
     if (arm->armed) {
-      ack.status = safety_.requestArm() ? protocol::AckStatus::kOk : protocol::AckStatus::kRejected;
+      ack.status = filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm()
+                       ? protocol::AckStatus::kOk
+                       : protocol::AckStatus::kRejected;
     } else {
       safety_.requestDisarm();
       ack.status = protocol::AckStatus::kOk;

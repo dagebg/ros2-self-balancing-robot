@@ -111,6 +111,25 @@ TEST(ControlLoopTest, RejectsArmingUntilGyroIsCalibrated) {
   EXPECT_EQ(ack.acked_sequence, 7);
 }
 
+TEST(ControlLoopTest, RejectsArmingWithoutPlausibleGravity) {
+  ControlLoop loop{ControlConfig{}};
+  std::uint32_t time_us = 0;
+  const auto rest = [&](float gravity) {
+    SensorFrame frame;
+    frame.primary = ImuReading{};
+    frame.primary->accel = {0.0F, 0.0F, gravity};
+    for (int i = 0; i < 600; ++i) {  // 3 s
+      frame.time_us = time_us += kPeriodUs;
+      loop.step(frame, kIdle);
+    }
+  };
+  rest(2.0F * rb::kGravity);  // accelerometer in the wrong range
+  EXPECT_TRUE(loop.calibrated());
+  EXPECT_EQ(arm(loop, true).status, rp::AckStatus::kRejected);
+  rest(rb::kGravity);
+  EXPECT_EQ(arm(loop, true).status, rp::AckStatus::kOk);
+}
+
 TEST(ControlLoopTest, EstimatesAttitudeThroughMountingsAndBias) {
   Robot robot;
   robot.run(2.5F, kIdle);
