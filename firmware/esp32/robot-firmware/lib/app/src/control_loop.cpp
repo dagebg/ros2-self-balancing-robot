@@ -219,8 +219,8 @@ void ControlLoop::reportTickDuration(std::uint32_t duration_us) noexcept {
   overrun_ = static_cast<float>(duration_us) * 1e-6F > config_.nominal_period;
 }
 
-protocol::Ack ControlLoop::handle(const protocol::Message& message, std::uint8_t sequence,
-                                  bool stand_up) noexcept {
+protocol::Ack ControlLoop::handle(const protocol::Message& message,
+                                  std::uint8_t sequence) noexcept {
   protocol::Ack ack;
   ack.acked_type = protocol::typeOf(message);
   ack.acked_sequence = sequence;
@@ -228,9 +228,10 @@ protocol::Ack ControlLoop::handle(const protocol::Message& message, std::uint8_t
 
   if (const auto* arm = std::get_if<protocol::SetArmed>(&message)) {
     if (arm->armed) {
-      ack.status = filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm(stand_up)
-                       ? protocol::AckStatus::kOk
-                       : protocol::AckStatus::kRejected;
+      ack.status =
+          filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm(arm->stand_up)
+              ? protocol::AckStatus::kOk
+              : protocol::AckStatus::kRejected;
     } else {
       safety_.requestDisarm();
       ack.status = protocol::AckStatus::kOk;

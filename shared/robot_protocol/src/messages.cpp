@@ -59,7 +59,9 @@ bool operator==(const CmdVel& a, const CmdVel& b) noexcept {
   return sameBits(a.linear_x, b.linear_x) && sameBits(a.angular_z, b.angular_z);
 }
 
-bool operator==(const SetArmed& a, const SetArmed& b) noexcept { return a.armed == b.armed; }
+bool operator==(const SetArmed& a, const SetArmed& b) noexcept {
+  return a.armed == b.armed && a.stand_up == b.stand_up;
+}
 
 bool operator==(const SetGains& a, const SetGains& b) noexcept {
   return a.loop == b.loop && sameBits(a.kp, b.kp) && sameBits(a.ki, b.ki) && sameBits(a.kd, b.kd);

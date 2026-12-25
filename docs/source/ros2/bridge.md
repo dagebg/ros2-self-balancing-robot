@@ -25,6 +25,7 @@ Normally it is started by `robot_bringup`'s launch file, which takes the geometr
 | `diagnostics` | `diagnostic_msgs/DiagnosticArray` | out | `link` and `controller` status |
 | `/rosout` | log | out | firmware log lines, prefixed with `[esp32]` |
 | `~/arm` | `std_srvs/SetBool` | service | `true` arms, `false` disarms; answers after the ESP32's Ack |
+| `~/stand_up` | `std_srvs/SetBool` | service | like `~/arm`, but the robot stands up from the floor by itself |
 
 ## Parameters
 

@@ -148,7 +148,7 @@ TEST(ControlLoopTest, StandsUpByDrivingUnderTheLeaningBody) {
     };
     const float lean = side * rb::degToRad(27.0F);
     hold(2.5F, lean);
-    ASSERT_EQ(loop.handle(rp::SetArmed{true}, 1, true).status, rp::AckStatus::kOk);
+    ASSERT_EQ(loop.handle(rp::SetArmed{true, true}, 1).status, rp::AckStatus::kOk);
     const ControlOutput out = hold(0.6F, lean);
     ASSERT_EQ(loop.state(), rb::SafetyState::kBalancing);
     EXPECT_FLOAT_EQ(out.left, side);

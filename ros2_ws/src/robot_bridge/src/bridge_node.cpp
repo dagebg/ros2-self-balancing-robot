@@ -97,12 +97,16 @@ BridgeNode::BridgeNode(const rclcpp::NodeOptions& options)
         last_cmd_vel_time_ = now();
       });
 
-  arm_service_ = create_service<SetBool>(
-      "~/arm", [this](const std::shared_ptr<rclcpp::Service<SetBool>>& service,
-                      const std::shared_ptr<rmw_request_id_t>& request_id,
-                      const std::shared_ptr<SetBool::Request>& request) {
-        onArmRequest(service, request_id, request);
-      });
+  const auto armService = [this](const std::string& name, bool stand_up) {
+    return create_service<SetBool>(
+        name, [this, stand_up](const std::shared_ptr<rclcpp::Service<SetBool>>& service,
+                               const std::shared_ptr<rmw_request_id_t>& request_id,
+                               const std::shared_ptr<SetBool::Request>& request) {
+          onArmRequest(service, request_id, request, stand_up);
+        });
+  };
+  arm_service_ = armService("~/arm", false);
+  stand_up_service_ = armService("~/stand_up", true);
 
   validate_handle_ =
       add_on_set_parameters_callback([this](const std::vector<rclcpp::Parameter>& parameters) {
@@ -351,15 +355,15 @@ void BridgeNode::onAck(const rp::Ack& ack) {
   } else {
     response.message = "invalid request";
   }
-  arm_service_->send_response(*pending->second.request_id, response);
+  pending->second.service->send_response(*pending->second.request_id, response);
   pending_arms_.erase(pending);
 }
 
 void BridgeNode::onArmRequest(const std::shared_ptr<rclcpp::Service<SetBool>>& service,
                               const std::shared_ptr<rmw_request_id_t>& request_id,
-                              const std::shared_ptr<SetBool::Request>& request) {
+                              const std::shared_ptr<SetBool::Request>& request, bool stand_up) {
   std::uint8_t sequence = 0;
-  if (!send(rp::SetArmed{request->data}, &sequence)) {
+  if (!send(rp::SetArmed{request->data, request->data && stand_up}, &sequence)) {
     SetBool::Response response;
     response.success = false;
     response.message = "serial link not connected";
@@ -367,7 +371,7 @@ void BridgeNode::onArmRequest(const std::shared_ptr<rclcpp::Service<SetBool>>& s
     return;
   }
   pending_arms_[sequence] =
-      PendingArm{request_id, now() + rclcpp::Duration(ack_timeout_), request->data};
+      PendingArm{service, request_id, now() + rclcpp::Duration(ack_timeout_), request->data};
 }
 
 void BridgeNode::expirePendingArms() {
@@ -380,7 +384,7 @@ void BridgeNode::expirePendingArms() {
     SetBool::Response response;
     response.success = false;
     response.message = "timeout: no acknowledgement from the ESP32";
-    arm_service_->send_response(*it->second.request_id, response);
+    it->second.service->send_response(*it->second.request_id, response);
     it = pending_arms_.erase(it);
   }
 }

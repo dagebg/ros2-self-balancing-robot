@@ -76,9 +76,7 @@ class ControlLoop {
   ControlOutput step(const SensorFrame& frame, const MotionCommand& command) noexcept;
 
   /// Handles SetArmed and SetGains; other messages are answered with kInvalid.
-  /// @param stand_up  When arming: stand up from the floor instead of waiting to be held upright.
-  protocol::Ack handle(const protocol::Message& message, std::uint8_t sequence,
-                       bool stand_up = false) noexcept;
+  protocol::Ack handle(const protocol::Message& message, std::uint8_t sequence) noexcept;
 
   void setBalanceConfig(const balance::BalanceConfig& config) noexcept {
     controller_.setConfig(config);

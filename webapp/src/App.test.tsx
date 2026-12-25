@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
 import { FakeClient } from "./test/fakeClient";
@@ -34,6 +34,30 @@ describe("App", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Failed: rejected: fault"),
     );
     expect(client.armRequests).toEqual([true, false]);
+  });
+
+  it("stands up after a countdown that Disarm cancels", async () => {
+    vi.useFakeTimers();
+    const client = renderApp();
+    const standUp = screen.getByRole("button", { name: "Stand up" });
+    fireEvent.click(standUp);
+    expect(screen.getByRole("timer")).toHaveTextContent("3");
+    await act(() => vi.advanceTimersByTimeAsync(2500));
+    expect(screen.getByRole("timer")).toHaveTextContent("1");
+    fireEvent.click(screen.getByRole("button", { name: "Disarm" }));
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(client.standUpRequests).toBe(0);
+    expect(client.armRequests).toEqual([false]);
+
+    fireEvent.click(standUp);
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(client.standUpRequests).toBe(1);
+
+    fireEvent.click(standUp);
+    vi.setSystemTime(Date.now() + 60_000); // the phone was locked
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(client.standUpRequests).toBe(1);
+    vi.useRealTimers();
   });
 
   it("disables arming while disconnected", () => {

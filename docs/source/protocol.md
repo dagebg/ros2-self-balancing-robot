@@ -64,7 +64,7 @@ body.
 |---|---|---|---|---|
 | `CmdVel` | 0 | `linear_x` | f32 | m/s, forward positive |
 | | 4 | `angular_z` | f32 | rad/s, counter-clockwise positive |
-| `SetArmed` | 0 | `armed` | u8 | 0 = disarm, 1 = arm |
+| `SetArmed` | 0 | `armed` | u8 | 0 = disarm, 1 = arm, 2 = arm and stand up from the floor |
 | `SetGains` | 0 | `loop` | u8 | 0 = pitch, 1 = velocity, 2 = yaw rate |
 | | 1 | `kp` | f32 | |
 | | 5 | `ki` | f32 | |

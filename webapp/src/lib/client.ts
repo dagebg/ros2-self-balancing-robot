@@ -25,6 +25,8 @@ export interface RobotClient {
   onPose(listener: (pose: Pose2D) => void): () => void;
   drive(velocity: Velocity): void;
   arm(armed: boolean): Promise<CommandResult>;
+  /** Arms the robot while it lies on the edge of its chassis: it stands up at once. */
+  standUp(): Promise<CommandResult>;
   getGains(): Promise<Gains>;
   setGain(loop: Loop, term: Term, value: number): Promise<CommandResult>;
 }
@@ -126,6 +128,14 @@ export class RosbridgeClient implements RobotClient {
       "/robot_bridge/arm",
       "std_srvs/srv/SetBool",
       { data: armed },
+    );
+  }
+
+  standUp(): Promise<CommandResult> {
+    return this.call<{ data: boolean }, CommandResult>(
+      "/robot_bridge/stand_up",
+      "std_srvs/srv/SetBool",
+      { data: true },
     );
   }
 

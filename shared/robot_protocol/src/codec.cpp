@@ -18,7 +18,9 @@ void writeBody(const CmdVel& m, ByteWriter& w) noexcept {
   w.writeF32(m.angular_z);
 }
 
-void writeBody(const SetArmed& m, ByteWriter& w) noexcept { w.writeU8(m.armed ? 1 : 0); }
+void writeBody(const SetArmed& m, ByteWriter& w) noexcept {
+  w.writeU8(!m.armed ? 0 : m.stand_up ? 2 : 1);
+}
 
 void writeBody(const SetGains& m, ByteWriter& w) noexcept {
   w.writeU8(static_cast<std::uint8_t>(m.loop));
@@ -105,10 +107,11 @@ DecodeError readBody(ByteReader& r, CmdVel& m) noexcept {
 
 DecodeError readBody(ByteReader& r, SetArmed& m) noexcept {
   const std::uint8_t armed = r.readU8();
-  if (armed > 1) {
+  if (armed > 2) {
     return DecodeError::kBadValue;
   }
-  m.armed = armed == 1;
+  m.armed = armed != 0;
+  m.stand_up = armed == 2;
   return DecodeError::kNone;
 }
 

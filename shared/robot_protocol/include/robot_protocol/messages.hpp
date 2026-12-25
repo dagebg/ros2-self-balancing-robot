@@ -73,6 +73,7 @@ struct CmdVel {
 /// Arms or disarms the motors. Pi -> ESP32; answered with an Ack.
 struct SetArmed {
   bool armed = false;
+  bool stand_up = false;  ///< When arming: stand up from the floor instead of being held upright.
 };
 
 /// Replaces the PID gains of one controller loop. Pi -> ESP32; answered with an Ack.
