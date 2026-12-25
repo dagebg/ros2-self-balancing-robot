@@ -1,36 +1,136 @@
 #include "hal_arduino/hal_arduino.hpp"
 
 #include <Arduino.h>
+#include <driver/gpio.h>
+#include <esp_rom_sys.h>
+#include <soc/gpio_struct.h>
 
 #include <algorithm>
 #include <cmath>
 
 namespace robot::hal_arduino {
 
-// --- WireI2cBus --------------------------------------------------------------------------------
+// --- SoftI2cBus --------------------------------------------------------------------------------
 
-bool WireI2cBus::writeRegisters(std::uint8_t address, std::uint8_t reg, const std::uint8_t* data,
-                                std::size_t size) {
-  wire_.beginTransmission(address);
-  wire_.write(reg);
-  wire_.write(data, size);
-  return wire_.endTransmission() == 0;
+namespace {
+// Open drain: a line is either pulled low or released and pulled up by the resistors.
+void pullLow(std::uint32_t mask) { GPIO.out_w1tc = mask; }
+void release(std::uint32_t mask) { GPIO.out_w1ts = mask; }
+bool isHigh(std::uint32_t mask) { return (GPIO.in & mask) != 0; }
+void waitOneUs() { esp_rom_delay_us(1); }
+
+/// Releases the clock and waits until it is high, at most 20 us.
+bool clockHigh(std::uint32_t scl) {
+  release(scl);
+  for (int i = 0; i < 20; ++i) {
+    if (isHigh(scl)) {
+      return true;
+    }
+    waitOneUs();
+  }
+  return false;
+}
+}  // namespace
+
+void SoftI2cBus::begin() {
+  release(sda_ | scl_);
+  gpio_config_t config{};
+  config.pin_bit_mask = sda_ | scl_;
+  config.mode = GPIO_MODE_INPUT_OUTPUT_OD;
+  config.pull_up_en = GPIO_PULLUP_ENABLE;
+  gpio_config(&config);
 }
 
-bool WireI2cBus::readRegisters(std::uint8_t address, std::uint8_t reg, std::uint8_t* data,
-                               std::size_t size) {
-  wire_.beginTransmission(address);
-  wire_.write(reg);
-  if (wire_.endTransmission(false) != 0) {  // repeated start
+bool SoftI2cBus::clock(bool& bit) {
+  if (bit) {
+    release(sda_);
+  } else {
+    pullLow(sda_);
+  }
+  waitOneUs();
+  if (!clockHigh(scl_)) {
     return false;
   }
-  if (wire_.requestFrom(static_cast<std::uint16_t>(address), size, true) != size) {
-    return false;
-  }
-  for (std::size_t i = 0; i < size; ++i) {
-    data[i] = static_cast<std::uint8_t>(wire_.read());
-  }
+  waitOneUs();
+  bit = isHigh(sda_);
+  pullLow(scl_);
+  waitOneUs();
   return true;
+}
+
+bool SoftI2cBus::start() {
+  release(sda_);
+  waitOneUs();
+  // A device that lost count of the clock may hold SDA low: clock it out of its byte.
+  for (int i = 0; i < 9 && !isHigh(sda_); ++i) {
+    bool released = true;
+    clock(released);
+  }
+  if (!clockHigh(scl_) || !isHigh(sda_)) {
+    return false;
+  }
+  waitOneUs();
+  pullLow(sda_);
+  waitOneUs();
+  pullLow(scl_);
+  waitOneUs();
+  return true;
+}
+
+void SoftI2cBus::stop() {
+  pullLow(sda_);
+  waitOneUs();
+  clockHigh(scl_);
+  waitOneUs();
+  release(sda_);
+  waitOneUs();
+}
+
+bool SoftI2cBus::writeByte(std::uint8_t value) {
+  for (int i = 7; i >= 0; --i) {
+    bool bit = ((value >> i) & 1) != 0;
+    if (!clock(bit)) {
+      return false;
+    }
+  }
+  bool nack = true;
+  return clock(nack) && !nack;
+}
+
+bool SoftI2cBus::readByte(std::uint8_t& value, bool more) {
+  value = 0;
+  for (int i = 0; i < 8; ++i) {
+    bool bit = true;
+    if (!clock(bit)) {
+      return false;
+    }
+    value = static_cast<std::uint8_t>((value << 1) | (bit ? 1 : 0));
+  }
+  bool nack = !more;
+  return clock(nack);
+}
+
+bool SoftI2cBus::probe(std::uint8_t address) { return writeRegisters(address, 0, nullptr, 0); }
+
+bool SoftI2cBus::writeRegisters(std::uint8_t address, std::uint8_t reg, const std::uint8_t* data,
+                                std::size_t size) {
+  bool ok = start() && writeByte(address << 1) && writeByte(reg);
+  for (std::size_t i = 0; ok && i < size; ++i) {
+    ok = writeByte(data[i]);
+  }
+  stop();
+  return ok;
+}
+
+bool SoftI2cBus::readRegisters(std::uint8_t address, std::uint8_t reg, std::uint8_t* data,
+                               std::size_t size) {
+  bool ok = start() && writeByte(address << 1) && writeByte(reg) && start() &&
+            writeByte(static_cast<std::uint8_t>((address << 1) | 1));
+  for (std::size_t i = 0; ok && i < size; ++i) {
+    ok = readByte(data[i], i + 1 < size);
+  }
+  stop();
+  return ok;
 }
 
 // --- LedcPwmOutput -----------------------------------------------------------------------------

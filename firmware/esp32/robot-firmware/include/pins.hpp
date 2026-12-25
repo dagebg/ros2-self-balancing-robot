@@ -29,7 +29,6 @@ inline constexpr Gpio kEncoderJ6B = 35;  ///< Connector J6 (motor M1), phase B
 // --- I2C bus with both IMUs -----------------------------------------------------------------
 inline constexpr Gpio kI2cSda = 21;
 inline constexpr Gpio kI2cScl = 22;
-inline constexpr std::uint32_t kI2cClockHz = 400'000;
 inline constexpr std::uint8_t kMpu9250Address = 0x69;  ///< AD0 tied high
 inline constexpr std::uint8_t kMpu6050Address = 0x68;  ///< AD0 tied low
 

@@ -68,6 +68,10 @@ UART0 is reserved for the link to the Raspberry Pi, so the firmware never writes
 `Serial`. Instead it joins the WiFi network from `secrets.hpp` and streams its log over telnet. Run
 `nc -4 robot.local 23` on a computer in the same network.
 
+The main firmware also accepts commands there: `arm`, `disarm` (or just Enter) and
+`pitch|vel|yaw <kp> <ki> <kd>` to change gains. While armed this way, the client must
+send something at least once per second (a space is enough), otherwise the robot disarms.
+
 Each line starts with a three-letter level tag (`DBG`, `INF`, `WRN`, `ERR`). Only one telnet client
 is served at a time.
 

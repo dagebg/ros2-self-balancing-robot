@@ -10,7 +10,6 @@
 #include <Arduino.h>
 #include <ArduinoOTA.h>
 #include <WiFi.h>
-#include <Wire.h>
 
 #include <array>
 #include <cmath>
@@ -41,7 +40,7 @@ constexpr std::uint32_t kWifiReportMs = 2000;
 robot::logging::Logger g_log;
 robot::telemetry::TelnetSink g_telnet{pins::kTelnetPort};
 hal_arduino::ArduinoClock g_clock;
-hal_arduino::WireI2cBus g_i2c{Wire};
+hal_arduino::SoftI2cBus g_i2c{pins::kI2cSda, pins::kI2cScl};
 
 drivers::Mpu6xxx g_mpu9250{g_i2c, g_clock, pins::kMpu9250Address, drivers::MpuVariant::kMpu9250};
 drivers::Mpu6xxx g_mpu6050{g_i2c, g_clock, pins::kMpu6050Address, drivers::MpuVariant::kMpu6050};
@@ -82,7 +81,8 @@ void stopMotors() {
 void printHelp() {
   g_log.info(
       "commands: i = IMU report, a / b = test motor channel A / B, "
-      "e = watch encoders 60 s, s = stop motors, h = help");
+      "e = watch encoders 60 s, n = IMU bus errors while both motors run, s = stop motors, h = "
+      "help");
   g_log.info("motor tests spin the wheels: put the robot on a stand first");
 }
 
@@ -148,6 +148,39 @@ void testChannel(drivers::HBridgeChannel& channel, const char* name) {
   g_log.info("note which wheel turned and whether 'positive' moved it forwards");
 }
 
+/// Reads a register with a known value all the time while the motors run, to see how much their
+/// noise disturbs the I2C bus.
+void testNoise(float command, bool reversing) {
+  std::array<drivers::Mpu6xxx*, 2> imus{&g_mpu9250, &g_mpu6050};
+  std::array<std::uint32_t, 2> failed{};
+  std::array<std::uint32_t, 2> wrong{};
+  std::uint32_t reads = 0;
+  g_driver.enable();
+  const std::uint32_t start = millis();
+  while (millis() - start < kMotorRunMs) {
+    const float direction = reversing && ((millis() - start) / 100) % 2 == 1 ? -1.0F : 1.0F;
+    g_channel_a.set(direction * command);
+    g_channel_b.set(direction * command);
+    for (std::size_t i = 0; i < imus.size(); ++i) {
+      std::uint8_t id = 0;
+      if (!g_i2c.readRegisters(imus[i]->address(), drivers::mpu_register::kWhoAmI, &id, 1)) {
+        ++failed[i];
+      } else if (id != imus[i]->whoAmI()) {
+        ++wrong[i];
+      }
+    }
+    ++reads;
+  }
+  stopMotors();
+  g_log.info(
+      "motors %3.0f %%%s: %lu reads, MPU-9250 %lu failed %lu wrong, MPU-6050 %lu failed %lu wrong",
+      command * board::kMaxMotorDuty * 100.0F, reversing ? " reversing" : "",
+      static_cast<unsigned long>(reads), static_cast<unsigned long>(failed[0]),
+      static_cast<unsigned long>(wrong[0]), static_cast<unsigned long>(failed[1]),
+      static_cast<unsigned long>(wrong[1]));
+  waitMs(500);
+}
+
 void watchEncoders() {
   g_log.info("turn a wheel by hand; counting for 60 s");
   const std::int32_t j5_start = g_count_j5.total();
@@ -172,6 +205,17 @@ void handleCommand(int command) {
     case 'b':
       testChannel(g_channel_b, "B");
       break;
+    case 'n':
+      if (g_mpu9250.begin() != drivers::MpuStatus::kOk ||
+          g_mpu6050.begin() != drivers::MpuStatus::kOk) {
+        g_log.error("an IMU does not answer");
+        break;
+      }
+      for (const float duty : {0.0F, 0.3F, 0.6F, 1.0F}) {
+        testNoise(duty, false);
+      }
+      testNoise(0.6F, true);
+      break;
     case 'e':
       watchEncoders();
       break;
@@ -195,7 +239,7 @@ void setup() {
   robot::telemetry::startWifi(robot::secrets::kWifiSsid, robot::secrets::kWifiPassword,
                               robot::secrets::kOtaPassword);
   g_telnet.begin();
-  Wire.begin(pins::kI2cSda, pins::kI2cScl, pins::kI2cClockHz);
+  g_i2c.begin();
 
   g_standby.begin();
   for (auto* output : {&g_in1_a, &g_in2_a, &g_in1_b, &g_in2_b}) {

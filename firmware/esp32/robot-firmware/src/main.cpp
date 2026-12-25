@@ -8,13 +8,13 @@
 
 #include <Arduino.h>
 #include <ArduinoOTA.h>
-#include <Wire.h>
 #include <esp_task_wdt.h>
 
 #include <array>
 #include <atomic>
 #include <cstdio>
 #include <optional>
+#include <string_view>
 
 #include "app/control_loop.hpp"
 #include "app/link.hpp"
@@ -47,7 +47,10 @@ constexpr std::uint32_t kTelemetryPeriodUs = 1'000'000 / config::kTelemetryRate;
 constexpr std::uint32_t kLinkTimeoutUs = 500'000;
 constexpr std::uint32_t kCommsPeriodMs = 2;
 constexpr std::uint32_t kWatchdogTimeoutS = 1;
+constexpr std::uint32_t kMaxControlStallMs = 25;
+constexpr std::uint32_t kTelnetTimeoutMs = 1000;
 constexpr std::uint32_t kStatsPeriodMs = 10'000;
+constexpr std::uint32_t kStatusPeriodMs = 50;
 constexpr std::uint32_t kControlStackBytes = 6144;
 constexpr std::uint32_t kCommsStackBytes = 4096;
 constexpr UBaseType_t kControlPriority = configMAX_PRIORITIES - 2;
@@ -59,7 +62,7 @@ constexpr BaseType_t kCommsCore = 0;  // shares core 0 with WiFi; the control lo
 // -------------------------------------------------------------------------------------
 
 hal_arduino::ArduinoClock g_clock;
-hal_arduino::WireI2cBus g_i2c{Wire};
+hal_arduino::SoftI2cBus g_i2c{pins::kI2cSda, pins::kI2cScl};
 hal_arduino::SerialByteStream g_uart{Serial};
 
 drivers::Mpu6xxx g_mpu9250{g_i2c, g_clock, pins::kMpu9250Address, drivers::MpuVariant::kMpu9250};
@@ -112,11 +115,16 @@ app::ControlLoop g_control{makeControlConfig()};
 app::Mailbox<app::MotionTarget> g_motion;
 app::RequestQueue g_requests;
 app::AckQueue g_acks;
+app::RequestQueue g_telnet_requests;  // a queue has only one writer, so telnet needs its own
+app::AckQueue g_telnet_acks;
 app::Mailbox<app::TelemetrySnapshot> g_telemetry;
 app::Link g_link{g_uart};
 app::CommsService g_comms{
     g_link, {g_motion, g_requests, g_acks, g_telemetry, g_log_queue}, kTelemetryPeriodUs};
 std::atomic<bool> g_ota_running{false};
+std::atomic<std::uint32_t> g_last_tick_ms{0};
+std::atomic<bool> g_armed_by_telnet{false};
+std::atomic<std::uint32_t> g_last_telnet_ms{0};  ///< time of the last byte from the telnet client
 
 // --- Tasks
 // ----------------------------------------------------------------------------------------
@@ -134,7 +142,11 @@ void applyMotors(const app::ControlOutput& out) {
 }
 
 std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
-  return ok ? imu.read() : std::nullopt;
+  if (!ok) {
+    return std::nullopt;
+  }
+  const auto reading = imu.read();
+  return reading ? reading : imu.read();  // motor noise disturbs a few reads: try once more
 }
 
 /// Hard real-time path. Never logs or touches WiFi: anything that could block stays elsewhere.
@@ -155,6 +167,16 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
     while (const auto request = g_requests.pop()) {
       g_acks.push(g_control.handle(request->message, request->sequence));
     }
+    while (const auto request = g_telnet_requests.pop()) {
+      g_telnet_acks.push(g_control.handle(request->message, request->sequence));
+    }
+    // Dead man's switch. It is checked here because the Arduino loop can block for seconds in a
+    // telnet write when the WiFi fails, for example due to noise from the motors.
+    const std::uint32_t last_telnet_ms = g_last_telnet_ms;
+    if (g_armed_by_telnet && millis() - last_telnet_ms > kTelnetTimeoutMs) {
+      g_armed_by_telnet = false;
+      g_control.handle(protocol::SetArmed{false}, 0);
+    }
 
     const app::MotionTarget target = g_motion.read();
     const bool link_alive = target.received_any && start - target.last_rx_us < kLinkTimeoutUs;
@@ -164,17 +186,107 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
     g_telemetry.publish({out.telemetry, out.primary_sample, out.secondary_sample});
 
     g_control.reportTickDuration(micros() - start);
+    g_last_tick_ms = millis();
     esp_task_wdt_reset();
   }
 }
 
 [[noreturn]] void commsTask(void* /*unused*/) {
   for (;;) {
+    // If the control task ever hangs, the motors would keep running with its last command.
+    const std::uint32_t last_tick_ms = g_last_tick_ms;
+    if (millis() - last_tick_ms > kMaxControlStallMs) {
+      g_driver.disable();
+    }
     if (!g_ota_running) {  // the Pi must not arm the robot during an update
       g_comms.poll(micros());
     }
     vTaskDelay(pdMS_TO_TICKS(kCommsPeriodMs));
   }
+}
+
+// --- Telnet commands (Arduino loop only)
+// ----------------------------------------------------------
+
+void sendFromTelnet(const protocol::Message& message) {
+  if (!g_telnet_requests.push({message, 0})) {
+    g_log.error("command dropped, try again");
+  }
+}
+
+void setArmedFromTelnet(bool armed) {
+  g_armed_by_telnet = armed;
+  sendFromTelnet(protocol::SetArmed{armed});
+}
+
+void handleTelnetLine(const char* line) {
+  std::array<char, 8> word{};
+  float kp = 0.0F;
+  float ki = 0.0F;
+  float kd = 0.0F;
+  const int fields = std::sscanf(line, "%7s %f %f %f", word.data(), &kp, &ki, &kd);
+  const std::string_view command{word.data()};
+  if (command.empty() || command == "disarm") {
+    setArmedFromTelnet(false);
+  } else if (command == "arm") {
+    setArmedFromTelnet(true);
+  } else if (command == "pitch" && fields == 4) {
+    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kPitch, kp, ki, kd});
+  } else if (command == "vel" && fields == 4) {
+    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kVelocity, kp, ki, kd});
+  } else if (command == "yaw" && fields == 4) {
+    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kYawRate, kp, ki, kd});
+  } else {
+    g_log.info("commands: arm, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>");
+  }
+}
+
+void pollTelnetCommands() {
+  static std::array<char, 64> line{};
+  static std::size_t length = 0;
+
+  while (const auto ack = g_telnet_acks.pop()) {
+    g_log.info("%s: %s",
+               ack->acked_type == protocol::MessageType::kSetArmed ? "arm/disarm" : "gains",
+               ack->status == protocol::AckStatus::kOk ? "ok" : "REJECTED");
+  }
+  if (!g_telnet.connected()) {
+    length = 0;
+    if (g_armed_by_telnet) {
+      setArmedFromTelnet(false);
+      g_log.warn("telnet connection lost: disarmed");
+    }
+    return;
+  }
+  for (int c = g_telnet.read(); c >= 0; c = g_telnet.read()) {
+    g_last_telnet_ms = millis();
+    if (c == '\n') {
+      line[length] = '\0';
+      length = 0;
+      handleTelnetLine(line.data());
+    } else if (c != '\r' && (c != ' ' || length > 0) && length + 1 < line.size()) {
+      line[length++] = static_cast<char>(c);
+    }
+  }
+}
+
+/// Only to telnet, not to g_log: at this rate it would flood the log on the Pi.
+void sendStatusLine(const protocol::Telemetry& t) {
+  if (!g_telnet.connected()) {
+    return;
+  }
+  const float wheel_rate = 0.5F * (t.left_wheel_velocity + t.right_wheel_velocity);
+  const float velocity = config::kWheelRadius * (wheel_rate + t.pitch_rate);
+  std::array<char, 128> line{};
+  std::snprintf(
+      line.data(), line.size(),
+      "%lu state %u pitch %+6.2f deg rate %+7.1f deg/s vel %+5.2f m/s motor %+5.2f %+5.2f "
+      "faults 0x%02X",
+      static_cast<unsigned long>(t.timestamp_us / 1000), static_cast<unsigned>(t.state),
+      static_cast<double>(t.pitch * RAD_TO_DEG), static_cast<double>(t.pitch_rate * RAD_TO_DEG),
+      static_cast<double>(velocity), static_cast<double>(t.left_duty),
+      static_cast<double>(t.right_duty), t.faults);
+  g_telnet.write(robot::logging::Level::kInfo, line.data());
 }
 
 // --- Start-up helpers
@@ -207,10 +319,8 @@ bool beginImu(drivers::Mpu6xxx& imu, const char* name) {
 }
 
 void logI2cScan() {
-  const auto result = robot::diagnostics::scanI2c([](std::uint8_t address) {
-    Wire.beginTransmission(address);
-    return Wire.endTransmission() == 0;
-  });
+  const auto result =
+      robot::diagnostics::scanI2c([](std::uint8_t address) { return g_i2c.probe(address); });
   std::array<char, robot::logging::Logger::kMaxMessageLength> line{};
   int used = std::snprintf(line.data(), line.size(), "I2C scan: %u device(s)",
                            static_cast<unsigned>(result.count()));
@@ -261,7 +371,7 @@ void setup() {
   g_uart.begin(static_cast<std::uint32_t>(config::kUartBaud));
   g_link.sendResync();
 
-  Wire.begin(pins::kI2cSda, pins::kI2cScl, pins::kI2cClockHz);
+  g_i2c.begin();
   logI2cScan();
   g_mpu9250_ok = beginImu(g_mpu9250, "MPU-9250");
   g_mpu6050_ok = beginImu(g_mpu6050, "MPU-6050");
@@ -283,7 +393,9 @@ void loop() {
   static protocol::RobotState last_state = protocol::RobotState::kDisarmed;
   static std::uint16_t last_faults = 0;
   static std::uint32_t last_stats_ms = 0;
+  static std::uint32_t last_status_ms = 0;
 
+  pollTelnetCommands();  // before poll(), so that a lost connection is noticed first
   g_telnet.poll();
 
   const protocol::Telemetry telemetry = g_telemetry.read().telemetry;
@@ -299,6 +411,10 @@ void loop() {
   if (telemetry.faults != last_faults) {
     g_log.warn("faults: 0x%04X", telemetry.faults);
     last_faults = telemetry.faults;
+  }
+  if (millis() - last_status_ms >= kStatusPeriodMs) {
+    last_status_ms = millis();
+    sendStatusLine(telemetry);
   }
   if (millis() - last_stats_ms >= kStatsPeriodMs) {
     last_stats_ms = millis();

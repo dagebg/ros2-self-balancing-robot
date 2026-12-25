@@ -53,7 +53,7 @@ class I2cScanResult {
 /// Probes every non-reserved address and returns those that acknowledged.
 ///
 /// @param probe Callable `bool(std::uint8_t address)` that returns true on ACK.
-///              On the robot it wraps `Wire.beginTransmission()/endTransmission()`.
+///              On the robot it is `SoftI2cBus::probe()`.
 template <typename Probe>
 [[nodiscard]] I2cScanResult scanI2c(Probe&& probe) {
   I2cScanResult result;

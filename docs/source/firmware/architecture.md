@@ -51,7 +51,7 @@ checks order and completeness.
 
 ## One control tick
 
-1. Read both IMUs (one 14-byte I2C burst each, about 0.4 ms at 400 kHz) and both PCNT counters.
+1. Read both IMUs (one 14-byte I2C burst each, about 0.5 ms at 300 kHz) and both PCNT counters.
 2. Execute queued commands and push their acknowledgements.
 3. Read the velocity target; the link counts as alive if anything arrived in the last 500 ms.
 4. `ControlLoop::step()`: mounting → bias → fusion → attitude → safety → odometry → controller.
@@ -69,7 +69,7 @@ noticed and logged by the Arduino loop, which watches the telemetry snapshot.
 | Both IMUs fail while balancing | fault latched, motors off |
 | No frame from the Pi for 500 ms | velocity targets go to zero, the robot keeps balancing in place, `kLinkTimeout` flag set |
 | Tick longer than its period | `kLoopOverrun` flag, longest tick reported in telemetry |
-| Control task hangs | task watchdog (1 s) panics and reboots; `setup()` disables the motors first thing |
+| Control task hangs | comms task switches the motors off after 25 ms; task watchdog (1 s) panics and reboots; `setup()` disables the motors first thing |
 | Command queue full | command dropped and counted; the Pi sees no Ack and can retry |
 
 ## Start-up sequence

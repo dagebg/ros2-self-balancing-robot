@@ -19,8 +19,8 @@ connectivity.
 | Encoder J5 (motor M2) phase B | 4 | J5 `E-B` | |
 | Encoder J6 (motor M1) phase A | 36 | J6 `E-A` | Input-only pin, no internal pull-up |
 | Encoder J6 (motor M1) phase B | 35 | J6 `E-B` | Input-only pin, no internal pull-up |
-| I2C SDA | 21 | MPU-9250 `SDA`, MPU-6050 `SDA` | 400 kHz |
-| I2C SCL | 22 | MPU-9250 `SCL`, MPU-6050 `SCL` | 400 kHz |
+| I2C SDA | 21 | MPU-9250 `SDA`, MPU-6050 `SDA` | Software I2C, about 300 kHz |
+| I2C SCL | 22 | MPU-9250 `SCL`, MPU-6050 `SCL` | Software I2C, about 300 kHz |
 | UART0 TX | 1 | Pi GPIO15 (`RXD`, header pin 10) | Shared with the USB-serial chip |
 | UART0 RX | 3 | Pi GPIO14 (`TXD`, header pin 8) | Shared with the USB-serial chip |
 

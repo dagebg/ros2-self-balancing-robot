@@ -7,7 +7,6 @@
 /// be file-scope statics in the composition root without static-initialization-order problems.
 
 #include <HardwareSerial.h>
-#include <Wire.h>
 #include <driver/pcnt.h>
 
 #include <cstdint>
@@ -16,10 +15,18 @@
 
 namespace robot::hal_arduino {
 
-/// I2C master on an Arduino `TwoWire` instance.
-class WireI2cBus final : public hal::I2cBus {
+/// I2C master in software on two GPIOs below 32, about 300 kHz.
+///
+/// The ESP-IDF 4.4 driver behind `Wire` blocks for a second when noise from the motors disturbs the
+/// bus, no matter which timeout is set. Here every call ends after about 1 ms at the latest.
+class SoftI2cBus final : public hal::I2cBus {
  public:
-  explicit WireI2cBus(TwoWire& wire) noexcept : wire_(wire) {}
+  SoftI2cBus(std::uint8_t sda, std::uint8_t scl) noexcept : sda_(1U << sda), scl_(1U << scl) {}
+
+  void begin();
+
+  /// True if a device answers at this address.
+  bool probe(std::uint8_t address);
 
   bool writeRegisters(std::uint8_t address, std::uint8_t reg, const std::uint8_t* data,
                       std::size_t size) override;
@@ -27,7 +34,14 @@ class WireI2cBus final : public hal::I2cBus {
                      std::size_t size) override;
 
  private:
-  TwoWire& wire_;
+  bool start();
+  void stop();
+  bool clock(bool& bit);  ///< One clock pulse: sends `bit`, then stores the level that was read.
+  bool writeByte(std::uint8_t value);
+  bool readByte(std::uint8_t& value, bool more);
+
+  std::uint32_t sda_;  ///< GPIO bit mask
+  std::uint32_t scl_;  ///< GPIO bit mask
 };
 
 /// PWM output on an LEDC channel.

@@ -10,7 +10,7 @@ flowchart TB
     D["drivers<br/>Mpu6xxx · HBridgeChannel · Tb6612<br/>CounterExtender · AxisMap"]
     H["hal (interfaces)<br/>I2cBus · PwmOutput · DigitalOutput<br/>QuadratureCounter · Clock"]
   end
-  A["hal_arduino<br/>Wire · LEDC · GPIO · PCNT · micros()"]
+  A["hal_arduino<br/>software I2C · LEDC · GPIO · PCNT · micros()"]
   F["hal_fakes<br/>register files · recorders · simulated PCNT"]
   D --> H
   A -. implements .-> H

@@ -36,6 +36,9 @@ class TelnetSink final : public logging::Sink {
 
   void write(logging::Level level, std::string_view message) override;
 
+  /// True while a telnet client is connected.
+  [[nodiscard]] bool connected();
+
   /// Next byte typed by the telnet client, or -1 if none is pending.
   [[nodiscard]] int read();
 

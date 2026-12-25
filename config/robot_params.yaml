@@ -60,6 +60,11 @@ drivetrain:
     unit: V
     measured: true
     doc: Rated voltage of the N20 motors; limits the maximum PWM duty cycle.
+  max_motor_duty:
+    value: 0.6
+    unit: "1"
+    measured: true
+    doc: Highest PWM duty cycle. At full power the motors' noise breaks the WiFi connection.
 
 control:
   loop_rate:
