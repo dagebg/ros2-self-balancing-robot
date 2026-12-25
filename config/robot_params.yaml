@@ -37,15 +37,17 @@ geometry:
     doc: Mass of one wheel including its tyre.
 
 drivetrain:
+  # Measured as a product: 4284 counts per wheel revolution = 4 x 7 x 153. The split between
+  # gear ratio and pulses is assumed; only the product matters.
   gear_ratio:
-    value: 150.0
+    value: 153.0
     unit: "1"
-    measured: false
+    measured: true
     doc: Motor revolutions per wheel revolution.
   encoder_pulses_per_motor_rev:
     value: 7
     unit: "1"
-    measured: false
+    measured: true
     doc: Pulses per motor-shaft revolution on one encoder channel (before x4 decoding).
   motor_supply_voltage:
     value: 11.5
@@ -99,17 +101,17 @@ wiring:
   left_encoder_connector:
     value: 6
     unit: "-"
-    measured: false
+    measured: true
     doc: Encoder connector of the left wheel (5 = J5, 6 = J6); the other wheel uses the other one.
   left_encoder_inverted:
-    value: 0
-    unit: "-"
-    measured: false
-    doc: 1 if the left encoder counts down while the wheel turns forwards.
-  right_encoder_inverted:
     value: 1
     unit: "-"
-    measured: false
+    measured: true
+    doc: 1 if the left encoder counts down while the wheel turns forwards.
+  right_encoder_inverted:
+    value: 0
+    unit: "-"
+    measured: true
     doc: 1 if the right encoder counts down while the wheel turns forwards.
 
 imu_mounting:

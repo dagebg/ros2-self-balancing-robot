@@ -19,10 +19,9 @@ inline constexpr float kBodyMass = 0.9F;
 inline constexpr float kWheelMass = 0.03F;
 
 // --- drivetrain --------------------------------------------------------------------------------
-/// Motor revolutions per wheel revolution. [1] PLACEHOLDER: not measured yet.
-inline constexpr float kGearRatio = 150.0F;
-/// Pulses per motor-shaft revolution on one encoder channel (before x4 decoding). [1] PLACEHOLDER:
-/// not measured yet.
+/// Motor revolutions per wheel revolution. [1]
+inline constexpr float kGearRatio = 153.0F;
+/// Pulses per motor-shaft revolution on one encoder channel (before x4 decoding). [1]
 inline constexpr std::int32_t kEncoderPulsesPerMotorRev = 7;
 /// Voltage of the motor rail (U3 converter) feeding TB6612 VM. [V]
 inline constexpr float kMotorSupplyVoltage = 11.5F;
@@ -49,14 +48,11 @@ inline constexpr std::int32_t kLeftMotorInverted = 0;
 /// 1 if a positive command turns the right wheel backwards. [-] PLACEHOLDER: not measured yet.
 inline constexpr std::int32_t kRightMotorInverted = 1;
 /// Encoder connector of the left wheel (5 = J5, 6 = J6); the other wheel uses the other one. [-]
-/// PLACEHOLDER: not measured yet.
 inline constexpr std::int32_t kLeftEncoderConnector = 6;
-/// 1 if the left encoder counts down while the wheel turns forwards. [-] PLACEHOLDER: not measured
-/// yet.
-inline constexpr std::int32_t kLeftEncoderInverted = 0;
-/// 1 if the right encoder counts down while the wheel turns forwards. [-] PLACEHOLDER: not measured
-/// yet.
-inline constexpr std::int32_t kRightEncoderInverted = 1;
+/// 1 if the left encoder counts down while the wheel turns forwards. [-]
+inline constexpr std::int32_t kLeftEncoderInverted = 1;
+/// 1 if the right encoder counts down while the wheel turns forwards. [-]
+inline constexpr std::int32_t kRightEncoderInverted = 0;
 
 // --- imu_mounting ------------------------------------------------------------------------------
 /// MPU-9250 axis along body x (forward). 1/2/3 = sensor x/y/z, negative = reversed. [axis]
