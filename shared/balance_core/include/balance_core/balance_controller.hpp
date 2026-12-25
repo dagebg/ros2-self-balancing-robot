@@ -29,6 +29,8 @@ struct BalanceConfig {
   float max_yaw_acceleration = 4.0F;   ///< [rad/s^2] yaw-rate command ramp
   float max_steering = 0.3F;           ///< largest share of the motor command used for turning
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
+  float lean_feedforward = 1.0F;       ///< lean at once for the commanded acceleration (1 = a / g)
+  float friction = 0.0F;               ///< motor command that overcomes the gearbox friction
 };
 
 struct BalanceInput {
@@ -71,6 +73,8 @@ class BalanceController {
   void reset() noexcept;
 
   void setGains(Loop loop, const PidGains& gains) noexcept;
+  /// Changes all parameters without disturbing the running loops.
+  void setConfig(const BalanceConfig& config) noexcept;
   [[nodiscard]] PidGains gains(Loop loop) const noexcept;
   [[nodiscard]] const BalanceConfig& config() const noexcept { return config_; }
 

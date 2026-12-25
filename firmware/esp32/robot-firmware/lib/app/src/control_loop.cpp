@@ -170,8 +170,8 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
     input.target_yaw_rate = command.link_alive ? command.angular : 0.0F;
     input.dt = dt;
     const balance::BalanceOutput result = controller_.update(input);
-    out.left = result.left;
-    out.right = result.right;
+    out.left = std::clamp(result.left + command.push, -1.0F, 1.0F);
+    out.right = std::clamp(result.right + command.push, -1.0F, 1.0F);
     out.motors_enabled = true;
   }
 

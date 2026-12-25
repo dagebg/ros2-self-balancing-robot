@@ -11,12 +11,14 @@
 #include <WiFi.h>
 #include <esp_task_wdt.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 #include "app/control_loop.hpp"
 #include "app/link.hpp"
@@ -125,20 +127,28 @@ app::CommsService g_comms{
     g_link, {g_motion, g_requests, g_acks, g_telemetry, g_log_queue}, kTelemetryPeriodUs};
 std::atomic<bool> g_ota_running{false};
 
-/// Flight recorder: every control tick of the last run, read with the telnet command `dump`.
+/// Flight recorder: the last 12 s of balancing at the full control rate. `stream` sends it over
+/// telnet and goes on live; ticks are numbered, so nothing is lost when the connection stalls.
 struct RecordedTick {
   std::int16_t pitch;                    ///< [0.01 deg]
   std::int16_t pitch_rate;               ///< [0.1 deg/s]
+  std::int16_t yaw_rate;                 ///< [0.1 deg/s]
   std::int16_t left, right;              ///< motor commands [0.001]
   std::int16_t left_ticks, right_ticks;  ///< encoder counts, low 16 bits
+  std::int16_t target_velocity;          ///< [mm/s]
+  std::int16_t target_yaw_rate;          ///< [mrad/s]
 };
 constexpr int kRecordedTicks = 12 * config::kLoopRate;
+constexpr int kTicksPerLine = 5;
 std::array<RecordedTick, kRecordedTicks> g_recording{};
-std::atomic<int> g_recorded{0};
+std::atomic<int> g_recorded{0};  ///< number of ticks since boot
 std::atomic<std::uint32_t> g_last_tick_ms{0};
 std::atomic<bool> g_armed_by_telnet{false};
-std::atomic<float> g_drive_linear{0.0F};         ///< [m/s] used while armed by telnet
-std::atomic<float> g_drive_angular{0.0F};        ///< [rad/s]
+std::atomic<float> g_drive_linear{0.0F};   ///< [m/s] used while armed by telnet
+std::atomic<float> g_drive_angular{0.0F};  ///< [rad/s]
+app::Mailbox<robot::balance::BalanceConfig> g_balance_config;
+std::atomic<float> g_push{0.0F};  ///< motor command until g_push_end_ms
+std::atomic<std::uint32_t> g_push_end_ms{0};
 std::atomic<bool> g_stand_up{false};             ///< applies to the next arming by telnet
 std::atomic<std::uint32_t> g_last_telnet_ms{0};  ///< time of the last byte from the telnet client
 
@@ -157,25 +167,25 @@ void applyMotors(const app::ControlOutput& out) {
   }
 }
 
-/// Starts over whenever balancing starts and stops when the memory is full.
-void record(const app::ControlOutput& out) {
-  static bool was_balancing = false;
-  const bool balancing = out.telemetry.state == protocol::RobotState::kBalancing;
-  if (balancing && !was_balancing) {
-    g_recorded = 0;
+void record(const app::ControlOutput& out, const app::MotionCommand& command) {
+  const protocol::Telemetry& t = out.telemetry;
+  if (t.state != protocol::RobotState::kBalancing) {
+    return;
   }
-  was_balancing = balancing;
+  const auto scaled = [](double value, double scale) {
+    return static_cast<std::int16_t>(std::clamp(value * scale, -32767.0, 32767.0));
+  };
   const int n = g_recorded;
-  if (balancing && n < kRecordedTicks) {
-    const protocol::Telemetry& t = out.telemetry;
-    g_recording[n] = {static_cast<std::int16_t>(t.pitch * RAD_TO_DEG * 100.0),
-                      static_cast<std::int16_t>(t.pitch_rate * RAD_TO_DEG * 10.0),
-                      static_cast<std::int16_t>(t.left_duty * 1000.0F),
-                      static_cast<std::int16_t>(t.right_duty * 1000.0F),
-                      static_cast<std::int16_t>(t.left_ticks),
-                      static_cast<std::int16_t>(t.right_ticks)};
-    g_recorded = n + 1;
-  }
+  g_recording[n % kRecordedTicks] = {scaled(t.pitch * RAD_TO_DEG, 100.0),
+                                     scaled(t.pitch_rate * RAD_TO_DEG, 10.0),
+                                     scaled(t.yaw_rate * RAD_TO_DEG, 10.0),
+                                     scaled(t.left_duty, 1000.0),
+                                     scaled(t.right_duty, 1000.0),
+                                     static_cast<std::int16_t>(t.left_ticks),
+                                     static_cast<std::int16_t>(t.right_ticks),
+                                     scaled(command.linear, 1000.0),
+                                     scaled(command.angular, 1000.0)};
+  g_recorded = n + 1;
 }
 
 std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
@@ -190,6 +200,8 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
 [[noreturn]] void controlTask(void* /*unused*/) {
   esp_task_wdt_add(nullptr);
   TickType_t wake = xTaskGetTickCount();
+  robot::balance::BalanceConfig balance_config;
+  std::uint32_t balance_config_version = 0;
   for (;;) {
     vTaskDelayUntil(&wake, pdMS_TO_TICKS(kControlPeriodMs));
     const std::uint32_t start = micros();
@@ -217,12 +229,18 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
 
     const app::MotionTarget target = g_motion.read();
     const bool link_alive = target.received_any && start - target.last_rx_us < kLinkTimeoutUs;
-    const app::MotionCommand command =
+    app::MotionCommand command =
         g_armed_by_telnet ? app::MotionCommand{g_drive_linear, g_drive_angular, true}
                           : app::MotionCommand{target.linear, target.angular, link_alive};
+    if (static_cast<std::int32_t>(g_push_end_ms - millis()) > 0) {
+      command.push = g_push;
+    }
+    if (g_balance_config.readIfNew(balance_config, balance_config_version)) {
+      g_control.setBalanceConfig(balance_config);
+    }
     const app::ControlOutput out = g_control.step(frame, command);
     applyMotors(out);
-    record(out);
+    record(out, command);
     g_telemetry.publish({out.telemetry, out.primary_sample, out.secondary_sample});
 
     g_control.reportTickDuration(micros() - start);
@@ -261,19 +279,80 @@ void setArmedFromTelnet(bool armed) {
   sendFromTelnet(protocol::SetArmed{armed});
 }
 
-void dumpRecording() {
-  if (g_telemetry.read().telemetry.state == protocol::RobotState::kBalancing) {
+int g_streamed = -1;  ///< next tick to send, or -1 if not streaming
+
+/// Sends the recorded ticks that were not sent yet: "REC <number> <9 values as hex per tick>...".
+void streamRecording() {
+  if (g_streamed < 0 || !g_telnet.connected()) {
+    g_streamed = -1;
     return;
   }
-  for (int i = 0; i < g_recorded; ++i) {
-    const RecordedTick& t = g_recording[i];
-    std::array<char, 64> line{};
-    std::snprintf(line.data(), line.size(), "REC %d %d %d %d %d %d %d", i, t.pitch, t.pitch_rate,
-                  t.left, t.right, t.left_ticks, t.right_ticks);
-    g_telnet.write(robot::logging::Level::kInfo, line.data());
-    delay(2);
+  const int recorded = g_recorded;
+  const bool live = g_telemetry.read().telemetry.state == protocol::RobotState::kBalancing;
+  g_streamed = std::max(g_streamed, recorded - kRecordedTicks + kTicksPerLine);
+  for (int lines = 0; lines < 12; ++lines) {
+    const int count = std::min(kTicksPerLine, recorded - g_streamed);
+    if (count <= 0 || (live && count < kTicksPerLine)) {
+      return;
+    }
+    std::array<char, 220> line{};
+    int used = std::snprintf(line.data(), line.size(), "REC %d ", g_streamed);
+    for (int i = 0; i < count; ++i) {
+      const RecordedTick& t = g_recording[(g_streamed + i) % kRecordedTicks];
+      for (const std::int16_t value :
+           {t.pitch, t.pitch_rate, t.yaw_rate, t.left, t.right, t.left_ticks, t.right_ticks,
+            t.target_velocity, t.target_yaw_rate}) {
+        used += std::snprintf(line.data() + used, line.size() - used, "%04x",
+                              static_cast<unsigned>(static_cast<std::uint16_t>(value)));
+      }
+    }
+    if (!g_telnet.send(robot::logging::Level::kInfo, line.data())) {
+      return;  // try again in the next loop
+    }
+    g_streamed += count;
   }
-  g_log.info("dump complete: %d", g_recorded.load());
+}
+
+/// The parameter with this name, or nullptr.
+float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name) {
+  const std::array<std::pair<std::string_view, float*>, 15> parameters{
+      {{"pitch_kp", &c.pitch_gains.kp},
+       {"pitch_ki", &c.pitch_gains.ki},
+       {"pitch_kd", &c.pitch_gains.kd},
+       {"vel_kp", &c.velocity_gains.kp},
+       {"vel_ki", &c.velocity_gains.ki},
+       {"yaw_kp", &c.yaw_rate_gains.kp},
+       {"yaw_ki", &c.yaw_rate_gains.ki},
+       {"max_vel", &c.max_velocity},
+       {"max_acc", &c.max_acceleration},
+       {"max_lean", &c.max_lean},
+       {"max_yaw", &c.max_yaw_rate},
+       {"yaw_acc", &c.max_yaw_acceleration},
+       {"max_steer", &c.max_steering},
+       {"lean_ff", &c.lean_feedforward},
+       {"friction", &c.friction}}};
+  for (const auto& [known, value] : parameters) {
+    if (known == name) {
+      return value;
+    }
+  }
+  return nullptr;
+}
+
+void setBalanceParameter(const char* line) {
+  static robot::balance::BalanceConfig config;
+  std::array<char, 12> name{};
+  float value = 0.0F;
+  float* parameter = std::sscanf(line, "set %11s %f", name.data(), &value) == 2
+                         ? balanceParameter(config, name.data())
+                         : nullptr;
+  if (parameter == nullptr || !std::isfinite(value) || value < 0.0F) {
+    g_log.error("set: unknown parameter or bad value");
+    return;
+  }
+  *parameter = value;
+  g_balance_config.publish(config);
+  g_log.info("set %s %.4f: ok", name.data(), static_cast<double>(value));
 }
 
 void handleTelnetLine(const char* line) {
@@ -291,18 +370,17 @@ void handleTelnetLine(const char* line) {
   } else if (command == "drive" && fields == 3) {
     g_drive_linear = kp;
     g_drive_angular = ki;
-  } else if (command == "dump") {
-    dumpRecording();
-  } else if (command == "pitch" && fields == 4) {
-    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kPitch, kp, ki, kd});
-  } else if (command == "vel" && fields == 4) {
-    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kVelocity, kp, ki, kd});
-  } else if (command == "yaw" && fields == 4) {
-    sendFromTelnet(protocol::SetGains{protocol::GainLoop::kYawRate, kp, ki, kd});
+  } else if (command == "push" && fields == 3) {
+    g_push = kp;
+    g_push_end_ms = millis() + static_cast<std::uint32_t>(std::clamp(ki, 0.0F, 200.0F));
+  } else if (command == "stream") {
+    g_streamed = fields == 2 ? static_cast<int>(kp) : 0;
+  } else if (command == "set") {
+    setBalanceParameter(line);
   } else {
     g_log.info(
-        "commands: arm, standup, disarm (or just Enter), drive <m/s> <rad/s>, pitch|vel|yaw <kp> "
-        "<ki> <kd>, dump");
+        "commands: arm, standup, disarm (or just Enter), drive <m/s> <rad/s>, push <command> <ms>, "
+        "set <parameter> <value>, stream [tick]");
   }
 }
 
@@ -481,6 +559,7 @@ void loop() {
     last_status_ms = millis();
     sendStatusLine(telemetry);
   }
+  streamRecording();
   if (millis() - last_stats_ms >= kStatsPeriodMs) {
     last_stats_ms = millis();
     const auto& rx = g_link.rxStats();

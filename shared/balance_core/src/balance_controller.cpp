@@ -9,6 +9,12 @@ namespace {
 PidLimits symmetric(float output_limit) noexcept {
   return {-output_limit, output_limit, -output_limit, output_limit};
 }
+
+/// Adds the friction in the direction of the command, with a soft transition around zero.
+float overcomeFriction(float command, float friction) noexcept {
+  constexpr float kSoftZone = 0.05F;
+  return std::clamp(command + friction * std::clamp(command / kSoftZone, -1.0F, 1.0F), -1.0F, 1.0F);
+}
 }  // namespace
 
 BalanceController::BalanceController(const BalanceConfig& config) noexcept
@@ -28,12 +34,16 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
       clampFinite(input.target_velocity, -config_.max_velocity, config_.max_velocity);
   const float yaw_rate_cmd =
       clampFinite(input.target_yaw_rate, -config_.max_yaw_rate, config_.max_yaw_rate);
+  const float previous_velocity = velocity_ramp_.value();
   output.ramped_velocity = velocity_ramp_.update(velocity_cmd, dt);
   output.ramped_yaw_rate = yaw_rate_ramp_.update(yaw_rate_cmd, dt);
 
   // Outer loop: velocity error -> lean angle. Leaning forwards makes the robot accelerate.
   const float velocity = velocity_filter_.update(input.forward_velocity, dt);
-  output.target_pitch = velocity_pid_.update(output.ramped_velocity, velocity, dt);
+  const float acceleration = dt > 0.0F ? (output.ramped_velocity - previous_velocity) / dt : 0.0F;
+  output.target_pitch = std::clamp(velocity_pid_.update(output.ramped_velocity, velocity, dt) +
+                                       config_.lean_feedforward * acceleration / kGravity,
+                                   -config_.max_lean, config_.max_lean);
 
   // Inner loop: drive the wheels under the centre of mass. The PID's output has the sign of
   // (target - pitch); tilting forwards beyond the target needs a forward (positive) command.
@@ -44,8 +54,8 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   const float headroom = std::max(0.0F, 1.0F - std::fabs(common));
   steering = std::clamp(steering, -headroom, headroom);
 
-  output.left = std::clamp(common - steering, -1.0F, 1.0F);
-  output.right = std::clamp(common + steering, -1.0F, 1.0F);
+  output.left = overcomeFriction(common - steering, config_.friction);
+  output.right = overcomeFriction(common + steering, config_.friction);
   return output;
 }
 
@@ -70,6 +80,17 @@ void BalanceController::setGains(Loop loop, const PidGains& gains) noexcept {
       yaw_rate_pid_.setGains(gains);
       break;
   }
+}
+
+void BalanceController::setConfig(const BalanceConfig& config) noexcept {
+  config_ = config;
+  pitch_pid_.setGains(config.pitch_gains);
+  velocity_pid_.setGains(config.velocity_gains);
+  velocity_pid_.setLimits(symmetric(config.max_lean));
+  yaw_rate_pid_.setGains(config.yaw_rate_gains);
+  yaw_rate_pid_.setLimits(symmetric(config.max_steering));
+  velocity_ramp_.setMaxRate(config.max_acceleration);
+  yaw_rate_ramp_.setMaxRate(config.max_yaw_acceleration);
 }
 
 PidGains BalanceController::gains(Loop loop) const noexcept {

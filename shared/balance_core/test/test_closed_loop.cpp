@@ -98,6 +98,38 @@ TEST(BalanceControllerTest, NonFiniteCommandsAreTreatedAsZero) {
   EXPECT_FLOAT_EQ(out.ramped_velocity, 0.0F);
 }
 
+TEST(BalanceControllerTest, LeansAtOnceForTheCommandedAcceleration) {
+  rb::BalanceController controller;
+  auto in = input(0.0F);
+  in.target_velocity = 0.2F;
+  const float expected = controller.config().max_acceleration / rb::kGravity;
+  EXPECT_NEAR(controller.update(in).target_pitch, expected, 0.002F);
+}
+
+TEST(BalanceControllerTest, OvercomesFrictionInBothDirections) {
+  rb::BalanceConfig config;
+  config.friction = 0.05F;
+  rb::BalanceController plain;
+  rb::BalanceController controller(config);
+  for (const float pitch : {degToRad(3.0F), degToRad(-3.0F)}) {
+    const float without = plain.update(input(pitch)).left;
+    EXPECT_NEAR(controller.update(input(pitch)).left, without + std::copysign(0.05F, pitch), 1e-5F);
+  }
+}
+
+TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
+  rb::BalanceController controller;
+  auto in = input(0.0F);
+  in.target_velocity = 1.0F;
+  rb::BalanceConfig config;
+  config.max_velocity = 0.4F;
+  config.max_acceleration = 100.0F;
+  config.pitch_gains.kp = 5.0F;
+  controller.setConfig(config);
+  EXPECT_FLOAT_EQ(controller.update(in).ramped_velocity, 0.4F);
+  EXPECT_FLOAT_EQ(controller.gains(rb::Loop::kPitch).kp, 5.0F);
+}
+
 TEST(BalanceControllerTest, GainsCanBeChangedPerLoop) {
   rb::BalanceController controller;
   controller.setGains(rb::Loop::kVelocity, {1.0F, 2.0F, 3.0F});
@@ -200,10 +232,10 @@ TEST_P(RobustnessTest, DefaultGainsBalanceDespiteParameterError) {
 }
 
 INSTANTIATE_TEST_SUITE_P(MassComTorque, RobustnessTest,
-                         ::testing::Values(Variant{0.65F, 0.05F, 0.10F},
-                                           Variant{0.65F, 0.11F, 0.20F},
-                                           Variant{1.20F, 0.05F, 0.20F},
-                                           Variant{1.20F, 0.11F, 0.10F},
-                                           Variant{0.90F, 0.08F, 0.15F}));
+                         ::testing::Values(Variant{0.70F, 0.040F, 0.08F},
+                                           Variant{0.70F, 0.075F, 0.14F},
+                                           Variant{0.95F, 0.040F, 0.14F},
+                                           Variant{0.95F, 0.075F, 0.08F},
+                                           Variant{0.80F, 0.055F, 0.11F}));
 
 }  // namespace

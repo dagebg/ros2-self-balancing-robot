@@ -8,6 +8,8 @@
 
 #include <WiFi.h>
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <mutex>
 
@@ -35,7 +37,10 @@ class TelnetSink final : public logging::Sink {
   void poll();
 
   /// Never blocks: lines are dropped while the connection is stalled.
-  void write(logging::Level level, std::string_view message) override;
+  void write(logging::Level level, std::string_view message) override { send(level, message); }
+
+  /// Like write(), but tells whether the line was accepted, so that it can be sent again.
+  bool send(logging::Level level, std::string_view message);
 
   /// True while a telnet client is connected.
   [[nodiscard]] bool connected();
@@ -49,6 +54,8 @@ class TelnetSink final : public logging::Sink {
   WiFiServer server_;
   WiFiClient client_;
   std::uint32_t last_sent_ms_ = 0;
+  std::array<char, 256> pending_{};  ///< rest of a line that was only sent in part
+  std::size_t pending_size_ = 0;
   std::mutex mutex_;
 };
 

@@ -156,6 +156,19 @@ TEST(ControlLoopTest, StandsUpByDrivingUnderTheLeaningBody) {
   }
 }
 
+TEST(ControlLoopTest, RecoversFromATestPush) {
+  Robot robot;
+  robot.run(2.5F, kIdle);
+  ASSERT_EQ(arm(robot.loop(), true).status, rp::AckStatus::kOk);
+  robot.run(2.0F, kIdle);
+  MotionCommand push = kIdle;
+  push.push = 0.5F;
+  EXPECT_GT(robot.tick(push).left, 0.3F);
+  robot.run(0.05F, push);
+  robot.run(3.0F, kIdle);
+  EXPECT_EQ(robot.loop().state(), rb::SafetyState::kBalancing);
+}
+
 TEST(ControlLoopTest, EstimatesAttitudeThroughMountingsAndBias) {
   Robot robot;
   robot.run(2.5F, kIdle);

@@ -64,26 +64,40 @@ void TelnetSink::poll() {
   client_ = server_.available();
   client_.write(kGreeting.data(), kGreeting.size());
   last_sent_ms_ = millis();
+  pending_size_ = 0;
 }
 
-void TelnetSink::write(logging::Level level, std::string_view message) {
+bool TelnetSink::send(logging::Level level, std::string_view message) {
   const std::lock_guard<std::mutex> lock(mutex_);
   if (!clientConnected()) {
-    return;
+    return false;
+  }
+  // WiFiClient::write() waits up to 10 s when the connection stalls, which stopped the whole
+  // Arduino loop. Send without waiting and keep what did not fit.
+  const auto flush = [this] {
+    const ssize_t sent = ::send(client_.fd(), pending_.data(), pending_size_, MSG_DONTWAIT);
+    if (sent > 0) {
+      last_sent_ms_ = millis();
+      pending_size_ -= static_cast<std::size_t>(sent);
+      std::copy_n(pending_.begin() + sent, pending_size_, pending_.begin());
+    } else if (errno != EAGAIN || millis() - last_sent_ms_ > kSendTimeoutMs) {
+      client_.stop();
+      pending_size_ = 0;
+    }
+  };
+  if (pending_size_ > 0) {
+    flush();
+    if (pending_size_ > 0) {
+      return false;
+    }
   }
   const std::string_view tag = logging::toString(level);
-  std::array<char, 256> line{};
   const int length =
-      std::snprintf(line.data(), line.size(), "%.*s %.*s\r\n", static_cast<int>(tag.size()),
+      std::snprintf(pending_.data(), pending_.size(), "%.*s %.*s\r\n", static_cast<int>(tag.size()),
                     tag.data(), static_cast<int>(message.size()), message.data());
-  // WiFiClient::write() waits up to 10 s when the connection stalls, which stopped the whole
-  // Arduino loop. Send without waiting: a line that does not fit is lost.
-  const std::size_t size = std::min(static_cast<std::size_t>(std::max(length, 0)), line.size() - 1);
-  if (send(client_.fd(), line.data(), size, MSG_DONTWAIT) >= 0) {
-    last_sent_ms_ = millis();
-  } else if (errno != EAGAIN || millis() - last_sent_ms_ > kSendTimeoutMs) {
-    client_.stop();
-  }
+  pending_size_ = std::min(static_cast<std::size_t>(std::max(length, 0)), pending_.size() - 1);
+  flush();
+  return true;
 }
 
 bool TelnetSink::connected() {

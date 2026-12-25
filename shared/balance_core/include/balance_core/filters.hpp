@@ -33,6 +33,7 @@ class SlewRateLimiter {
 
   float update(float target, float dt) noexcept;
   void reset(float value = 0.0F) noexcept { value_ = value; }
+  void setMaxRate(float max_rate) noexcept { max_rate_ = max_rate; }
   [[nodiscard]] float value() const noexcept { return value_; }
 
  private:

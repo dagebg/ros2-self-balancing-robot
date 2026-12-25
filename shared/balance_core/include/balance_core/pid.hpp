@@ -45,6 +45,7 @@ class Pid {
   void reset() noexcept;
 
   void setGains(const PidGains& gains) noexcept { gains_ = gains; }
+  void setLimits(const PidLimits& limits) noexcept { limits_ = limits; }
   [[nodiscard]] const PidGains& gains() const noexcept { return gains_; }
 
   [[nodiscard]] float integral() const noexcept { return integral_; }

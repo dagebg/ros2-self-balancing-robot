@@ -45,6 +45,7 @@ struct MotionCommand {
   float linear = 0.0F;   ///< [m/s]
   float angular = 0.0F;  ///< [rad/s]
   bool link_alive = false;
+  float push = 0.0F;  ///< added to both motor commands, to test how the robot recovers
 };
 
 /// Result of one tick.
@@ -74,6 +75,10 @@ class ControlLoop {
   /// @param stand_up  When arming: stand up from the floor instead of waiting to be held upright.
   protocol::Ack handle(const protocol::Message& message, std::uint8_t sequence,
                        bool stand_up = false) noexcept;
+
+  void setBalanceConfig(const balance::BalanceConfig& config) noexcept {
+    controller_.setConfig(config);
+  }
 
   /// Reports the duration of the previous tick (for telemetry and overrun detection).
   void reportTickDuration(std::uint32_t duration_us) noexcept;
