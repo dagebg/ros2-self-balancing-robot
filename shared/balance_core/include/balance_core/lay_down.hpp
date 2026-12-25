@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "balance_core/math.hpp"
 
 namespace robot::balance {
@@ -43,7 +45,7 @@ class LayDown {
   [[nodiscard]] float command() const noexcept { return command_; }
 
  private:
-  enum class Phase { kOff, kReversing, kLowering, kDone };
+  enum class Phase : std::uint8_t { kOff, kReversing, kLowering, kDone };
 
   LayDownConfig config_;
   Phase phase_ = Phase::kOff;

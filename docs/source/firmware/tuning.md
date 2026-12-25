@@ -23,7 +23,7 @@ and tilt it slowly:
 Arm the robot while holding it, bring it upright, and let go once it has started balancing
 (state `balancing` after 0.5 s within 3° of upright). Keep a hand close: a wrong sign shows up as
 the robot driving away from the direction it leans and falling within a second. The tilt fault
-cuts the motors at 45°.
+cuts the motors at 22°.
 
 ## 4. Tune one loop at a time
 

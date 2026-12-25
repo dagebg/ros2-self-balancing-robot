@@ -18,14 +18,13 @@ CI job and documentation together.
 | 11 | Web app control panel | Done |
 | 12 | Release and deployment pipeline (firmware images, Docker on the Pi) | Done |
 | 13 | Showcase README and v0.1.0 release | Done |
+| 14 | Hardware bring-up, first balance and tuning on the robot | Done |
+| 15 | Standing up and lying down by itself | Done |
 
 ## Next: on the robot
 
-1. Measure every placeholder in `config/robot_params.yaml` with the bring-up tool
-   ({doc}`../hardware/bringup`).
-2. Fix the schematic issues listed in {doc}`../hardware/known-issues`.
-3. First balance and tuning ({doc}`../firmware/tuning`), then update the plant model with the
-   measured parameters.
+1. Fix the schematic issues listed in {doc}`../hardware/known-issues`.
+2. Camera on the Raspberry Pi with a live picture in the web app, then following a person.
 
 ## Future work
 

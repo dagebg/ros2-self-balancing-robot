@@ -103,22 +103,29 @@ $$
 **Steering** is mixed differentially and is limited to the headroom the pitch loop leaves: when
 the motors saturate, balance wins over turning.
 
-**Commands** are clamped (0.2 m/s, 2 rad/s) and ramped. The 100 RPM motors reach only about
-0.34 m/s at their rated voltage; the controller needs speed reserve beyond the commanded velocity
-to catch the robot, so the velocity limit stays well below that.
+**Commands** are clamped (0.5 m/s, 2 rad/s) and ramped. The 200 RPM motors reach about 0.76 m/s on
+the 11 V rail; the controller needs speed reserve beyond the commanded velocity to catch the robot,
+so the velocity limit stays well below that. Part of the lean that an acceleration needs is fed
+forward, smoothed over 0.3 s so that short commands do not shake the robot.
 
 ### Default gains
 
 | Loop | $K_p$ | $K_i$ | $K_d$ |
 |---|---|---|---|
-| Pitch (rad → command) | 28 | 5 | 0.1 |
-| Velocity (m/s → rad) | 0.3 | 0.05 | 0 |
+| Pitch (rad → command) | 4 | 26 | 0.05 |
+| Velocity (m/s → rad) | 0.3 | 0.1 | 0 |
 | Yaw rate (rad/s → command) | 0.12 | 0.4 | 0 |
 
-These come from a grid search with the closed-loop model, choosing the gains with the best
-*worst case* over 27 plant variants: body mass 0.65–1.2 kg, centre-of-mass height 5–11 cm and
-motor torque ±33 %. Robustness matters more than performance while the real parameters are
-unknown. The gains can be changed at runtime from the Pi.
+These were tuned on the robot with `tools/tune.py`, which compares parameters in repeated trials.
+Gains found on the rigid model alone (28 / 5 / 0.1) make the real robot oscillate: the connection
+between motors and floor is compliant. The gains can be changed at runtime from the Pi.
+
+### Standing up and lying down
+
+Lying on its front edge at about 27°, the robot stands up by driving at full command under its own
+body until the pitch changes sign. To lie down, it moves back briefly, follows a planned lean to the
+edge and accelerates forwards meanwhile, which brakes the fall (`LayDown`). The fall limit is
+suspended only for these short moments, and disarming works at any time.
 
 ## Safety
 
@@ -128,7 +135,7 @@ stateDiagram-v2
   Disarmed --> Armed: arm (IMU ok)
   Armed --> Balancing: |pitch| < 3° for 0.5 s
   Armed --> Fault: IMU failure
-  Balancing --> Fault: |pitch| > 45° or IMU failure
+  Balancing --> Fault: |pitch| > 22° or IMU failure
   Armed --> Disarmed: disarm
   Balancing --> Disarmed: disarm
   Fault --> Disarmed: disarm

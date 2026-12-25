@@ -7,6 +7,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+First balance on the real robot, tuned and driven from the web app.
+
+### Added
+
+- The robot stands up from the floor and lies down again by itself, from the web app, over telnet
+  and in `tools/robot.py`.
+- `tools/robot.py`: arm, drive with the keyboard and disarm from a computer, with a dead man's switch.
+- `tools/tune.py`: automatic tuning on the robot with a gap-free 200 Hz recording over WiFi, and
+  `tools/series.py` for randomised series of repeated experiments.
+- `tools/setup-pi.sh`: sets up a fresh Raspberry Pi and installs locally built images.
+- Friction compensation and acceleration feedforward in the balance controller.
+
+### Changed
+
+- All constants in `config/robot_params.yaml` are measured, except for the centre-of-mass height.
+- Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.
+- The top speed is 0.5 m/s, and the fall limit 22 degrees.
+
+### Fixed
+
+- The I2C driver could block the control task for a second. A software bus with bounded transfers
+  replaces it, and the motors stop if the control task stalls.
+- A message from the Pi that arrived during a control cycle was taken for a lost link.
+
 ## [0.1.0] - 2026-10-10
 
 First complete software stack: firmware, shared C++ libraries, ROS 2 packages, simulation, web

@@ -49,9 +49,13 @@ arms and tunes the robot through rosbridge.
 - **Software-in-the-loop with the real code.** In Gazebo, a *virtual ESP32* runs the firmware's own
   control and communication code behind the unchanged ROS 2 bridge over a pseudo-terminal. CI arms
   the simulated robot, keeps it balancing and drives it forward on every pull request.
+- **Stands up and lies down by itself.** From its front edge the robot drives under its own body and
+  is upright in about 0.2 s; to lie down, it brakes its own fall with the motors.
+- **Tunes itself on the floor.** `tools/tune.py` compares parameters in repeated, interleaved trials
+  and records all 200 control cycles per second over WiFi without gaps.
 - **Closed-loop tests before hardware.** A wheeled-inverted-pendulum model (Lagrangian dynamics,
   DC-motor curve) with noisy, biased, delayed sensors checks balancing, push recovery and velocity
-  tracking. The default gains were chosen for robustness across ±30–40 % parameter error.
+  tracking. The default gains keep it upright across ±30–40 % parameter error.
 - **A protocol that survives a noisy UART.** COBS framing, CRC-16 and version and enum
   validation, with golden-byte tests, seeded fuzzing and an ASan/UBSan run.
 - **Hardware behind interfaces.** Drivers for the IMUs, H-bridge and PCNT encoders are tested
@@ -87,12 +91,12 @@ and start the Pi side with `docker compose -f docker/compose.yaml up -d`.
 |---|---|
 | Raspberry Pi 4B 4 GB | Main computer running ROS 2 |
 | ESP32 DevKit C V4 | Real-time balance control, sensors, motors |
-| 2× N20 100 RPM + Hall encoders | Drive wheels and wheel odometry |
+| 2× N20 200 RPM + Hall encoders | Drive wheels and wheel odometry |
 | TB6612FNG dual motor driver | Motor direction and PWM |
 | MPU-9250 9-DOF IMU | Primary IMU (lower deck, facing forward) |
 | MPU-6050 6-DOF IMU | Secondary IMU (second deck, facing backward) |
 | 2× 7.4 V 2000 mAh Li-Ion 2S | Main power source |
-| 3× HW-140 DC-DC converter | 5.1 V (Pi), 5 V (ESP32), 11.5 V (motors) |
+| 3× HW-140 DC-DC converter | 5.1 V (Pi), 5 V (ESP32), 11 V (motors) |
 | 3D-printed chassis + wheels | Designed in Autodesk Fusion and Siemens NX, printed on a BambuLab P1S |
 
 <p align="center">
@@ -127,8 +131,8 @@ ros2-self-balancing-robot/
 | Area | State |
 |---|---|
 | Firmware, ROS 2 packages, web app, CI/CD, documentation | implemented and tested |
-| Balancing, driving, arming, live tuning | verified in Gazebo with the firmware's own code |
-| Hardware bring-up | next: measure the placeholders in `config/robot_params.yaml` with the [bring-up tool](https://dagebg.github.io/ros2-self-balancing-robot/hardware/bringup.html), then tune on the robot |
+| Balancing, driving, standing up and lying down | verified on the robot and in Gazebo with the firmware's own code |
+| Hardware bring-up | done: constants measured, controller tuned on the robot, driven from the web app |
 
 The [roadmap](https://dagebg.github.io/ros2-self-balancing-robot/overview/roadmap.html) and
 [changelog](CHANGELOG.md) track progress.

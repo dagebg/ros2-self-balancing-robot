@@ -47,7 +47,7 @@ converts to m/s², rad/s and °C. The magnetometer inside the MPU-9250 is not us
 | `brake()` | H | H (short brake) | 0 |
 
 - `max_duty` = rated motor voltage / supply voltage limits the effective motor voltage; the
-  motors run from an 11.5 V rail.
+  motors run from an 11 V rail.
 - PWM is set to zero before the direction pins change.
 - An `inverted` flag swaps directions for a mirrored motor.
 - `Tb6612` owns the shared standby pin: while it is disabled, no channel can drive, whatever its
