@@ -110,7 +110,7 @@ def test_drives_while_a_key_repeats_and_then_stands_still(balancing):
     process.stdin.write(b"\x1b[A")
     process.stdin.flush()
     time.sleep(1.0)
-    assert robot.drives() == ["0.30 0.00", "0.00 0.00"]
+    assert robot.drives() == ["0.40 0.00", "0.00 0.00"]
     assert robot.state == 2
 
 
@@ -133,8 +133,8 @@ def test_holding_and_releasing_several_keys(tmp_path):
         os.write(master, keys)
         time.sleep(0.8)  # longer than a key counts as held without release events
     assert robot.drives() == [
-        "0.30 0.00",  # forwards
-        "0.30 1.50",  # curve to the left
+        "0.40 0.00",  # forwards
+        "0.40 1.50",  # curve to the left
         "0.00 1.50",  # turns on the spot
         "0.00 0.00",
         "0.00 -1.50",
@@ -147,16 +147,16 @@ def test_holding_and_releasing_several_keys(tmp_path):
 
 def test_drives_faster_on_request(tmp_path):
     robot = FakeRobot()
-    process = run(robot, tmp_path, "arm", "--speed", "0.4")
+    process = run(robot, tmp_path, "arm", "--speed", "0.5")
     end = time.time() + 10
     while robot.state != 2 and time.time() < end:
         time.sleep(0.05)
     process.stdin.write(b"w")
     process.stdin.flush()
-    robot.speed = 0.55  # overshoots, but is not picked up
+    robot.speed = 0.65  # overshoots, but is not picked up
     time.sleep(1.0)
-    assert "set max_vel 0.40" in robot.commands
-    assert "0.40 0.00" in robot.drives()
+    assert "set max_vel 0.50" in robot.commands
+    assert "0.50 0.00" in robot.drives()
     assert robot.state == 2
     robot.speed = 0.8
     assert process.wait(5) == 0

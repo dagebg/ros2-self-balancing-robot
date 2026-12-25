@@ -4,7 +4,7 @@
 tools/robot.py arm      lets the robot balance until Enter, Ctrl-C or `disarm`. Lying on the edge of
                         its chassis it stands up by itself, otherwise hold it upright.
                         Hold the arrow keys or WASD to drive and turn, let go to stand still.
-                        --speed 0.4 drives faster, with the same acceleration.
+                        --speed 0.5 drives faster, with the same acceleration.
 tools/robot.py disarm   switches the motors off, from any terminal
 
 `arm` has to keep running: the robot disarms when it does not hear from it for a second.
@@ -34,9 +34,9 @@ STATUS = re.compile(r" state (\d) pitch\s+(\S+) deg rate\s+\S+ deg/s vel\s+(\S+)
 DISARMED, ARMED, BALANCING, FAULT = "0", "1", "2", "3"
 START_TILT = 3.0  # [deg] the firmware starts balancing within this
 LYING_TILT = (10.0, 34.0)  # [deg] range in which it can stand up by itself
-DRIVE_SPEED, TURN_SPEED = 0.3, 1.5  # [m/s], [rad/s] while a key is held
-# [m/s] Faster, the motors have too little torque left for balancing (0.57 of it is needed at 0.42).
-MAX_SPEED = 0.45
+DRIVE_SPEED, TURN_SPEED = 0.4, 1.5  # [m/s], [rad/s] while a key is held
+# [m/s] Tested by hand. Faster, the motors have too little torque left for balancing.
+MAX_SPEED = 0.5
 REPEAT_TIME = 0.6  # [s] a key counts as held this long if the terminal does not report releases
 # [m/s] above the wanted speed, [s]: switch off, for example when the robot is picked up
 RUNAWAY_MARGIN, RUNAWAY_TIME = 0.2, 0.5
@@ -324,7 +324,9 @@ def main():
     )
     parser.add_argument("command", choices=["arm", "disarm"])
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
-    parser.add_argument("--speed", type=float, default=DRIVE_SPEED, help="in m/s, up to 0.45")
+    parser.add_argument(
+        "--speed", type=float, default=DRIVE_SPEED, help=f"in m/s, up to {MAX_SPEED}"
+    )
     arguments = parser.parse_args()
     if not 0.1 <= arguments.speed <= MAX_SPEED:
         parser.error(f"--speed: 0.1 bis {MAX_SPEED}")

@@ -27,7 +27,7 @@ At start-up the launch file logs every parameter in `robot_params.yaml` that is 
 ## Driving
 
 - **Gamepad:** `joystick:=true`; hold the left shoulder button and steer with the left stick
-  (mapping in `config/joystick.yaml`, speeds capped at 0.15 m/s and 1.2 rad/s).
+  (mapping in `config/joystick.yaml`, speeds capped at 0.4 m/s and 1.5 rad/s).
 - **Keyboard:** install `ros-jazzy-teleop-twist-keyboard` and run
   `ros2 run teleop_twist_keyboard teleop_twist_keyboard` in a terminal.
 - **Browser:** the web app, through rosbridge.

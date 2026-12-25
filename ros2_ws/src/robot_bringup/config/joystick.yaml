@@ -7,8 +7,8 @@ teleop_twist_joy_node:
     axis_linear:
       x: 1
     scale_linear:
-      x: 0.15
+      x: 0.4
     axis_angular:
       yaw: 0
     scale_angular:
-      yaw: 1.2
+      yaw: 1.5

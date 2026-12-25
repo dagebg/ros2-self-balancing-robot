@@ -72,7 +72,7 @@ export function twist(velocity: Velocity): Twist {
 }
 
 /** Speed limits for manual driving; well inside the controller's own limits. */
-export const DRIVE_LIMITS: Velocity = { linear: 0.15, angular: 1.2 };
+export const DRIVE_LIMITS: Velocity = { linear: 0.4, angular: 1.5 };
 
 /** Yaw from a quaternion (rotation about z). */
 export function yawFromQuaternion(q: { x: number; y: number; z: number; w: number }): number {

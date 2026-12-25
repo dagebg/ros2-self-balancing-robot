@@ -22,7 +22,7 @@ struct BalanceConfig {
   PidGains yaw_rate_gains{0.12F, 0.4F, 0.0F};  ///< yaw-rate error [rad/s] -> steering command
 
   float max_lean = degToRad(10.0F);    ///< [rad] largest lean the velocity loop may request
-  float max_velocity = 0.3F;           ///< [m/s] commands are clamped to this
+  float max_velocity = 0.5F;           ///< [m/s] commands are clamped to this
   float max_yaw_rate = 2.0F;           ///< [rad/s]
   float max_acceleration = 0.5F;       ///< [m/s^2] velocity command ramp
   float max_yaw_acceleration = 6.0F;   ///< [rad/s^2] yaw-rate command ramp
