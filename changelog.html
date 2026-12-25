@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="API reference" href="api/index.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="ROS 2 bridge API" href="api/ros2.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
         <title>Changelog - ROS2 Self-Balancing Robot</title>
@@ -204,11 +204,34 @@
 <li class="toctree-l2"><a class="reference internal" href="hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -217,17 +240,34 @@
 <li class="toctree-l1"><a class="reference internal" href="development/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="development/testing.html">Testing strategy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="development/ci-cd.html">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="development/releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="api/index.html">API reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Changelog</a></li>
 </ul>
 
@@ -277,9 +317,43 @@
 <p>The format is based on <a class="reference external" href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project
 adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <section id="unreleased">
-<h2>[Unreleased]<a class="headerlink" href="#unreleased" title="Link to this heading">¶</a></h2>
+<h2><a class="reference external" href="https://github.com/dagebg/ros2-self-balancing-robot/compare/v0.1.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">¶</a></h2>
+<p>First balance on the real robot, tuned and driven from the web app.</p>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>The robot stands up from the floor and lies down again by itself, from the web app, over telnet
+and in <code class="docutils literal notranslate"><span class="pre">tools/robot.py</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/robot.py</span></code>: arm, drive with the keyboard and disarm from a computer, with a dead man’s switch.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/tune.py</span></code>: automatic tuning on the robot with a gap-free 200 Hz recording over WiFi, and
+<code class="docutils literal notranslate"><span class="pre">tools/series.py</span></code> for randomised series of repeated experiments.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/setup-pi.sh</span></code>: sets up a fresh Raspberry Pi and installs locally built images.</p></li>
+<li><p>Friction compensation and acceleration feedforward in the balance controller.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>All constants in <code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code> are measured, except for the centre-of-mass height.</p></li>
+<li><p>Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.</p></li>
+<li><p>The top speed is 0.5 m/s, and the fall limit 22 degrees.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>The I2C driver could block the control task for a second. A software bus with bounded transfers
+replaces it, and the motors stop if the control task stalls.</p></li>
+<li><p>A message from the Pi that arrived during a control cycle was taken for a lost link.</p></li>
+</ul>
+</section>
+</section>
+<section id="id1">
+<h2><a class="reference external" href="https://github.com/dagebg/ros2-self-balancing-robot/releases/tag/v0.1.0">0.1.0</a> - 2026-10-10<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>First complete software stack: firmware, shared C++ libraries, ROS 2 packages, simulation, web
+app, CI/CD and documentation. Verified in simulation; hardware bring-up and tuning follow.</p>
+<section id="id2">
+<h3>Added<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Sphinx documentation with Markdown (MyST), Mermaid diagrams and Doxygen API reference.</p></li>
 <li><p>Hardware reference: bill of materials, netlist-derived pinout, power rails and known issues.</p></li>
@@ -288,21 +362,96 @@ adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.ht
 <li><p>pre-commit hooks (ruff, clang-format, file hygiene) shared by local commits and CI.</p></li>
 <li><p>Dependabot for GitHub Actions and Python tools, a pull request template and <code class="docutils literal notranslate"><span class="pre">.editorconfig</span></code>.</p></li>
 <li><p>Documentation of the development environment, testing strategy and CI/CD pipeline.</p></li>
+<li><p>Firmware: portable logger with pluggable sinks, telnet log sink, I2C wiring check at boot and
+<code class="docutils literal notranslate"><span class="pre">pins.hpp</span></code> with the netlist-derived pin map.</p></li>
+<li><p>Firmware host unit tests with GoogleTest (<code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">test</span> <span class="pre">-e</span> <span class="pre">native</span></code>) and a CI job that tests, builds,
+size-reports and statically analyzes the firmware.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code> as the single source of robot constants, with a generator for the
+firmware header, tests, a pre-commit check and a docs table (ADR-0004, ADR-0005).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">shared/robot_protocol</span></code>: COBS + CRC-16 framed binary protocol v1 with eight message types, a
+resynchronizing stream parser and loss tracking, built by CMake, colcon and PlatformIO from one
+source (ADR-0006). 53 tests including golden wire bytes, reference vectors and seeded fuzzing.</p></li>
+<li><p>CI job for shared libraries: coverage (≥ 90 % gate) with clang-tidy, and an ASan/UBSan run.</p></li>
+<li><p>Protocol specification with byte layouts, validation rules, link budget and versioning policy.</p></li>
+<li><p>Firmware hardware abstraction (I2C, PWM, GPIO, quadrature counter, clock) with ESP32
+implementations and host test fakes.</p></li>
+<li><p>Drivers: one MPU-6050/MPU-9250 driver (200 Hz, 42 Hz DLPF, ±4 g, ±500 °/s), TB6612 H-bridge
+with duty limit and NaN-safe commands, PCNT ×4 encoder decoding with glitch filter and 32-bit
+extension, IMU mounting transform (ADR-0007, ADR-0008).</p></li>
+<li><p>Wiring and IMU-mounting parameters with compile-time validation in <code class="docutils literal notranslate"><span class="pre">board.hpp</span></code>.</p></li>
+<li><p>Interactive bring-up firmware (<code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span> <span class="pre">-e</span> <span class="pre">bringup</span></code>) and a step-by-step bring-up guide.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">shared/balance_core</span></code>: complementary filter with accelerometer rejection, gyro-bias calibration,
+dual-IMU fusion with disagreement detection, PID with derivative on measurement and anti-windup,
+cascaded velocity/pitch/yaw-rate controller, arming and fault state machine, and odometry that
+compensates for body pitch (ADR-0009).</p></li>
+<li><p>Wheeled-inverted-pendulum plant model and closed-loop tests: balancing, push recovery, velocity
+and yaw tracking, and robustness of the default gains across ±30–40 % parameter errors.</p></li>
+<li><p>Balance control documentation with the estimator, plant equations, controller and safety logic.</p></li>
+<li><p>Firmware application: a 200 Hz control task on core 1 and a communication task on core 0,
+connected by lock-free queues and latest-value mailboxes, with a 1 s task watchdog (ADR-0010).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ControlLoop</span></code> (per-IMU bias calibration while disarmed, fusion, estimation, safety, odometry and
+control) and <code class="docutils literal notranslate"><span class="pre">CommsService</span></code> (protocol routing, acknowledgements, 50 Hz telemetry, log
+forwarding to the Pi), both covered by host tests including a firmware-level closed loop.</p></li>
+<li><p>Link supervision: without frames from the Pi for 500 ms the robot stops but keeps balancing.</p></li>
+<li><p>Firmware architecture page and a calibration and tuning guide.</p></li>
+<li><p>ROS 2 packages <code class="docutils literal notranslate"><span class="pre">robot_interfaces</span></code> (<code class="docutils literal notranslate"><span class="pre">BalanceState</span></code>) and <code class="docutils literal notranslate"><span class="pre">robot_bridge</span></code>: cmd_vel forwarding with
+heartbeat and timeout, balance state, pitch-compensated odometry with TF, joint states, both
+IMUs, diagnostics, firmware logs in <code class="docutils literal notranslate"><span class="pre">/rosout</span></code>, an <code class="docutils literal notranslate"><span class="pre">~/arm</span></code> service answered by the ESP32’s
+acknowledgement, and live PID gains as validated parameters synced on every connection.</p></li>
+<li><p>Bridge tests: conversions, the serial port over a pseudo-terminal, and the running node against
+a fake ESP32.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span></code> and <code class="docutils literal notranslate"><span class="pre">docker/dev.Dockerfile</span></code>: reproducible ROS 2 Jazzy builds and tests on
+any machine; CI job that builds and tests all ROS 2 packages in <code class="docutils literal notranslate"><span class="pre">ros:jazzy</span></code>.</p></li>
+<li><p>Raspberry Pi setup guide for the PL011 UART.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot_description</span></code>: URDF generated from <code class="docutils literal notranslate"><span class="pre">robot_params.yaml</span></code> (installed with the package), with
+the body pitch as a joint so RViz shows the measured lean, a free-floating variant for
+simulation, an RViz preview and model tests.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot_bringup</span></code>: one launch file for model, bridge, rosbridge, optional gamepad teleoperation and
+RViz; parameters derived from <code class="docutils literal notranslate"><span class="pre">robot_params.yaml</span></code>; a launch test that starts it without hardware.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wheel_mass</span></code> robot parameter.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">robot_sim</span></code>: Gazebo Harmonic simulation with a virtual ESP32 that runs the firmware’s
+<code class="docutils literal notranslate"><span class="pre">ControlLoop</span></code> and <code class="docutils literal notranslate"><span class="pre">CommsService</span></code> behind the unchanged bridge and bringup over a pseudo-terminal,
+with a DC-motor model and automatic arming after calibration (ADR-0011).</p></li>
+<li><p>End-to-end simulation test in CI: telemetry, arming through the bridge, 8 s of balancing and
+driving forward, checked against Gazebo’s ground truth.</p></li>
+<li><p>Gazebo extensions of the robot model (IMU, wheel friction, joint states, torque inputs, ground
+truth) for <code class="docutils literal notranslate"><span class="pre">sim:=true</span></code>.</p></li>
+<li><p>Configurable gyro calibration window in <code class="docutils literal notranslate"><span class="pre">ControlConfig</span></code>.</p></li>
+<li><p>Web app (React, TypeScript, Vite) over rosbridge: status and faults, arming, joystick and keyboard
+driving, live PID tuning through the bridge’s parameter services, and a telemetry plot
+(ADR-0012). Unit and component tests against an in-memory client, an opt-in integration test
+against the running simulation, and a CI job (lint, typecheck, tests, build).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ROS_DOCKER_ARGS</span></code> for <code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span></code> (e.g. to publish rosbridge’s port).</p></li>
+<li><p>Docker images for the Pi: <code class="docutils literal notranslate"><span class="pre">robot</span></code> (arm64, built natively on an Arm runner) and <code class="docutils literal notranslate"><span class="pre">web</span></code> (nginx,
+multi-architecture), pushed to GHCR from <code class="docutils literal notranslate"><span class="pre">main</span></code> and release tags, and a <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span></code> file for
+the Pi (ADR-0013).</p></li>
+<li><p>Release workflow: tag <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code> publishes merged firmware and bring-up flash images, the firmware
+ELF, the web app bundle and git-cliff release notes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tools/merge_firmware.sh</span></code> for single-file flash images; deployment and release guides.</p></li>
 </ul>
 </section>
-<section id="changed">
-<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">¶</a></h3>
+<section id="id3">
+<h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">robot_bridge</span></code> publishes odometry for <code class="docutils literal notranslate"><span class="pre">base_footprint</span></code> and the body pitch in <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p></li>
+<li><p>The development image and CI skip GUI-only dependencies (RViz, joint sliders).</p></li>
 <li><p>CI restructured: a single <code class="docutils literal notranslate"><span class="pre">lint</span></code> job runs pre-commit, all tool versions are pinned and cached,
 and superseded runs are cancelled.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">.clang-format</span></code> moved to the repository root so one C++ style applies everywhere.</p></li>
+<li><p>Firmware converted to modern C++17 (<code class="docutils literal notranslate"><span class="pre">.hpp</span></code>, namespaces, <code class="docutils literal notranslate"><span class="pre">constexpr</span></code> configuration, no Arduino
+<code class="docutils literal notranslate"><span class="pre">String</span></code>); <code class="docutils literal notranslate"><span class="pre">WifiDebug</span></code> replaced by <code class="docutils literal notranslate"><span class="pre">robot::telemetry::TelnetSink</span></code>; platform pinned to
+<code class="docutils literal notranslate"><span class="pre">espressif32&#64;7.1.3</span></code>. clang-tidy now includes the C++ Core Guidelines checks.</p></li>
+<li><p>Firmware logs no longer go to <code class="docutils literal notranslate"><span class="pre">Serial</span></code>, which is reserved for the Raspberry Pi link.</p></li>
+<li><p>The I2C bus scan now runs once at start-up only, since the control task owns the bus afterwards.</p></li>
 </ul>
 </section>
-<section id="fixed">
-<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">¶</a></h3>
+<section id="id4">
+<h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Documentation build warnings, broken links and leftover citation markers.</p></li>
 <li><p>Documentation is now built on every pull request, with warnings treated as errors.</p></li>
+<li><p>Firmware failed to build from a fresh clone: <code class="docutils literal notranslate"><span class="pre">SECRETS.h.example</span></code> defined different macro names
+than <code class="docutils literal notranslate"><span class="pre">main.cpp</span></code> used. Credentials now fall back to <code class="docutils literal notranslate"><span class="pre">secrets.example.hpp</span></code> automatically.</p></li>
 </ul>
 </section>
 </section>
@@ -314,14 +463,14 @@ and superseded runs are cancelled.</p></li>
         
         <div class="related-pages">
           
-          <a class="prev-page" href="api/index.html">
+          <a class="prev-page" href="api/ros2.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">API reference</div>
+                <div class="title">ROS 2 bridge API</div>
                 
               </div>
             </a>
@@ -356,10 +505,16 @@ and superseded runs are cancelled.</p></li>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
-<li><a class="reference internal" href="#unreleased">[Unreleased]</a><ul>
+<li><a class="reference internal" href="#unreleased">Unreleased</a><ul>
 <li><a class="reference internal" href="#added">Added</a></li>
 <li><a class="reference internal" href="#changed">Changed</a></li>
 <li><a class="reference internal" href="#fixed">Fixed</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id1">0.1.0 - 2026-10-10</a><ul>
+<li><a class="reference internal" href="#id2">Added</a></li>
+<li><a class="reference internal" href="#id3">Changed</a></li>
+<li><a class="reference internal" href="#id4">Fixed</a></li>
 </ul>
 </li>
 </ul>
@@ -373,7 +528,7 @@ and superseded runs are cancelled.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="_static/documentation_options.js?v=01f34227"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

@@ -202,11 +202,34 @@
 <li class="toctree-l2"><a class="reference internal" href="hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -215,17 +238,34 @@
 <li class="toctree-l1"><a class="reference internal" href="development/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="development/testing.html">Testing strategy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="development/ci-cd.html">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="development/releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development/adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="development/adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="api/index.html">API reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 </ul>
 
@@ -262,31 +302,1443 @@
           
 <section class="genindex-section">
   <h1 id="index">Index</h1>
-  <div class="genindex-jumpbox"><a href="#S"><strong>S</strong></a> | <a href="#W"><strong>W</strong></a></div>
+  <div class="genindex-jumpbox"><a href="#R"><strong>R</strong></a></div>
 </section>
-<section id="S" class="genindex-section">
-  <h2>S</h2>
+<section id="R" class="genindex-section">
+  <h2>R</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api/index.html#_CPPv4St">std (C++ type)</a>
+        <li><a href="api/firmware.html#_CPPv4N5robot3appE">robot::app (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app8AckQueueE">robot::app::AckQueue (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsServiceE">robot::app::CommsService (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8ChannelsE">robot::app::CommsService::Channels (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8Channels4acksE">robot::app::CommsService::Channels::acks (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8Channels4logsE">robot::app::CommsService::Channels::logs (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8Channels6motionE">robot::app::CommsService::Channels::motion (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8Channels8requestsE">robot::app::CommsService::Channels::requests (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService8Channels9telemetryE">robot::app::CommsService::Channels::telemetry (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService12CommsServiceER4Link8ChannelsNSt8uint32_tE">robot::app::CommsService::CommsService (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12CommsService4pollENSt8uint32_tE">robot::app::CommsService::poll (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app12CommsService15requestsDroppedEv">robot::app::CommsService::requestsDropped (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfigE">robot::app::ControlConfig (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig7balanceE">robot::app::ControlConfig::balance (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig4biasE">robot::app::ControlConfig::bias (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig20counts_per_wheel_revE">robot::app::ControlConfig::counts_per_wheel_rev (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig8geometryE">robot::app::ControlConfig::geometry (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig8lay_downE">robot::app::ControlConfig::lay_down (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig21left_encoder_invertedE">robot::app::ControlConfig::left_encoder_inverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig14nominal_periodE">robot::app::ControlConfig::nominal_period (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig22primary_balanced_pitchE">robot::app::ControlConfig::primary_balanced_pitch (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig16primary_mountingE">robot::app::ControlConfig::primary_mounting (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig22right_encoder_invertedE">robot::app::ControlConfig::right_encoder_inverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig6safetyE">robot::app::ControlConfig::safety (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig24secondary_balanced_pitchE">robot::app::ControlConfig::secondary_balanced_pitch (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlConfig18secondary_mountingE">robot::app::ControlConfig::secondary_mounting (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoopE">robot::app::ControlLoop (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app11ControlLoop8attitudeEv">robot::app::ControlLoop::attitude (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app11ControlLoop10calibratedEv">robot::app::ControlLoop::calibrated (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoop11ControlLoopERK13ControlConfig">robot::app::ControlLoop::ControlLoop (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoop6handleERKN8protocol7MessageENSt7uint8_tE">robot::app::ControlLoop::handle (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app11ControlLoop12imusDisagreeEv">robot::app::ControlLoop::imusDisagree (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoop18reportTickDurationENSt8uint32_tE">robot::app::ControlLoop::reportTickDuration (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoop16setBalanceConfigERKN7balance13BalanceConfigE">robot::app::ControlLoop::setBalanceConfig (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app11ControlLoop5stateEv">robot::app::ControlLoop::state (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11ControlLoop4stepERK11SensorFrameRK13MotionCommand">robot::app::ControlLoop::step (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutputE">robot::app::ControlOutput (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput4leftE">robot::app::ControlOutput::left (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput14motors_enabledE">robot::app::ControlOutput::motors_enabled (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput14primary_sampleE">robot::app::ControlOutput::primary_sample (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput5rightE">robot::app::ControlOutput::right (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput16secondary_sampleE">robot::app::ControlOutput::secondary_sample (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput13state_changedE">robot::app::ControlOutput::state_changed (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13ControlOutput9telemetryE">robot::app::ControlOutput::telemetry (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app4LinkE">robot::app::Link (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app4Link4LinkERN3hal10ByteStreamE">robot::app::Link::Link (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4I0EN5robot3app4Link4pollEvRR7OnFrame">robot::app::Link::poll (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app4Link6rxLostEv">robot::app::Link::rxLost (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app4Link7rxStatsEv">robot::app::Link::rxStats (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app4Link4sendERKN8protocol7MessageE">robot::app::Link::send (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app4Link10sendResyncEv">robot::app::Link::sendResync (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app4Link12txIncompleteEv">robot::app::Link::txIncomplete (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app8LogQueueE">robot::app::LogQueue (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app8LogQueue7droppedEv">robot::app::LogQueue::dropped (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app8LogQueue9kCapacityE">robot::app::LogQueue::kCapacity (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app8LogQueue3popEv">robot::app::LogQueue::pop (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app8LogQueue4pushEN8protocol10LogMessageE">robot::app::LogQueue::push (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4I0EN5robot3app7MailboxE">robot::app::Mailbox (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app7Mailbox7publishERK1T">robot::app::Mailbox::publish (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app7Mailbox4readEv">robot::app::Mailbox::read (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app7Mailbox9readIfNewER1TRNSt8uint32_tE">robot::app::Mailbox::readIfNew (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13MotionCommandE">robot::app::MotionCommand (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13MotionCommand7angularE">robot::app::MotionCommand::angular (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13MotionCommand6linearE">robot::app::MotionCommand::linear (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13MotionCommand10link_aliveE">robot::app::MotionCommand::link_alive (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app13MotionCommand4pushE">robot::app::MotionCommand::push (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12MotionTargetE">robot::app::MotionTarget (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12MotionTarget7angularE">robot::app::MotionTarget::angular (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12MotionTarget10last_rx_usE">robot::app::MotionTarget::last_rx_us (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12MotionTarget6linearE">robot::app::MotionTarget::linear (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12MotionTarget12received_anyE">robot::app::MotionTarget::received_any (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app15ProtocolLogSinkE">robot::app::ProtocolLogSink (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app15ProtocolLogSink15ProtocolLogSinkER8LogQueue">robot::app::ProtocolLogSink::ProtocolLogSink (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app15ProtocolLogSink5writeEN7logging5LevelENSt11string_viewE">robot::app::ProtocolLogSink::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app7RequestE">robot::app::Request (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app7Request7messageE">robot::app::Request::message (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app7Request8sequenceE">robot::app::Request::sequence (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app12RequestQueueE">robot::app::RequestQueue (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrameE">robot::app::SensorFrame (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrame10left_ticksE">robot::app::SensorFrame::left_ticks (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrame7primaryE">robot::app::SensorFrame::primary (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrame11right_ticksE">robot::app::SensorFrame::right_ticks (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrame9secondaryE">robot::app::SensorFrame::secondary (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app11SensorFrame7time_usE">robot::app::SensorFrame::time_us (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4I0_NSt6size_tEEN5robot3app9SpscQueueE">robot::app::SpscQueue (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app9SpscQueue8capacityEv">robot::app::SpscQueue::capacity (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot3app9SpscQueue5emptyEv">robot::app::SpscQueue::empty (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app9SpscQueue3popEv">robot::app::SpscQueue::pop (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app9SpscQueue4pushERK1T">robot::app::SpscQueue::push (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app17TelemetrySnapshotE">robot::app::TelemetrySnapshot (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app17TelemetrySnapshot14primary_sampleE">robot::app::TelemetrySnapshot::primary_sample (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app17TelemetrySnapshot16secondary_sampleE">robot::app::TelemetrySnapshot::secondary_sample (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3app17TelemetrySnapshot9telemetryE">robot::app::TelemetrySnapshot::telemetry (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balanceE">robot::balance (C++ type)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8AttitudeE">robot::balance::Attitude (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Attitude5pitchE">robot::balance::Attitude::pitch (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Attitude10pitch_rateE">robot::balance::Attitude::pitch_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Attitude4rollE">robot::balance::Attitude::roll (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Attitude9roll_rateE">robot::balance::Attitude::roll_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17attitudeFromAccelERK4Vec3">robot::balance::attitudeFromAccel (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfigE">robot::balance::BalanceConfig (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig8frictionE">robot::balance::BalanceConfig::friction (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig16lean_feedforwardE">robot::balance::BalanceConfig::lean_feedforward (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig14lean_smoothingE">robot::balance::BalanceConfig::lean_smoothing (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig16max_accelerationE">robot::balance::BalanceConfig::max_acceleration (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig8max_leanE">robot::balance::BalanceConfig::max_lean (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig12max_steeringE">robot::balance::BalanceConfig::max_steering (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig12max_velocityE">robot::balance::BalanceConfig::max_velocity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig20max_yaw_accelerationE">robot::balance::BalanceConfig::max_yaw_acceleration (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig12max_yaw_rateE">robot::balance::BalanceConfig::max_yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig11pitch_gainsE">robot::balance::BalanceConfig::pitch_gains (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig20velocity_filter_timeE">robot::balance::BalanceConfig::velocity_filter_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig14velocity_gainsE">robot::balance::BalanceConfig::velocity_gains (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceConfig14yaw_rate_gainsE">robot::balance::BalanceConfig::yaw_rate_gains (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceControllerE">robot::balance::BalanceController (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController17BalanceControllerERK13BalanceConfig">robot::balance::BalanceController::BalanceController (C++ function)</a>, <a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController17BalanceControllerEv">[1]</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance17BalanceController6configEv">robot::balance::BalanceController::config (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance17BalanceController5gainsE4Loop">robot::balance::BalanceController::gains (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController5resetEv">robot::balance::BalanceController::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController9setConfigERK13BalanceConfig">robot::balance::BalanceController::setConfig (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController8setGainsE4LoopRK8PidGains">robot::balance::BalanceController::setGains (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17BalanceController6updateERK12BalanceInput">robot::balance::BalanceController::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInputE">robot::balance::BalanceInput (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput2dtE">robot::balance::BalanceInput::dt (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput16forward_velocityE">robot::balance::BalanceInput::forward_velocity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput5pitchE">robot::balance::BalanceInput::pitch (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput10pitch_rateE">robot::balance::BalanceInput::pitch_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput15target_velocityE">robot::balance::BalanceInput::target_velocity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput15target_yaw_rateE">robot::balance::BalanceInput::target_yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12BalanceInput8yaw_rateE">robot::balance::BalanceInput::yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutputE">robot::balance::BalanceOutput (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutput4leftE">robot::balance::BalanceOutput::left (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutput15ramped_velocityE">robot::balance::BalanceOutput::ramped_velocity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutput15ramped_yaw_rateE">robot::balance::BalanceOutput::ramped_yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutput5rightE">robot::balance::BalanceOutput::right (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13BalanceOutput12target_pitchE">robot::balance::BalanceOutput::target_pitch (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9bodyTwistERK13WheelGeometryfff">robot::balance::bodyTwist (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9BodyTwistE">robot::balance::BodyTwist (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9BodyTwist7angularE">robot::balance::BodyTwist::angular (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9BodyTwist6linearE">robot::balance::BodyTwist::linear (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11clampFiniteEfff">robot::balance::clampFinite (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilterE">robot::balance::ComplementaryFilter (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance19ComplementaryFilter8attitudeEv">robot::balance::ComplementaryFilter::attitude (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter19ComplementaryFilterE6Config">robot::balance::ComplementaryFilter::ComplementaryFilter (C++ function)</a>, <a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter19ComplementaryFilterEv">[1]</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter6ConfigE">robot::balance::ComplementaryFilter::Config (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter6Config15accel_rejectionE">robot::balance::ComplementaryFilter::Config::accel_rejection (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter6Config13time_constantE">robot::balance::ComplementaryFilter::Config::time_constant (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance19ComplementaryFilter8reliableEv">robot::balance::ComplementaryFilter::reliable (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter5resetEv">robot::balance::ComplementaryFilter::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance19ComplementaryFilter6updateERK4Vec3RK4Vec3f">robot::balance::ComplementaryFilter::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8degToRadEf">robot::balance::degToRad (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance5faultE">robot::balance::fault (C++ type)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance5fault11kImuFailureE">robot::balance::fault::kImuFailure (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance5fault10kTiltLimitE">robot::balance::fault::kTiltLimit (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimatorE">robot::balance::GyroBiasEstimator (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance17GyroBiasEstimator4biasEv">robot::balance::GyroBiasEstimator::bias (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator6ConfigE">robot::balance::GyroBiasEstimator::Config (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator6Config16motion_thresholdE">robot::balance::GyroBiasEstimator::Config::motion_threshold (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator6Config7samplesE">robot::balance::GyroBiasEstimator::Config::samples (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance17GyroBiasEstimator7correctERK4Vec3">robot::balance::GyroBiasEstimator::correct (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator17GyroBiasEstimatorE6Config">robot::balance::GyroBiasEstimator::GyroBiasEstimator (C++ function)</a>, <a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator17GyroBiasEstimatorEv">[1]</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance17GyroBiasEstimator5readyEv">robot::balance::GyroBiasEstimator::ready (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator7restartEv">robot::balance::GyroBiasEstimator::restart (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance17GyroBiasEstimator6updateERK4Vec3">robot::balance::GyroBiasEstimator::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusionE">robot::balance::ImuFusion (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6ConfigE">robot::balance::ImuFusion::Config (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6Config18accel_average_timeE">robot::balance::ImuFusion::Config::accel_average_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6Config19accel_reaction_timeE">robot::balance::ImuFusion::Config::accel_reaction_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6Config15accel_toleranceE">robot::balance::ImuFusion::Config::accel_tolerance (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6Config17disagreement_timeE">robot::balance::ImuFusion::Config::disagreement_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6Config14gyro_toleranceE">robot::balance::ImuFusion::Config::gyro_tolerance (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance9ImuFusion12disagreementEv">robot::balance::ImuFusion::disagreement (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion9ImuFusionE6Config">robot::balance::ImuFusion::ImuFusion (C++ function)</a>, <a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion9ImuFusionEv">[1]</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance9ImuFusion16tiltDisagreementEv">robot::balance::ImuFusion::tiltDisagreement (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9ImuFusion6updateERKNSt8optionalI13ImuSampleBodyEERKNSt8optionalI13ImuSampleBodyEEf">robot::balance::ImuFusion::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13ImuSampleBodyE">robot::balance::ImuSampleBody (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13ImuSampleBody5accelE">robot::balance::ImuSampleBody::accel (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13ImuSampleBody4gyroE">robot::balance::ImuSampleBody::gyro (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8kGravityE">robot::balance::kGravity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3kPiE">robot::balance::kPi (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance7LayDownE">robot::balance::LayDown (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance7LayDown7commandEv">robot::balance::LayDown::command (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance7LayDown4doneEv">robot::balance::LayDown::done (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance7LayDown7LayDownERK13LayDownConfig">robot::balance::LayDown::LayDown (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance7LayDown8loweringEv">robot::balance::LayDown::lowering (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance7LayDown9reversingEv">robot::balance::LayDown::reversing (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance7LayDown5startEv">robot::balance::LayDown::start (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance7LayDown4stopEv">robot::balance::LayDown::stop (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance7LayDown14targetVelocityEv">robot::balance::LayDown::targetVelocity (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance7LayDown6updateEffff">robot::balance::LayDown::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfigE">robot::balance::LayDownConfig (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig4edgeE">robot::balance::LayDownConfig::edge (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig12hold_commandE">robot::balance::LayDownConfig::hold_command (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig10lower_timeE">robot::balance::LayDownConfig::lower_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig6marginE">robot::balance::LayDownConfig::margin (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig10pitch_gainE">robot::balance::LayDownConfig::pitch_gain (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig15pitch_rate_gainE">robot::balance::LayDownConfig::pitch_rate_gain (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig13reverse_speedE">robot::balance::LayDownConfig::reverse_speed (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig12reverse_timeE">robot::balance::LayDownConfig::reverse_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig13speed_commandE">robot::balance::LayDownConfig::speed_command (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig7timeoutE">robot::balance::LayDownConfig::timeout (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LayDownConfig12turn_commandE">robot::balance::LayDownConfig::turn_command (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4LoopE">robot::balance::Loop (C++ enum)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Loop6kPitchE">robot::balance::Loop::kPitch (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Loop9kVelocityE">robot::balance::Loop::kVelocity (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Loop8kYawRateE">robot::balance::Loop::kYawRate (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LowPassFilterE">robot::balance::LowPassFilter (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LowPassFilter13LowPassFilterEf">robot::balance::LowPassFilter::LowPassFilter (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LowPassFilter5resetEf">robot::balance::LowPassFilter::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13LowPassFilter6updateEff">robot::balance::LowPassFilter::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance13LowPassFilter5valueEv">robot::balance::LowPassFilter::value (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8OdometryE">robot::balance::Odometry (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Odometry8OdometryE13WheelGeometry">robot::balance::Odometry::Odometry (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance8Odometry4poseEv">robot::balance::Odometry::pose (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Odometry5resetERK6Pose2D">robot::balance::Odometry::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8Odometry6updateEfff">robot::balance::Odometry::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3PidE">robot::balance::Pid (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3Pid5gainsEv">robot::balance::Pid::gains (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3Pid8integralEv">robot::balance::Pid::integral (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3Pid6outputEv">robot::balance::Pid::output (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3Pid3PidE8PidGains9PidLimitsf">robot::balance::Pid::Pid (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3Pid5resetEv">robot::balance::Pid::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3Pid8setGainsERK8PidGains">robot::balance::Pid::setGains (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3Pid9setLimitsERK9PidLimits">robot::balance::Pid::setLimits (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3Pid6updateEfffNSt8optionalIfEE">robot::balance::Pid::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8PidGainsE">robot::balance::PidGains (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8PidGains2kdE">robot::balance::PidGains::kd (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8PidGains2kiE">robot::balance::PidGains::ki (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8PidGains2kpE">robot::balance::PidGains::kp (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9PidLimitsE">robot::balance::PidLimits (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9PidLimits12integral_maxE">robot::balance::PidLimits::integral_max (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9PidLimits12integral_minE">robot::balance::PidLimits::integral_min (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9PidLimits10output_maxE">robot::balance::PidLimits::output_max (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9PidLimits10output_minE">robot::balance::PidLimits::output_min (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance6Pose2DE">robot::balance::Pose2D (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance6Pose2D5thetaE">robot::balance::Pose2D::theta (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance6Pose2D1xE">robot::balance::Pose2D::x (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance6Pose2D1yE">robot::balance::Pose2D::y (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance8radToDegEf">robot::balance::radToDeg (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfigE">robot::balance::SafetyConfig (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfig9fall_tiltE">robot::balance::SafetyConfig::fall_tilt (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfig9rest_tiltE">robot::balance::SafetyConfig::rest_tilt (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfig13stand_up_timeE">robot::balance::SafetyConfig::stand_up_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfig15start_hold_timeE">robot::balance::SafetyConfig::start_hold_time (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyConfig10start_tiltE">robot::balance::SafetyConfig::start_tilt (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11SafetyStateE">robot::balance::SafetyState (C++ enum)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11SafetyState6kArmedE">robot::balance::SafetyState::kArmed (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11SafetyState10kBalancingE">robot::balance::SafetyState::kBalancing (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11SafetyState9kDisarmedE">robot::balance::SafetyState::kDisarmed (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance11SafetyState6kFaultE">robot::balance::SafetyState::kFault (C++ enumerator)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachineE">robot::balance::SafetyStateMachine (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance18SafetyStateMachine6faultsEv">robot::balance::SafetyStateMachine::faults (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance18SafetyStateMachine13motorsEnabledEv">robot::balance::SafetyStateMachine::motorsEnabled (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine10requestArmEb">robot::balance::SafetyStateMachine::requestArm (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine13requestDisarmEv">robot::balance::SafetyStateMachine::requestDisarm (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine18SafetyStateMachineE12SafetyConfig">robot::balance::SafetyStateMachine::SafetyStateMachine (C++ function)</a>, <a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine18SafetyStateMachineEv">[1]</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance18SafetyStateMachine5stateEv">robot::balance::SafetyStateMachine::state (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine16suspendFallLimitEf">robot::balance::SafetyStateMachine::suspendFallLimit (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance18SafetyStateMachine6updateEfbf">robot::balance::SafetyStateMachine::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyUpdateE">robot::balance::SafetyUpdate (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyUpdate17started_balancingE">robot::balance::SafetyUpdate::started_balancing (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance12SafetyUpdate5stateE">robot::balance::SafetyUpdate::state (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3simE">robot::balance::sim (C++ type)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParamsE">robot::balance::sim::PendulumParams (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams12body_inertiaE">robot::balance::sim::PendulumParams::body_inertia (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams9body_massE">robot::balance::sim::PendulumParams::body_mass (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams10com_heightE">robot::balance::sim::PendulumParams::com_height (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams13no_load_speedE">robot::balance::sim::PendulumParams::no_load_speed (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams15rolling_dampingE">robot::balance::sim::PendulumParams::rolling_damping (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams12stall_torqueE">robot::balance::sim::PendulumParams::stall_torque (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams11track_widthE">robot::balance::sim::PendulumParams::track_width (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams10wheel_massE">robot::balance::sim::PendulumParams::wheel_mass (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams12wheel_radiusE">robot::balance::sim::PendulumParams::wheel_radius (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim14PendulumParams11yaw_dampingE">robot::balance::sim::PendulumParams::yaw_damping (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumStateE">robot::balance::sim::PendulumState (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState16left_wheel_angleE">robot::balance::sim::PendulumState::left_wheel_angle (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState5pitchE">robot::balance::sim::PendulumState::pitch (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState10pitch_rateE">robot::balance::sim::PendulumState::pitch_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState17right_wheel_angleE">robot::balance::sim::PendulumState::right_wheel_angle (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState8velocityE">robot::balance::sim::PendulumState::velocity (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState1xE">robot::balance::sim::PendulumState::x (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState3yawE">robot::balance::sim::PendulumState::yaw (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim13PendulumState8yaw_rateE">robot::balance::sim::PendulumState::yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim15WheeledPendulumE">robot::balance::sim::WheeledPendulum (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3sim15WheeledPendulum13accelerometerEv">robot::balance::sim::WheeledPendulum::accelerometer (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3sim15WheeledPendulum9gyroscopeEv">robot::balance::sim::WheeledPendulum::gyroscope (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3sim15WheeledPendulum6paramsEv">robot::balance::sim::WheeledPendulum::params (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim15WheeledPendulum4pushEf">robot::balance::sim::WheeledPendulum::push (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance3sim15WheeledPendulum5stateEv">robot::balance::sim::WheeledPendulum::state (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim15WheeledPendulum4stepEfff">robot::balance::sim::WheeledPendulum::step (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance3sim15WheeledPendulum15WheeledPendulumE14PendulumParams13PendulumState">robot::balance::sim::WheeledPendulum::WheeledPendulum (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance15SlewRateLimiterE">robot::balance::SlewRateLimiter (C++ class)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance15SlewRateLimiter5resetEf">robot::balance::SlewRateLimiter::reset (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance15SlewRateLimiter10setMaxRateEf">robot::balance::SlewRateLimiter::setMaxRate (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance15SlewRateLimiter15SlewRateLimiterEf">robot::balance::SlewRateLimiter::SlewRateLimiter (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance15SlewRateLimiter6updateEff">robot::balance::SlewRateLimiter::update (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4NK5robot7balance15SlewRateLimiter5valueEv">robot::balance::SlewRateLimiter::value (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Vec3E">robot::balance::Vec3 (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Vec31xE">robot::balance::Vec3::x (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Vec31yE">robot::balance::Vec3::y (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance4Vec31zE">robot::balance::Vec3::z (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13WheelGeometryE">robot::balance::WheelGeometry (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13WheelGeometry11track_widthE">robot::balance::WheelGeometry::track_width (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance13WheelGeometry12wheel_radiusE">robot::balance::WheelGeometry::wheel_radius (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance10wheelRatesERK13WheelGeometryRK9BodyTwist">robot::balance::wheelRates (C++ function)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance10WheelRatesE">robot::balance::WheelRates (C++ struct)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance10WheelRates4leftE">robot::balance::WheelRates::left (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance10WheelRates5rightE">robot::balance::WheelRates::right (C++ member)</a>
+</li>
+        <li><a href="api/balance_core.html#_CPPv4N5robot7balance9wrapAngleEf">robot::balance::wrapAngle (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5boardE">robot::board (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board11EncoderPinsE">robot::board::EncoderPins (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board11EncoderPins1aE">robot::board::EncoderPins::a (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board11EncoderPins1bE">robot::board::EncoderPins::b (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9kChannelAE">robot::board::kChannelA (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9kChannelBE">robot::board::kChannelB (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board18kCountsPerWheelRevE">robot::board::kCountsPerWheelRev (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board10kEncoderJ5E">robot::board::kEncoderJ5 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board10kEncoderJ6E">robot::board::kEncoderJ6 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board12kLeftEncoderE">robot::board::kLeftEncoder (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board20kLeftEncoderInvertedE">robot::board::kLeftEncoderInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board10kLeftMotorE">robot::board::kLeftMotor (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board18kLeftMotorInvertedE">robot::board::kLeftMotorInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board13kMaxMotorDutyE">robot::board::kMaxMotorDuty (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board16kMpu6050MountingE">robot::board::kMpu6050Mounting (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board16kMpu9250MountingE">robot::board::kMpu9250Mounting (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board13kRightEncoderE">robot::board::kRightEncoder (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board21kRightEncoderInvertedE">robot::board::kRightEncoderInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board11kRightMotorE">robot::board::kRightMotor (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board19kRightMotorInvertedE">robot::board::kRightMotorInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9MotorPinsE">robot::board::MotorPins (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9MotorPins3in1E">robot::board::MotorPins::in1 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9MotorPins3in2E">robot::board::MotorPins::in2 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9MotorPins12ledc_channelE">robot::board::MotorPins::ledc_channel (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot5board9MotorPins3pwmE">robot::board::MotorPins::pwm (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6configE">robot::config (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config18kAllParamsMeasuredE">robot::config::kAllParamsMeasured (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config9kBodyMassE">robot::config::kBodyMass (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config10kComHeightE">robot::config::kComHeight (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config25kEncoderPulsesPerMotorRevE">robot::config::kEncoderPulsesPerMotorRev (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config10kGearRatioE">robot::config::kGearRatio (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config21kLeftEncoderConnectorE">robot::config::kLeftEncoderConnector (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config20kLeftEncoderInvertedE">robot::config::kLeftEncoderInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config17kLeftMotorChannelE">robot::config::kLeftMotorChannel (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config18kLeftMotorInvertedE">robot::config::kLeftMotorInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config9kLoopRateE">robot::config::kLoopRate (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config18kMotorRatedVoltageE">robot::config::kMotorRatedVoltage (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config19kMotorSupplyVoltageE">robot::config::kMotorSupplyVoltage (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config21kMpu6050BalancedPitchE">robot::config::kMpu6050BalancedPitch (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu6050BodyXE">robot::config::kMpu6050BodyX (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu6050BodyYE">robot::config::kMpu6050BodyY (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu6050BodyZE">robot::config::kMpu6050BodyZ (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config21kMpu9250BalancedPitchE">robot::config::kMpu9250BalancedPitch (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu9250BodyXE">robot::config::kMpu9250BodyX (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu9250BodyYE">robot::config::kMpu9250BodyY (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config13kMpu9250BodyZE">robot::config::kMpu9250BodyZ (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config21kRightEncoderInvertedE">robot::config::kRightEncoderInverted (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config19kRightMotorInvertedE">robot::config::kRightMotorInverted (C++ member)</a>
 </li>
     </ul></td>
-  </tr></table>
-</section>
-
-<section id="W" class="genindex-section">
-  <h2>W</h2>
-  <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api/index.html#_CPPv414wifiDebugBeginPKcPKc">wifiDebugBegin (C++ function)</a>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config14kTelemetryRateE">robot::config::kTelemetryRate (C++ member)</a>
 </li>
-        <li><a href="api/index.html#_CPPv413wifiDebugLoopv">wifiDebugLoop (C++ function)</a>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config11kTrackWidthE">robot::config::kTrackWidth (C++ member)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api/index.html#_CPPv414wifiDebugPrintRK6String">wifiDebugPrint (C++ function)</a>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config9kUartBaudE">robot::config::kUartBaud (C++ member)</a>
 </li>
-        <li><a href="api/index.html#_CPPv416wifiDebugPrintlnRK6String">wifiDebugPrintln (C++ function)</a>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config10kWheelMassE">robot::config::kWheelMass (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot6config12kWheelRadiusE">robot::config::kWheelRadius (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnosticsE">robot::diagnostics (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnostics13I2cScanResultE">robot::diagnostics::I2cScanResult (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnostics13I2cScanResult3addENSt7uint8_tE">robot::diagnostics::I2cScanResult::add (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot11diagnostics13I2cScanResult2atENSt6size_tE">robot::diagnostics::I2cScanResult::at (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot11diagnostics13I2cScanResult8containsENSt7uint8_tE">robot::diagnostics::I2cScanResult::contains (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot11diagnostics13I2cScanResult5countEv">robot::diagnostics::I2cScanResult::count (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnostics13I2cScanResult9kCapacityE">robot::diagnostics::I2cScanResult::kCapacity (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot11diagnostics13I2cScanResult11storedCountEv">robot::diagnostics::I2cScanResult::storedCount (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnostics16kFirstI2cAddressE">robot::diagnostics::kFirstI2cAddress (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11diagnostics15kLastI2cAddressE">robot::diagnostics::kLastI2cAddress (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4I0EN5robot11diagnostics7scanI2cE13I2cScanResultRR5Probe">robot::diagnostics::scanI2c (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7driversE">robot::drivers (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7AxisMapE">robot::drivers::AxisMap (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7AxisMap5applyERK7Vector3">robot::drivers::AxisMap::apply (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7AxisMap7AxisMapEiii">robot::drivers::AxisMap::AxisMap (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7AxisMap7isValidEv">robot::drivers::AxisMap::isValid (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7AxisMap8toSensorERK7Vector3">robot::drivers::AxisMap::toSensor (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers15CounterExtenderE">robot::drivers::CounterExtender (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers15CounterExtender15CounterExtenderENSt7int32_tE">robot::drivers::CounterExtender::CounterExtender (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers15CounterExtender5resetENSt7int16_tE">robot::drivers::CounterExtender::reset (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers15CounterExtender5totalEv">robot::drivers::CounterExtender::total (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers15CounterExtender6updateENSt7int16_tE">robot::drivers::CounterExtender::update (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers14HBridgeChannelE">robot::drivers::HBridgeChannel (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers14HBridgeChannel11appliedDutyEv">robot::drivers::HBridgeChannel::appliedDuty (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers14HBridgeChannel5brakeEv">robot::drivers::HBridgeChannel::brake (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers14HBridgeChannel5coastEv">robot::drivers::HBridgeChannel::coast (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers14HBridgeChannel7commandEv">robot::drivers::HBridgeChannel::command (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers14HBridgeChannel14HBridgeChannelERN3hal9PwmOutputERN3hal13DigitalOutputERN3hal13DigitalOutputEbf">robot::drivers::HBridgeChannel::HBridgeChannel (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers14HBridgeChannel3setEf">robot::drivers::HBridgeChannel::set (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10ImuReadingE">robot::drivers::ImuReading (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10ImuReading5accelE">robot::drivers::ImuReading::accel (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10ImuReading4gyroE">robot::drivers::ImuReading::gyro (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10ImuReading11temperatureE">robot::drivers::ImuReading::temperature (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxxE">robot::drivers::Mpu6xxx (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7Mpu6xxx7addressEv">robot::drivers::Mpu6xxx::address (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx5beginEv">robot::drivers::Mpu6xxx::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx13kAccelLsbPerGE">robot::drivers::Mpu6xxx::kAccelLsbPerG (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx14kGyroLsbPerDpsE">robot::drivers::Mpu6xxx::kGyroLsbPerDps (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx16kStandardGravityE">robot::drivers::Mpu6xxx::kStandardGravity (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx7Mpu6xxxERN3hal6I2cBusERN3hal5ClockENSt7uint8_tE10MpuVariant">robot::drivers::Mpu6xxx::Mpu6xxx (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Mpu6xxx4readEv">robot::drivers::Mpu6xxx::read (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7Mpu6xxx7variantEv">robot::drivers::Mpu6xxx::variant (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers7Mpu6xxx6whoAmIEv">robot::drivers::Mpu6xxx::whoAmI (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_registerE">robot::drivers::mpu_register (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register12kAccelConfigE">robot::drivers::mpu_register::kAccelConfig (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register13kAccelConfig2E">robot::drivers::mpu_register::kAccelConfig2 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register11kAccelXoutHE">robot::drivers::mpu_register::kAccelXoutH (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register7kConfigE">robot::drivers::mpu_register::kConfig (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register11kGyroConfigE">robot::drivers::mpu_register::kGyroConfig (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register17kPowerManagement1E">robot::drivers::mpu_register::kPowerManagement1 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register18kSampleRateDividerE">robot::drivers::mpu_register::kSampleRateDivider (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers12mpu_register7kWhoAmIE">robot::drivers::mpu_register::kWhoAmI (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers9MpuStatusE">robot::drivers::MpuStatus (C++ enum)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers9MpuStatus9kBusErrorE">robot::drivers::MpuStatus::kBusError (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers9MpuStatus3kOkE">robot::drivers::MpuStatus::kOk (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers9MpuStatus12kWrongDeviceE">robot::drivers::MpuStatus::kWrongDevice (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10MpuVariantE">robot::drivers::MpuVariant (C++ enum)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10MpuVariant8kMpu6050E">robot::drivers::MpuVariant::kMpu6050 (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers10MpuVariant8kMpu9250E">robot::drivers::MpuVariant::kMpu9250 (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers6Tb6612E">robot::drivers::Tb6612 (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers6Tb66127disableEv">robot::drivers::Tb6612::disable (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers6Tb66126enableEv">robot::drivers::Tb6612::enable (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7drivers6Tb66127enabledEv">robot::drivers::Tb6612::enabled (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers6Tb66126Tb6612ERN3hal13DigitalOutputE">robot::drivers::Tb6612::Tb6612 (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Vector3E">robot::drivers::Vector3 (C++ struct)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Vector31xE">robot::drivers::Vector3::x (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Vector31yE">robot::drivers::Vector3::y (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7drivers7Vector31zE">robot::drivers::Vector3::z (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3halE">robot::hal (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal10ByteStreamE">robot::hal::ByteStream (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal10ByteStream4readEPNSt7uint8_tENSt6size_tE">robot::hal::ByteStream::read (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal10ByteStream5writeEPKNSt7uint8_tENSt6size_tE">robot::hal::ByteStream::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal5ClockE">robot::hal::Clock (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal5Clock7delayMsENSt8uint32_tE">robot::hal::Clock::delayMs (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal5Clock6microsEv">robot::hal::Clock::micros (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal13DigitalOutputE">robot::hal::DigitalOutput (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal13DigitalOutput5writeEb">robot::hal::DigitalOutput::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal6I2cBusE">robot::hal::I2cBus (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal6I2cBus13readRegistersENSt7uint8_tENSt7uint8_tEPNSt7uint8_tENSt6size_tE">robot::hal::I2cBus::readRegisters (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal6I2cBus13writeRegisterENSt7uint8_tENSt7uint8_tENSt7uint8_tE">robot::hal::I2cBus::writeRegister (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal6I2cBus14writeRegistersENSt7uint8_tENSt7uint8_tEPKNSt7uint8_tENSt6size_tE">robot::hal::I2cBus::writeRegisters (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9InterfaceE">robot::hal::Interface (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9Interface9InterfaceERK9Interface">robot::hal::Interface::Interface (C++ function)</a>, <a href="api/firmware.html#_CPPv4N5robot3hal9Interface9InterfaceERR9Interface">[1]</a>, <a href="api/firmware.html#_CPPv4N5robot3hal9Interface9InterfaceEv">[2]</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9InterfaceaSERK9Interface">robot::hal::Interface::operator= (C++ function)</a>, <a href="api/firmware.html#_CPPv4N5robot3hal9InterfaceaSERR9Interface">[1]</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9InterfaceD0Ev">robot::hal::Interface::~Interface (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9PwmOutputE">robot::hal::PwmOutput (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal9PwmOutput7setDutyEf">robot::hal::PwmOutput::setDuty (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal17QuadratureCounterE">robot::hal::QuadratureCounter (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot3hal17QuadratureCounter8rawCountEv">robot::hal::QuadratureCounter::rawCount (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduinoE">robot::hal_arduino (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino12ArduinoClockE">robot::hal_arduino::ArduinoClock (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino12ArduinoClock7delayMsENSt8uint32_tE">robot::hal_arduino::ArduinoClock::delayMs (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino12ArduinoClock6microsEv">robot::hal_arduino::ArduinoClock::micros (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10GpioOutputE">robot::hal_arduino::GpioOutput (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10GpioOutput5beginEv">robot::hal_arduino::GpioOutput::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10GpioOutput10GpioOutputENSt7uint8_tE">robot::hal_arduino::GpioOutput::GpioOutput (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10GpioOutput5writeEb">robot::hal_arduino::GpioOutput::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutputE">robot::hal_arduino::LedcPwmOutput (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutput5beginEv">robot::hal_arduino::LedcPwmOutput::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutput19kDefaultFrequencyHzE">robot::hal_arduino::LedcPwmOutput::kDefaultFrequencyHz (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutput15kResolutionBitsE">robot::hal_arduino::LedcPwmOutput::kResolutionBits (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutput13LedcPwmOutputENSt7uint8_tENSt7uint8_tENSt8uint32_tE">robot::hal_arduino::LedcPwmOutput::LedcPwmOutput (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino13LedcPwmOutput7setDutyEf">robot::hal_arduino::LedcPwmOutput::setDuty (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounterE">robot::hal_arduino::PcntQuadratureCounter (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounter5beginEv">robot::hal_arduino::PcntQuadratureCounter::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounter13kFilterCyclesE">robot::hal_arduino::PcntQuadratureCounter::kFilterCycles (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounter6kLimitE">robot::hal_arduino::PcntQuadratureCounter::kLimit (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounter21PcntQuadratureCounterE11pcnt_unit_tNSt7uint8_tENSt7uint8_tE">robot::hal_arduino::PcntQuadratureCounter::PcntQuadratureCounter (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino21PcntQuadratureCounter8rawCountEv">robot::hal_arduino::PcntQuadratureCounter::rawCount (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino16SerialByteStreamE">robot::hal_arduino::SerialByteStream (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino16SerialByteStream5beginENSt8uint32_tE">robot::hal_arduino::SerialByteStream::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino16SerialByteStream4readEPNSt7uint8_tENSt6size_tE">robot::hal_arduino::SerialByteStream::read (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino16SerialByteStream16SerialByteStreamER14HardwareSerial">robot::hal_arduino::SerialByteStream::SerialByteStream (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino16SerialByteStream5writeEPKNSt7uint8_tENSt6size_tE">robot::hal_arduino::SerialByteStream::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBusE">robot::hal_arduino::SoftI2cBus (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBus5beginEv">robot::hal_arduino::SoftI2cBus::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBus5probeENSt7uint8_tE">robot::hal_arduino::SoftI2cBus::probe (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBus13readRegistersENSt7uint8_tENSt7uint8_tEPNSt7uint8_tENSt6size_tE">robot::hal_arduino::SoftI2cBus::readRegisters (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBus10SoftI2cBusENSt7uint8_tENSt7uint8_tE">robot::hal_arduino::SoftI2cBus::SoftI2cBus (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot11hal_arduino10SoftI2cBus14writeRegistersENSt7uint8_tENSt7uint8_tEPKNSt7uint8_tENSt6size_tE">robot::hal_arduino::SoftI2cBus::writeRegisters (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7loggingE">robot::logging (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging5LevelE">robot::logging::Level (C++ enum)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging5Level6kDebugE">robot::logging::Level::kDebug (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging5Level6kErrorE">robot::logging::Level::kError (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging5Level5kInfoE">robot::logging::Level::kInfo (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging5Level5kWarnE">robot::logging::Level::kWarn (C++ enumerator)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6LoggerE">robot::logging::Logger (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger7addSinkER4Sink">robot::logging::Logger::addSink (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger5debugEPKcz">robot::logging::Logger::debug (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger5errorEPKcz">robot::logging::Logger::error (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger4infoEPKcz">robot::logging::Logger::info (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger17kMaxMessageLengthE">robot::logging::Logger::kMaxMessageLength (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger9kMaxSinksE">robot::logging::Logger::kMaxSinks (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger3logE5LevelPKcz">robot::logging::Logger::log (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4NK5robot7logging6Logger8minLevelEv">robot::logging::Logger::minLevel (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger11setMinLevelE5Level">robot::logging::Logger::setMinLevel (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger4vlogE5LevelPKcNSt7va_listE">robot::logging::Logger::vlog (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging6Logger4warnEPKcz">robot::logging::Logger::warn (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging4SinkE">robot::logging::Sink (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging4SinkaSERK4Sink">robot::logging::Sink::operator= (C++ function)</a>, <a href="api/firmware.html#_CPPv4N5robot7logging4SinkaSERR4Sink">[1]</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging4Sink4SinkERK4Sink">robot::logging::Sink::Sink (C++ function)</a>, <a href="api/firmware.html#_CPPv4N5robot7logging4Sink4SinkERR4Sink">[1]</a>, <a href="api/firmware.html#_CPPv4N5robot7logging4Sink4SinkEv">[2]</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging4Sink5writeE5LevelNSt11string_viewE">robot::logging::Sink::write (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging4SinkD0Ev">robot::logging::Sink::~Sink (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot7logging8toStringE5Level">robot::logging::toString (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pinsE">robot::pins (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins4GpioE">robot::pins::Gpio (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins11kEncoderJ5AE">robot::pins::kEncoderJ5A (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins11kEncoderJ5BE">robot::pins::kEncoderJ5B (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins11kEncoderJ6AE">robot::pins::kEncoderJ6A (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins11kEncoderJ6BE">robot::pins::kEncoderJ6B (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins7kI2cSclE">robot::pins::kI2cScl (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins7kI2cSdaE">robot::pins::kI2cSda (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorAIn1E">robot::pins::kMotorAIn1 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorAIn2E">robot::pins::kMotorAIn2 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorAPwmE">robot::pins::kMotorAPwm (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorBIn1E">robot::pins::kMotorBIn1 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorBIn2E">robot::pins::kMotorBIn2 (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins10kMotorBPwmE">robot::pins::kMotorBPwm (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins13kMotorStandbyE">robot::pins::kMotorStandby (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins15kMpu6050AddressE">robot::pins::kMpu6050Address (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins15kMpu9250AddressE">robot::pins::kMpu9250Address (C++ member)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot4pins11kTelnetPortE">robot::pins::kTelnetPort (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocolE">robot::protocol (C++ type)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol3AckE">robot::protocol::Ack (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol3Ack14acked_sequenceE">robot::protocol::Ack::acked_sequence (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol3Ack10acked_typeE">robot::protocol::Ack::acked_type (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol3Ack6statusE">robot::protocol::Ack::status (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9AckStatusE">robot::protocol::AckStatus (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9AckStatus8kInvalidE">robot::protocol::AckStatus::kInvalid (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9AckStatus3kOkE">robot::protocol::AckStatus::kOk (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9AckStatus9kRejectedE">robot::protocol::AckStatus::kRejected (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReaderE">robot::protocol::ByteReader (C++ class)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader10ByteReaderEPKNSt7uint8_tENSt6size_tE">robot::protocol::ByteReader::ByteReader (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10ByteReader7currentEv">robot::protocol::ByteReader::current (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10ByteReader2okEv">robot::protocol::ByteReader::ok (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader7readF32Ev">robot::protocol::ByteReader::readF32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader7readI32Ev">robot::protocol::ByteReader::readI32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader7readU16Ev">robot::protocol::ByteReader::readU16 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader7readU32Ev">robot::protocol::ByteReader::readU32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader6readU8Ev">robot::protocol::ByteReader::readU8 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10ByteReader9remainingEv">robot::protocol::ByteReader::remaining (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteReader4skipENSt6size_tE">robot::protocol::ByteReader::skip (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriterE">robot::protocol::ByteWriter (C++ class)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter10ByteWriterEPNSt7uint8_tENSt6size_tE">robot::protocol::ByteWriter::ByteWriter (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10ByteWriter2okEv">robot::protocol::ByteWriter::ok (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10ByteWriter4sizeEv">robot::protocol::ByteWriter::size (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter10writeBytesEPKNSt7uint8_tENSt6size_tE">robot::protocol::ByteWriter::writeBytes (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter8writeF32Ef">robot::protocol::ByteWriter::writeF32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter8writeI32ENSt7int32_tE">robot::protocol::ByteWriter::writeI32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter8writeU16ENSt8uint16_tE">robot::protocol::ByteWriter::writeU16 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter8writeU32ENSt8uint32_tE">robot::protocol::ByteWriter::writeU32 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10ByteWriter7writeU8ENSt7uint8_tE">robot::protocol::ByteWriter::writeU8 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol6CmdVelE">robot::protocol::CmdVel (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol6CmdVel9angular_zE">robot::protocol::CmdVel::angular_z (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol6CmdVel8linear_xE">robot::protocol::CmdVel::linear_x (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10cobsDecodeEPKNSt7uint8_tENSt6size_tEPNSt7uint8_tENSt6size_tE">robot::protocol::cobsDecode (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10cobsEncodeEPKNSt7uint8_tENSt6size_tEPNSt7uint8_tENSt6size_tE">robot::protocol::cobsEncode (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol18cobsMaxEncodedSizeENSt6size_tE">robot::protocol::cobsMaxEncodedSize (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5crc16EPKNSt7uint8_tENSt6size_tE">robot::protocol::crc16 (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeErrorE">robot::protocol::DecodeError (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError10kBadLengthE">robot::protocol::DecodeError::kBadLength (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError9kBadValueE">robot::protocol::DecodeError::kBadValue (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError5kCobsE">robot::protocol::DecodeError::kCobs (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError12kCrcMismatchE">robot::protocol::DecodeError::kCrcMismatch (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError5kNoneE">robot::protocol::DecodeError::kNone (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError9kOverflowE">robot::protocol::DecodeError::kOverflow (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError9kTooShortE">robot::protocol::DecodeError::kTooShort (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError12kUnknownTypeE">robot::protocol::DecodeError::kUnknownType (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11DecodeError19kUnsupportedVersionE">robot::protocol::DecodeError::kUnsupportedVersion (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11decodeFrameEPKNSt7uint8_tENSt6size_tE">robot::protocol::decodeFrame (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol12DecodeResultE">robot::protocol::DecodeResult (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol12DecodeResult5errorE">robot::protocol::DecodeResult::error (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol12DecodeResult7messageE">robot::protocol::DecodeResult::message (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol12DecodeResult2okEv">robot::protocol::DecodeResult::ok (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol12DecodeResult8sequenceE">robot::protocol::DecodeResult::sequence (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11encodeFrameERK7MessageNSt7uint8_tEPNSt7uint8_tENSt6size_tE">robot::protocol::encodeFrame (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5faultE">robot::protocol::fault (C++ type)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5fault16kImuDisagreementE">robot::protocol::fault::kImuDisagreement (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5fault11kImuFailureE">robot::protocol::fault::kImuFailure (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5fault12kLinkTimeoutE">robot::protocol::fault::kLinkTimeout (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5fault12kLoopOverrunE">robot::protocol::fault::kLoopOverrun (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol5fault10kTiltLimitE">robot::protocol::fault::kTiltLimit (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParserE">robot::protocol::FrameParser (C++ class)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser4pushENSt7uint8_tE">robot::protocol::FrameParser::push (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5resetEv">robot::protocol::FrameParser::reset (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol11FrameParser5statsEv">robot::protocol::FrameParser::stats (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5StatsE">robot::protocol::FrameParser::Stats (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5Stats11cobs_errorsE">robot::protocol::FrameParser::Stats::cobs_errors (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5Stats10crc_errorsE">robot::protocol::FrameParser::Stats::crc_errors (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5Stats9frames_okE">robot::protocol::FrameParser::Stats::frames_ok (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5Stats12other_errorsE">robot::protocol::FrameParser::Stats::other_errors (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11FrameParser5Stats9overflowsE">robot::protocol::FrameParser::Stats::overflows (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8GainLoopE">robot::protocol::GainLoop (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8GainLoop6kPitchE">robot::protocol::GainLoop::kPitch (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8GainLoop9kVelocityE">robot::protocol::GainLoop::kVelocity (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8GainLoop8kYawRateE">robot::protocol::GainLoop::kYawRate (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9HeartbeatE">robot::protocol::Heartbeat (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSampleE">robot::protocol::ImuSample (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSample5accelE">robot::protocol::ImuSample::accel (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSample4gyroE">robot::protocol::ImuSample::gyro (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSample6sensorE">robot::protocol::ImuSample::sensor (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSample12timestamp_usE">robot::protocol::ImuSample::timestamp_us (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSensorE">robot::protocol::ImuSensor (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSensor8kMpu6050E">robot::protocol::ImuSensor::kMpu6050 (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9ImuSensor8kMpu9250E">robot::protocol::ImuSensor::kMpu9250 (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8kCrcSizeE">robot::protocol::kCrcSize (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol15kFrameDelimiterE">robot::protocol::kFrameDelimiter (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11kHeaderSizeE">robot::protocol::kHeaderSize (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol12kMaxBodySizeE">robot::protocol::kMaxBodySize (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol13kMaxFrameSizeE">robot::protocol::kMaxFrameSize (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol17kMaxLogTextLengthE">robot::protocol::kMaxLogTextLength (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol14kMaxPacketSizeE">robot::protocol::kMaxPacketSize (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol16kProtocolVersionE">robot::protocol::kProtocolVersion (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8LogLevelE">robot::protocol::LogLevel (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8LogLevel6kDebugE">robot::protocol::LogLevel::kDebug (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8LogLevel6kErrorE">robot::protocol::LogLevel::kError (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8LogLevel5kInfoE">robot::protocol::LogLevel::kInfo (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8LogLevel5kWarnE">robot::protocol::LogLevel::kWarn (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10LogMessageE">robot::protocol::LogMessage (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10LogMessage6lengthE">robot::protocol::LogMessage::length (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10LogMessage5levelE">robot::protocol::LogMessage::level (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10LogMessage4makeE8LogLevelNSt11string_viewE">robot::protocol::LogMessage::make (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10LogMessage4textE">robot::protocol::LogMessage::text (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol10LogMessage4viewEv">robot::protocol::LogMessage::view (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol7MessageE">robot::protocol::Message (C++ type)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageTypeE">robot::protocol::MessageType (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType4kAckE">robot::protocol::MessageType::kAck (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType7kCmdVelE">robot::protocol::MessageType::kCmdVel (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType10kHeartbeatE">robot::protocol::MessageType::kHeartbeat (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType10kImuSampleE">robot::protocol::MessageType::kImuSample (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType4kLogE">robot::protocol::MessageType::kLog (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType9kSetArmedE">robot::protocol::MessageType::kSetArmed (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType9kSetGainsE">robot::protocol::MessageType::kSetGains (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol11MessageType10kTelemetryE">robot::protocol::MessageType::kTelemetry (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocoleqERK10LogMessageRK10LogMessage">robot::protocol::operator== (C++ function)</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK3AckRK3Ack">[1]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK6CmdVelRK6CmdVel">[2]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK8SetArmedRK8SetArmed">[3]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK8SetGainsRK8SetGains">[4]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK9HeartbeatRK9Heartbeat">[5]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK9ImuSampleRK9ImuSample">[6]</a>, <a href="api/protocol.html#_CPPv4N5robot8protocoleqERK9TelemetryRK9Telemetry">[7]</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10RobotStateE">robot::protocol::RobotState (C++ enum)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10RobotState6kArmedE">robot::protocol::RobotState::kArmed (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10RobotState10kBalancingE">robot::protocol::RobotState::kBalancing (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10RobotState9kDisarmedE">robot::protocol::RobotState::kDisarmed (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol10RobotState6kFaultE">robot::protocol::RobotState::kFault (C++ enumerator)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol15SequenceTrackerE">robot::protocol::SequenceTracker (C++ class)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol15SequenceTracker4lostEv">robot::protocol::SequenceTracker::lost (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol15SequenceTracker7observeENSt7uint8_tE">robot::protocol::SequenceTracker::observe (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4NK5robot8protocol15SequenceTracker8receivedEv">robot::protocol::SequenceTracker::received (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetArmedE">robot::protocol::SetArmed (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetArmed5armedE">robot::protocol::SetArmed::armed (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetArmed9by_itselfE">robot::protocol::SetArmed::by_itself (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetGainsE">robot::protocol::SetGains (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetGains2kdE">robot::protocol::SetGains::kd (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetGains2kiE">robot::protocol::SetGains::ki (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetGains2kpE">robot::protocol::SetGains::kp (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8SetGains4loopE">robot::protocol::SetGains::loop (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9TelemetryE">robot::protocol::Telemetry (C++ struct)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry6faultsE">robot::protocol::Telemetry::faults (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry9left_dutyE">robot::protocol::Telemetry::left_duty (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry10left_ticksE">robot::protocol::Telemetry::left_ticks (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry19left_wheel_velocityE">robot::protocol::Telemetry::left_wheel_velocity (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry16max_loop_time_usE">robot::protocol::Telemetry::max_loop_time_us (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry5pitchE">robot::protocol::Telemetry::pitch (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry10pitch_rateE">robot::protocol::Telemetry::pitch_rate (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry10right_dutyE">robot::protocol::Telemetry::right_duty (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry11right_ticksE">robot::protocol::Telemetry::right_ticks (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry20right_wheel_velocityE">robot::protocol::Telemetry::right_wheel_velocity (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry4rollE">robot::protocol::Telemetry::roll (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry5stateE">robot::protocol::Telemetry::state (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry12timestamp_usE">robot::protocol::Telemetry::timestamp_us (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol9Telemetry8yaw_rateE">robot::protocol::Telemetry::yaw_rate (C++ member)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol8toStringE11DecodeError">robot::protocol::toString (C++ function)</a>
+</li>
+        <li><a href="api/protocol.html#_CPPv4N5robot8protocol6typeOfERK7Message">robot::protocol::typeOf (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetryE">robot::telemetry (C++ type)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry9startWifiEPKcPKcPKc">robot::telemetry::startWifi (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSinkE">robot::telemetry::TelnetSink (C++ class)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink5beginEv">robot::telemetry::TelnetSink::begin (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink9connectedEv">robot::telemetry::TelnetSink::connected (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink4pollEv">robot::telemetry::TelnetSink::poll (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink4readEv">robot::telemetry::TelnetSink::read (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink4sendEN7logging5LevelENSt11string_viewE">robot::telemetry::TelnetSink::send (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink10TelnetSinkENSt8uint16_tE">robot::telemetry::TelnetSink::TelnetSink (C++ function)</a>
+</li>
+        <li><a href="api/firmware.html#_CPPv4N5robot9telemetry10TelnetSink5writeEN7logging5LevelENSt11string_viewE">robot::telemetry::TelnetSink::write (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv412robot_bridge">robot_bridge (C++ type)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNodeE">robot_bridge::BridgeNode (C++ class)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNode10BridgeNodeERK10BridgeNode">robot_bridge::BridgeNode::BridgeNode (C++ function)</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNode10BridgeNodeERKN6rclcpp11NodeOptionsE">[1]</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNode10BridgeNodeERR10BridgeNode">[2]</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNodeaSERK10BridgeNode">robot_bridge::BridgeNode::operator= (C++ function)</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNodeaSERR10BridgeNode">[1]</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10BridgeNodeD0Ev">robot_bridge::BridgeNode::~BridgeNode (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10FramedLinkE">robot_bridge::FramedLink (C++ class)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10FramedLink10FramedLinkER10SerialPort">robot_bridge::FramedLink::FramedLink (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge10FramedLink4lostEv">robot_bridge::FramedLink::lost (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10FramedLink7receiveEv">robot_bridge::FramedLink::receive (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10FramedLink5resetEv">robot_bridge::FramedLink::reset (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10FramedLink4sendERKN5robot8protocol7MessageE">robot_bridge::FramedLink::send (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge10FramedLink5statsEv">robot_bridge::FramedLink::stats (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge15OdometryTrackerE">robot_bridge::OdometryTracker (C++ class)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge15OdometryTracker7gyroYawEv">robot_bridge::OdometryTracker::gyroYaw (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge15OdometryTracker14leftWheelAngleEv">robot_bridge::OdometryTracker::leftWheelAngle (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge15OdometryTracker15OdometryTrackerEN5robot7balance13WheelGeometryEd">robot_bridge::OdometryTracker::OdometryTracker (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge15OdometryTracker4poseEv">robot_bridge::OdometryTracker::pose (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge15OdometryTracker5resetEv">robot_bridge::OdometryTracker::reset (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge15OdometryTracker15rightWheelAngleEv">robot_bridge::OdometryTracker::rightWheelAngle (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge15OdometryTracker5twistEv">robot_bridge::OdometryTracker::twist (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge15OdometryTracker6updateERKN5robot8protocol9TelemetryE">robot_bridge::OdometryTracker::update (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge17quaternionFromRpyEddd">robot_bridge::quaternionFromRpy (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPortE">robot_bridge::SerialPort (C++ class)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort5closeEv">robot_bridge::SerialPort::close (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4NK12robot_bridge10SerialPort6isOpenEv">robot_bridge::SerialPort::isOpen (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort4openERKNSt6stringEi">robot_bridge::SerialPort::open (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPortaSERK10SerialPort">robot_bridge::SerialPort::operator= (C++ function)</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPortaSERR10SerialPort">[1]</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort4readEPNSt7uint8_tENSt6size_tE">robot_bridge::SerialPort::read (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort10SerialPortERK10SerialPort">robot_bridge::SerialPort::SerialPort (C++ function)</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort10SerialPortERR10SerialPort">[1]</a>, <a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort10SerialPortEv">[2]</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPort5writeEPKNSt7uint8_tENSt6size_tEi">robot_bridge::SerialPort::write (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10SerialPortD0Ev">robot_bridge::SerialPort::~SerialPort (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge14toBalanceStateERKN5robot8protocol9TelemetryERKN6rclcpp4TimeERKNSt6stringE">robot_bridge::toBalanceState (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge5toImuERKN5robot8protocol9ImuSampleEbdddRKN6rclcpp4TimeERKNSt6stringE">robot_bridge::toImu (C++ function)</a>
+</li>
+        <li><a href="api/ros2.html#_CPPv4N12robot_bridge10toOdometryERK15OdometryTrackerRKN6rclcpp4TimeERKNSt6stringERKNSt6stringE">robot_bridge::toOdometry (C++ function)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -324,7 +1776,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="_static/documentation_options.js?v=01f34227"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

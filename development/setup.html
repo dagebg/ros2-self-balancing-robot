@@ -204,11 +204,34 @@
 <li class="toctree-l2"><a class="reference internal" href="../hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -217,17 +240,34 @@
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing strategy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ci-cd.html">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 </ul>
 
@@ -316,6 +356,9 @@ python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </
 </div>
 <p>On Apple Silicon, <code class="docutils literal notranslate"><span class="pre">colima</span></code> runs an arm64 Linux VM, the same CPU architecture as the Raspberry Pi,
 so ROS 2 containers behave like they do on the robot.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span></code> builds a development image from <code class="docutils literal notranslate"><span class="pre">ros:jazzy</span></code> plus every dependency declared in
+the repository’s <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> files (via <code class="docutils literal notranslate"><span class="pre">rosdep</span></code>), mounts the repository at <code class="docutils literal notranslate"><span class="pre">/ws</span></code> and runs the
+given command. The image is rebuilt automatically when a <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> changes.</p>
 </section>
 <section id="everyday-commands">
 <h2>Everyday commands<a class="headerlink" href="#everyday-commands" title="Link to this heading">¶</a></h2>
@@ -330,8 +373,62 @@ so ROS 2 containers behave like they do on the robot.</p>
 <tr class="row-even"><td><p>Lint and format everything</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">.venv/bin/pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p>Python tool tests</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.venv/bin/pytest</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Regenerate <code class="docutils literal notranslate"><span class="pre">robot_config.hpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.venv/bin/python</span> <span class="pre">tools/gen_config.py</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Shared libraries: build + test</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">-S</span> <span class="pre">shared</span> <span class="pre">-B</span> <span class="pre">build/shared</span> <span class="pre">-G</span> <span class="pre">Ninja</span> <span class="pre">&amp;&amp;</span> <span class="pre">cmake</span> <span class="pre">--build</span> <span class="pre">build/shared</span> <span class="pre">&amp;&amp;</span> <span class="pre">ctest</span> <span class="pre">--test-dir</span> <span class="pre">build/shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>… with sanitizers</p></td>
+<td><p>add <code class="docutils literal notranslate"><span class="pre">-DROBOT_SANITIZERS=ON</span></code> (separate build directory)</p></td>
+</tr>
+<tr class="row-odd"><td><p>… with coverage</p></td>
+<td><p>add <code class="docutils literal notranslate"><span class="pre">-DROBOT_COVERAGE=ON</span></code>, then <code class="docutils literal notranslate"><span class="pre">gcovr</span> <span class="pre">-r</span> <span class="pre">.</span> <span class="pre">--filter</span> <span class="pre">'shared/.*/(src|include)/'</span> <span class="pre">build/shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>clang-tidy (shared)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clang-tidy</span> <span class="pre">-p</span> <span class="pre">build/shared</span> <span class="pre">shared/*/src/*.cpp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Firmware unit tests (host)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">firmware/esp32/robot-firmware</span> <span class="pre">&amp;&amp;</span> <span class="pre">pio</span> <span class="pre">test</span> <span class="pre">-e</span> <span class="pre">native</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Firmware build</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">firmware/esp32/robot-firmware</span> <span class="pre">&amp;&amp;</span> <span class="pre">pio</span> <span class="pre">run</span> <span class="pre">-e</span> <span class="pre">esp32</span></code></p></td>
+</tr>
 <tr class="row-odd"><td><p>Firmware static analysis</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">firmware/esp32/robot-firmware</span> <span class="pre">&amp;&amp;</span> <span class="pre">../../../.venv/bin/pio</span> <span class="pre">check</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">firmware/esp32/robot-firmware</span> <span class="pre">&amp;&amp;</span> <span class="pre">pio</span> <span class="pre">check</span> <span class="pre">-e</span> <span class="pre">esp32</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>ROS 2: build all packages (Docker)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span> <span class="pre">colcon-build</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>ROS 2: build and run all tests</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span> <span class="pre">colcon-test</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>ROS 2: shell in the container</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Simulation (headless)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/ros-docker.sh</span> <span class="pre">&quot;cd</span> <span class="pre">ros2_ws</span> <span class="pre">&amp;&amp;</span> <span class="pre">source</span> <span class="pre">install/setup.bash</span> <span class="pre">&amp;&amp;</span> <span class="pre">ros2</span> <span class="pre">launch</span> <span class="pre">robot_sim</span> <span class="pre">sim.launch.py&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Web app: dev server</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">webapp</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">install</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">dev</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Web app: checks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">webapp</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">lint</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">typecheck</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">test</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Simulation with rosbridge on the host</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ROS_DOCKER_ARGS=&quot;-p</span> <span class="pre">9090:9090&quot;</span> <span class="pre">tools/ros-docker.sh</span> <span class="pre">&quot;cd</span> <span class="pre">ros2_ws</span> <span class="pre">&amp;&amp;</span> <span class="pre">source</span> <span class="pre">install/setup.bash</span> <span class="pre">&amp;&amp;</span> <span class="pre">ros2</span> <span class="pre">launch</span> <span class="pre">robot_sim</span> <span class="pre">sim.launch.py&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Merged flash image</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tools/merge_firmware.sh</span> <span class="pre">esp32</span> <span class="pre">robot-firmware.bin</span></code> (after <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span> <span class="pre">-e</span> <span class="pre">esp32</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Preview release notes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.venv/bin/git-cliff</span> <span class="pre">--unreleased</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Build the Docker images</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">buildx</span> <span class="pre">build</span> <span class="pre">-f</span> <span class="pre">docker/robot.Dockerfile</span> <span class="pre">-t</span> <span class="pre">robot</span> <span class="pre">--load</span> <span class="pre">.</span></code> (and <code class="docutils literal notranslate"><span class="pre">docker/web.Dockerfile</span></code>)</p></td>
 </tr>
 <tr class="row-even"><td><p>Build the docs</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">docs</span> <span class="pre">html</span> <span class="pre">SPHINXBUILD=../.venv/bin/sphinx-build</span> <span class="pre">SPHINXOPTS=&quot;-W</span> <span class="pre">--keep-going&quot;</span></code></p></td>
@@ -339,7 +436,21 @@ so ROS 2 containers behave like they do on the robot.</p>
 </tbody>
 </table>
 </div>
-<p>Commands for firmware builds, unit tests and ROS 2 are added to this page as those parts land.</p>
+<p>(<code class="docutils literal notranslate"><span class="pre">pio</span></code>, <code class="docutils literal notranslate"><span class="pre">cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">ctest</span></code>, <code class="docutils literal notranslate"><span class="pre">gcovr</span></code> and <code class="docutils literal notranslate"><span class="pre">clang-tidy</span></code> come from <code class="docutils literal notranslate"><span class="pre">.venv/bin</span></code> unless the venv is
+activated. On macOS, gcovr needs <code class="docutils literal notranslate"><span class="pre">--gcov-executable</span> <span class="pre">&quot;xcrun</span> <span class="pre">llvm-cov</span> <span class="pre">gcov&quot;</span></code>.)</p>
+</section>
+<section id="troubleshooting-macos">
+<h2>Troubleshooting (macOS)<a class="headerlink" href="#troubleshooting-macos" title="Link to this heading">¶</a></h2>
+<p>Host-side C++ builds (<code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">test</span> <span class="pre">-e</span> <span class="pre">native</span></code>, CMake) link with Apple’s toolchain. Two local setups
+are known to break that link step with <code class="docutils literal notranslate"><span class="pre">tapi</span> <span class="pre">error:</span> <span class="pre">unknown</span> <span class="pre">architecture</span> <span class="pre">arm64e.x1</span></code>:</p>
+<ul class="simple">
+<li><p><strong>Conda on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>:</strong> conda ships its own, older <code class="docutils literal notranslate"><span class="pre">ld</span></code>. Deactivate conda (or drop its <code class="docutils literal notranslate"><span class="pre">bin</span></code> from
+<code class="docutils literal notranslate"><span class="pre">PATH</span></code>) for the build.</p></li>
+<li><p><strong>An SDK newer than the Command Line Tools:</strong> if <code class="docutils literal notranslate"><span class="pre">xcrun</span> <span class="pre">--show-sdk-path</span></code> points at an SDK
+newer than the installed linker supports, point the build at a matching one, e.g.
+<code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk</span></code>, or update the
+Command Line Tools.</p></li>
+</ul>
 </section>
 </section>
 
@@ -401,6 +512,7 @@ so ROS 2 containers behave like they do on the robot.</p>
 <li><a class="reference internal" href="#">Development environment</a><ul>
 <li><a class="reference internal" href="#one-time-setup">One-time setup</a></li>
 <li><a class="reference internal" href="#everyday-commands">Everyday commands</a></li>
+<li><a class="reference internal" href="#troubleshooting-macos">Troubleshooting (macOS)</a></li>
 </ul>
 </li>
 </ul>
@@ -412,7 +524,7 @@ so ROS 2 containers behave like they do on the robot.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

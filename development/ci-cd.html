@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Architecture decision records" href="adr/index.html"><link rel="prev" title="Testing strategy" href="testing.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Releasing" href="releasing.html"><link rel="prev" title="Testing strategy" href="testing.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
         <title>CI/CD pipeline - ROS2 Self-Balancing Robot</title>
@@ -204,11 +204,34 @@
 <li class="toctree-l2"><a class="reference internal" href="../hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -217,17 +240,34 @@
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing strategy</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 </ul>
 
@@ -278,9 +318,16 @@ be reproduced locally with the same pinned tools (see <a class="reference intern
 <pre  class="mermaid">
         flowchart LR
   PR[&quot;Pull request / push to main&quot;] --&gt; LINT[&quot;lint&lt;br/&gt;pre-commit&quot;]
-  PR --&gt; SA[&quot;firmware-static-analysis&lt;br/&gt;cppcheck + clang-tidy&quot;]
+  PR --&gt; SH[&quot;shared-libs&lt;br/&gt;coverage + clang-tidy · sanitizers&quot;]
+  PR --&gt; FW[&quot;firmware&lt;br/&gt;unit tests · build · cppcheck + clang-tidy&quot;]
+  PR --&gt; ROS[&quot;ros2&lt;br/&gt;colcon build + test in ros:jazzy&quot;]
+  PR --&gt; WEB[&quot;webapp&lt;br/&gt;lint · typecheck · tests · build&quot;]
   PR --&gt; DOCS[&quot;docs&lt;br/&gt;Doxygen + Sphinx -W&quot;]
+  PR --&gt; IMG[&quot;docker&lt;br/&gt;robot (arm64) · web&quot;]
   DOCS -- &quot;main only&quot; --&gt; PAGES[&quot;GitHub Pages&quot;]
+  IMG -- &quot;main, tags&quot; --&gt; GHCR[&quot;GHCR images&quot;]
+  TAG[&quot;tag vX.Y.Z&quot;] --&gt; REL[&quot;release&lt;br/&gt;firmware images · web app · notes&quot;]
+  TAG --&gt; IMG
     </pre><section id="workflows">
 <h2>Workflows<a class="headerlink" href="#workflows" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -294,11 +341,19 @@ be reproduced locally with the same pinned tools (see <a class="reference intern
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ci.yml</span></code></p></td>
 <td><p>Pull requests, push to <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code>, <code class="docutils literal notranslate"><span class="pre">firmware-static-analysis</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code>, <code class="docutils literal notranslate"><span class="pre">shared-libs</span></code> (2 variants), <code class="docutils literal notranslate"><span class="pre">firmware</span></code>, <code class="docutils literal notranslate"><span class="pre">ros2</span></code>, <code class="docutils literal notranslate"><span class="pre">webapp</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs.yml</span></code></p></td>
 <td><p>Pull requests, push to <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
 <td><p>Build docs with warnings as errors; deploy to GitHub Pages from <code class="docutils literal notranslate"><span class="pre">main</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">docker.yml</span></code></p></td>
+<td><p>Pull requests touching the images, push to <code class="docutils literal notranslate"><span class="pre">main</span></code>, tags</p></td>
+<td><p>Build the robot (arm64) and web images; push to GHCR except for pull requests</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">release.yml</span></code></p></td>
+<td><p>Tags <code class="docutils literal notranslate"><span class="pre">vX.Y.Z</span></code></p></td>
+<td><p>Firmware flash images, web app bundle and release notes as a GitHub Release (see <a class="reference internal" href="releasing.html"><span class="doc">Releasing</span></a>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -308,19 +363,35 @@ be reproduced locally with the same pinned tools (see <a class="reference intern
 <h2>Jobs<a class="headerlink" href="#jobs" title="Link to this heading">¶</a></h2>
 <p><strong>lint</strong> runs <code class="docutils literal notranslate"><span class="pre">pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code>, the same hooks that run locally on each commit:
 whitespace and line-ending fixes, YAML/TOML/JSON validation, a large-file guard, <code class="docutils literal notranslate"><span class="pre">ruff</span></code> lint and
-format for Python, and <code class="docutils literal notranslate"><span class="pre">clang-format</span></code> for C++.</p>
-<p><strong>firmware-static-analysis</strong> runs <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">check</span></code> with cppcheck and clang-tidy and fails on any
-high- or medium-severity finding.</p>
+format for Python, <code class="docutils literal notranslate"><span class="pre">clang-format</span></code> for C++ and a check that the generated <code class="docutils literal notranslate"><span class="pre">robot_config.hpp</span></code>
+matches <code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code>. It then runs the Python tool tests with <code class="docutils literal notranslate"><span class="pre">pytest</span></code>.</p>
+<p><strong>shared-libs</strong> builds the libraries in <code class="docutils literal notranslate"><span class="pre">shared/</span></code> with warnings as errors in two variants. The
+<em>coverage</em> variant runs the tests, clang-tidy (every check an error) and gcovr, fails below 90 %
+line coverage, and publishes the summary and an HTML report. The <em>sanitizers</em> variant runs the
+same tests under AddressSanitizer and UndefinedBehaviorSanitizer.</p>
+<p><strong>firmware</strong> runs the host unit tests (<code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">test</span> <span class="pre">-e</span> <span class="pre">native</span></code>), builds the ESP32 image with
+placeholder credentials, writes the RAM/flash usage to the job summary, runs cppcheck and
+clang-tidy (failing on any high- or medium-severity finding) and uploads <code class="docutils literal notranslate"><span class="pre">firmware.bin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">firmware.elf</span></code> as artifacts.</p>
+<p><strong>ros2</strong> runs in the official <code class="docutils literal notranslate"><span class="pre">ros:jazzy</span></code> container: <code class="docutils literal notranslate"><span class="pre">rosdep</span></code> installs the dependencies declared in
+the <code class="docutils literal notranslate"><span class="pre">package.xml</span></code> files, then colcon builds and tests the ROS 2 packages together with the shared
+libraries, and the JUnit results are uploaded.</p>
+<p><strong>webapp</strong> runs ESLint and Prettier, the TypeScript compiler, the Vitest unit and component tests,
+and the production build, and uploads <code class="docutils literal notranslate"><span class="pre">webapp/dist</span></code>.</p>
 <p><strong>docs</strong> generates Doxygen XML, builds Sphinx with <code class="docutils literal notranslate"><span class="pre">-W</span></code>, uploads the HTML as an artifact and, on
 <code class="docutils literal notranslate"><span class="pre">main</span></code>, publishes it to GitHub Pages.</p>
+<p><strong>docker</strong> builds the robot image natively on an Arm runner and the multi-architecture web image,
+with layer caches in GitHub Actions; see <a class="reference internal" href="../deployment/docker.html"><span class="doc">Running on the Pi with Docker</span></a>.</p>
+<p><strong>release</strong> builds the firmware and bring-up images, merges each into one flashable file, builds
+the web app, generates release notes from the Conventional Commits with git-cliff and publishes a
+GitHub Release.</p>
 </section>
 <section id="conventions">
 <h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Concurrency groups cancel superseded runs on the same branch.</p></li>
-<li><p>Python dependencies are pinned and cached; Dependabot proposes updates for actions and Python
-tools.</p></li>
-<li><p>Jobs are added to this page as new parts of the system land.</p></li>
+<li><p>Python and npm dependencies are pinned and cached; Dependabot proposes grouped updates for
+actions, Python tools and the web app.</p></li>
 </ul>
 </section>
 </section>
@@ -330,12 +401,12 @@ tools.</p></li>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="adr/index.html">
+          <a class="next-page" href="releasing.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Architecture decision records</div>
+                <div class="title">Releasing</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -395,7 +466,7 @@ tools.</p></li>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Changelog" href="../changelog.html"><link rel="prev" title="ADR-NNNN: Title in imperative form" href="../development/adr/0000-template.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Firmware API" href="firmware.html"><link rel="prev" title="ADR-NNNN: Title in imperative form" href="../development/adr/0000-template.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
         <title>API reference - ROS2 Self-Balancing Robot</title>
@@ -172,7 +172,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -204,11 +204,34 @@
 <li class="toctree-l2"><a class="reference internal" href="../hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -217,17 +240,34 @@
 <li class="toctree-l1"><a class="reference internal" href="../development/contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing strategy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/ci-cd.html">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../development/adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../development/adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../development/adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../development/adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../development/adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="current">
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">API reference</a></li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">API reference</a><input aria-label="Toggle navigation of API reference" checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 </ul>
 
@@ -266,78 +306,22 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="api-reference">
 <h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h1>
-<p>Generated from the source code’s Doxygen comments on every documentation build.</p>
-<section id="firmware">
-<h2>Firmware<a class="headerlink" href="#firmware" title="Link to this heading">¶</a></h2>
-<dl class="cpp type">
-<dt class="sig sig-object cpp" id="_CPPv4St">
-<span id="_CPPv3St"></span><span id="_CPPv2St"></span><span id="std"></span><span class="target" id="namespacestd"></span><span class="k"><span class="pre">namespace</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">std</span></span></span><a class="headerlink" href="#_CPPv4St" title="Link to this definition">¶</a><br /></dt>
-<dd><p>STL namespace. </p>
-</dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="WifiDebug_8h"></span><em><span class="pre">file</span></em> <span class="sig-name descname"><span class="pre">WifiDebug.h</span></span></dt>
-<dd><div class="docutils container">
-<em>#include &lt;Arduino.h&gt;</em></div>
-<div class="breathe-sectiondef docutils container">
-<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv414wifiDebugBeginPKcPKc">
-<span id="_CPPv314wifiDebugBeginPKcPKc"></span><span id="_CPPv214wifiDebugBeginPKcPKc"></span><span id="wifiDebugBegin__cCP.cCP"></span><span class="target" id="WifiDebug_8h_1ab525e9e7845ff0f8d520c7a98d379e57"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wifiDebugBegin</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">ssid</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">password</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414wifiDebugBeginPKcPKc" title="Link to this definition">¶</a><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv416wifiDebugPrintlnRK6String">
-<span id="_CPPv316wifiDebugPrintlnRK6String"></span><span id="_CPPv216wifiDebugPrintlnRK6String"></span><span id="wifiDebugPrintln__StringCR"></span><span class="target" id="WifiDebug_8h_1a918408e0a1d48a0cc87ce16ff1eac482"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wifiDebugPrintln</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">String</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">msg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv416wifiDebugPrintlnRK6String" title="Link to this definition">¶</a><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv414wifiDebugPrintRK6String">
-<span id="_CPPv314wifiDebugPrintRK6String"></span><span id="_CPPv214wifiDebugPrintRK6String"></span><span id="wifiDebugPrint__StringCR"></span><span class="target" id="WifiDebug_8h_1aa996777c753813208abd56c6a8097fa7"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wifiDebugPrint</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">String</span></span><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">msg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv414wifiDebugPrintRK6String" title="Link to this definition">¶</a><br /></dt>
-<dd></dd></dl>
-
-<dl class="cpp function">
-<dt class="sig sig-object cpp" id="_CPPv413wifiDebugLoopv">
-<span id="_CPPv313wifiDebugLoopv"></span><span id="_CPPv213wifiDebugLoopv"></span><span id="wifiDebugLoop"></span><span class="target" id="WifiDebug_8h_1aae2457c71447a7f5468f4c6b8b5b982b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">wifiDebugLoop</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv413wifiDebugLoopv" title="Link to this definition">¶</a><br /></dt>
-<dd></dd></dl>
-
+<p>Generated from the Doxygen comments in the public headers on every documentation build.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="firmware.html">Firmware API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="protocol.html">Protocol API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="balance_core.html">Balance core API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ros2.html">ROS 2 bridge API</a></li>
+</ul>
 </div>
-</dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="dir_09142d949039a1828ffec9ba8dfb5414"></span><em><span class="pre">dir</span></em> <span class="sig-name descname"><span class="pre">/home/runner/work/ros2-self-balancing-robot/ros2-self-balancing-robot/firmware/esp32</span></span></dt>
-<dd></dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="dir_d9edf6c004b4a7ff14fe9ae7a92214ee"></span><em><span class="pre">dir</span></em> <span class="sig-name descname"><span class="pre">/home/runner/work/ros2-self-balancing-robot/ros2-self-balancing-robot/firmware</span></span></dt>
-<dd></dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="dir_656f1ddabf928de3ddaf631ffc6b8c26"></span><em><span class="pre">dir</span></em> <span class="sig-name descname"><span class="pre">/home/runner/work/ros2-self-balancing-robot/ros2-self-balancing-robot/firmware/esp32/robot-firmware/lib</span></span></dt>
-<dd></dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="dir_5bbbc91920f2b9878002d824b012d3fd"></span><em><span class="pre">dir</span></em> <span class="sig-name descname"><span class="pre">/home/runner/work/ros2-self-balancing-robot/ros2-self-balancing-robot/firmware/esp32/robot-firmware</span></span></dt>
-<dd></dd></dl>
-
-<dl>
-<dt class="sig sig-object cpp">
-<span class="target" id="dir_b1d61866fc31e923b6f2c6e359bba9b9"></span><em><span class="pre">dir</span></em> <span class="sig-name descname"><span class="pre">/home/runner/work/ros2-self-balancing-robot/ros2-self-balancing-robot/firmware/esp32/robot-firmware/lib/WifiDebug</span></span></dt>
-<dd></dd></dl>
-
-</section>
 </section>
 
         </article>
@@ -345,12 +329,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../changelog.html">
+          <a class="next-page" href="firmware.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Changelog</div>
+                <div class="title">Firmware API</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -383,39 +367,13 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer">
+    <aside class="toc-drawer no-toc">
       
-      
-      <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
-          <span class="toc-title">
-            On this page
-          </span>
-        </div>
-        <div class="toc-tree-container">
-          <div class="toc-tree">
-            <ul>
-<li><a class="reference internal" href="#">API reference</a><ul>
-<li><a class="reference internal" href="#firmware">Firmware</a><ul>
-<li><a class="reference internal" href="#_CPPv4St"><code class="docutils literal notranslate"><span class="pre">std</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv414wifiDebugBeginPKcPKc"><code class="docutils literal notranslate"><span class="pre">wifiDebugBegin()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv416wifiDebugPrintlnRK6String"><code class="docutils literal notranslate"><span class="pre">wifiDebugPrintln()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv414wifiDebugPrintRK6String"><code class="docutils literal notranslate"><span class="pre">wifiDebugPrint()</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv413wifiDebugLoopv"><code class="docutils literal notranslate"><span class="pre">wifiDebugLoop()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-
-          </div>
-        </div>
-      </div>
       
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

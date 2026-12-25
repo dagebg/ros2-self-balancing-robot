@@ -204,11 +204,34 @@
 <li class="toctree-l2"><a class="reference internal" href="../hardware/electronics.html">Electronics</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/mechanical.html">Mechanical Hardware</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hardware/known-issues.html">Known hardware issues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hardware/bringup.html">Hardware bring-up</a></li>
 </ul>
 </li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Software</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../firmware/index.html">Firmware</a><input aria-label="Toggle navigation of Firmware" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../control.html">Balance control</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ros2/index.html">ROS 2</a><input aria-label="Toggle navigation of ROS 2" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bringup.html">robot_bringup</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/bridge.html">robot_bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/description.html">robot_description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ros2/simulation.html">Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../webapp.html">Web app</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Deployment</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
@@ -217,17 +240,34 @@
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Testing strategy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ci-cd.html">CI/CD pipeline</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1"><a class="reference internal" href="releasing.html">Releasing</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="adr/index.html">Architecture decision records</a><input aria-label="Toggle navigation of Architecture decision records" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="adr/0001-record-architecture-decisions.html">ADR-0001: Record architecture decisions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0002-cpp17-on-arduino-esp32.html">ADR-0002: Write the firmware in modern C++17 on the Arduino-ESP32 framework</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0003-custom-uart-protocol.html">ADR-0003: Use a custom framed binary protocol over UART between ESP32 and Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0004-single-source-robot-parameters.html">ADR-0004: Keep robot parameters in one YAML file and generate the firmware header</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0005-googletest-everywhere.html">ADR-0005: Use GoogleTest for all C++ tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0006-shared-core-libraries.html">ADR-0006: Share hardware-independent C++ libraries between firmware, ROS 2 and simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0007-own-imu-driver.html">ADR-0007: Write a small IMU driver instead of using third-party libraries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0008-pcnt-quadrature-decoding.html">ADR-0008: Decode wheel encoders with the ESP32 PCNT peripheral</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0009-cascaded-pid-controller.html">ADR-0009: Balance with cascaded PID loops rather than a state-space (LQR) controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0010-firmware-task-split.html">ADR-0010: Split the firmware into a real-time control task and a communication task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0011-virtual-esp32-simulation.html">ADR-0011: Simulate with a virtual ESP32 running the firmware code behind the real bridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0012-webapp-over-rosbridge.html">ADR-0012: Serve the web app from the Pi and talk to ROS through rosbridge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="adr/0013-docker-deployment.html">ADR-0013: Deploy the Pi software as Docker images built in CI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="adr/0000-template.html">ADR-NNNN: Title in imperative form</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API reference</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../api/index.html">API reference</a><input aria-label="Toggle navigation of API reference" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/firmware.html">Firmware API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/protocol.html">Protocol API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/balance_core.html">Balance core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/ros2.html">ROS 2 bridge API</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../changelog.html">Changelog</a></li>
 </ul>
 
@@ -295,15 +335,19 @@ off the robot, and the hardware is the last step, not the first.</p>
 <td><p>Protocol codec, filters, controllers, kinematics, drivers against fake buses</p></td>
 <td><p>Host (macOS/Linux) and CI</p></td>
 </tr>
-<tr class="row-odd"><td><p>Integration</p></td>
-<td><p>ROS 2 bridge against a fake ESP32 on a pseudo-terminal; launch files</p></td>
+<tr class="row-odd"><td><p>Closed loop</p></td>
+<td><p>The balance controller against a wheeled-pendulum model with noisy, biased, delayed sensors</p></td>
+<td><p>Host and CI</p></td>
+</tr>
+<tr class="row-even"><td><p>Integration</p></td>
+<td><p>The ROS 2 bridge node against a fake ESP32 on a pseudo-terminal; the bringup launch file without hardware (launch_testing)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ros:jazzy</span></code> container and CI</p></td>
 </tr>
-<tr class="row-even"><td><p>Simulation</p></td>
-<td><p>The real balance controller code keeping a simulated robot upright</p></td>
+<tr class="row-odd"><td><p>Simulation</p></td>
+<td><p>Gazebo with a virtual ESP32 running the firmware’s control and comms code behind the real bridge: arming, balancing, driving</p></td>
 <td><p>Gazebo Harmonic, headless, CI</p></td>
 </tr>
-<tr class="row-odd"><td><p>Hardware</p></td>
+<tr class="row-even"><td><p>Hardware</p></td>
 <td><p>IMU orientation, motor direction, encoder counts, final tuning</p></td>
 <td><p>Robot, with the bring-up firmware</p></td>
 </tr>
@@ -323,13 +367,19 @@ are plain C++17 libraries shared by the firmware, the ROS 2 bridge and the simul
 wheels), not just for individual outputs, so a test fails if the robot would fall.</p></li>
 <li><p><strong>Same tools locally and in CI.</strong> Every CI job is reproducible with the commands in
 <a class="reference internal" href="setup.html"><span class="doc">Development environment</span></a>.</p></li>
+<li><p><strong>Sanitizers and coverage for shared code.</strong> The shared libraries run their tests a second time
+under AddressSanitizer and UndefinedBehaviorSanitizer, and CI fails below 90 % line coverage.</p></li>
+<li><p><strong>Robustness by randomization.</strong> Codecs are exercised with seeded random inputs (COBS round
+trips across block boundaries, garbage bursts in front of valid frames, every single-bit flip
+of a frame), so failures are reproducible from the seed.</p></li>
 </ul>
 </section>
 <section id="frameworks">
 <h2>Frameworks<a class="headerlink" href="#frameworks" title="Link to this heading">¶</a></h2>
 <p>GoogleTest is used for all C++ tests: PlatformIO’s native test runner for firmware, CMake/CTest
 for the shared libraries, and <code class="docutils literal notranslate"><span class="pre">ament_cmake_gtest</span></code> for ROS 2 packages. Python launch tests use
-<code class="docutils literal notranslate"><span class="pre">launch_testing</span></code>, and the web app uses Vitest.</p>
+<code class="docutils literal notranslate"><span class="pre">launch_testing</span></code>, and the web app uses Vitest with Testing Library; its network client has an
+opt-in integration test against a running simulation.</p>
 </section>
 </section>
 
@@ -403,7 +453,7 @@ for the shared libraries, and <code class="docutils literal notranslate"><span c
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=ee2d09ae"></script>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

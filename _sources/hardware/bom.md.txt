@@ -4,12 +4,12 @@
 |---|---|---|
 | 1 | Raspberry Pi 4B, 4 GB | Main computer running ROS 2 |
 | 1 | ESP32 DevKitC V4 (AZ-Delivery, ESP32-WROOM-32) | Real-time motor control and sensor hub |
-| 2 | N20 gear motor, 100 RPM, with Hall encoder | Drive wheels and wheel odometry |
+| 2 | N20 gear motor, 12 V, 200 RPM, with Hall encoder | Drive wheels and wheel odometry |
 | 1 | TB6612FNG dual H-bridge breakout | Motor direction and PWM speed control |
 | 1 | MPU-9250 9-DOF IMU breakout | Primary IMU: accelerometer, gyroscope, magnetometer |
 | 1 | MPU-6050 6-DOF IMU breakout | Secondary IMU: accelerometer, gyroscope |
 | 2 | 7.4 V 2000 mAh Li-Ion 2S pack | Main power source |
-| 3 | HW-140 DC-DC converter | 5.1 V (Pi), 5 V (ESP32), 11.5 V (motors) rails |
+| 3 | HW-140 DC-DC converter | 5.1 V (Pi), 5 V (ESP32), 11 V (motors) rails |
 | 1 | 2-way DIP switch | Main power switch |
 | — | 3D-printed chassis, decks and wheels | Mechanical platform |
 
