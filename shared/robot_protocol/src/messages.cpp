@@ -60,7 +60,7 @@ bool operator==(const CmdVel& a, const CmdVel& b) noexcept {
 }
 
 bool operator==(const SetArmed& a, const SetArmed& b) noexcept {
-  return a.armed == b.armed && a.stand_up == b.stand_up;
+  return a.armed == b.armed && a.by_itself == b.by_itself;
 }
 
 bool operator==(const SetGains& a, const SetGains& b) noexcept {

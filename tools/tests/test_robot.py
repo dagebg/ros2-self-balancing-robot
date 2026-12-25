@@ -58,6 +58,9 @@ class FakeRobot:
                 if line.startswith(b"set"):
                     client.sendall(b"INF " + line + b": ok\r\n")
                     continue
+                if line == b"laydown":
+                    self.state = 0
+                    continue
                 self.state = 2 if line in (b"arm", b"standup") else 0
                 client.sendall(b"INF arm/disarm: ok\r\n")
             client.sendall(
@@ -161,6 +164,15 @@ def test_drives_faster_on_request(tmp_path):
     robot.speed = 0.8
     assert process.wait(5) == 0
     assert run(robot, tmp_path, "arm", "--speed", "0.6").wait(5) != 0
+
+
+def test_lies_down(balancing):
+    robot, process = balancing
+    time.sleep(0.3)
+    process.stdin.write(b"l")
+    process.stdin.flush()
+    assert process.wait(5) == 0
+    assert "laydown" in robot.commands
 
 
 def test_picking_it_up_disarms(balancing):

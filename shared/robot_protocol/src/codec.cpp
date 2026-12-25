@@ -19,7 +19,7 @@ void writeBody(const CmdVel& m, ByteWriter& w) noexcept {
 }
 
 void writeBody(const SetArmed& m, ByteWriter& w) noexcept {
-  w.writeU8(!m.armed ? 0 : m.stand_up ? 2 : 1);
+  w.writeU8(static_cast<std::uint8_t>((m.armed ? 1U : 0U) | (m.by_itself ? 2U : 0U)));
 }
 
 void writeBody(const SetGains& m, ByteWriter& w) noexcept {
@@ -107,11 +107,11 @@ DecodeError readBody(ByteReader& r, CmdVel& m) noexcept {
 
 DecodeError readBody(ByteReader& r, SetArmed& m) noexcept {
   const std::uint8_t armed = r.readU8();
-  if (armed > 2) {
+  if (armed > 3) {
     return DecodeError::kBadValue;
   }
-  m.armed = armed != 0;
-  m.stand_up = armed == 2;
+  m.armed = (armed & 1U) != 0;
+  m.by_itself = (armed & 2U) != 0;
   return DecodeError::kNone;
 }
 

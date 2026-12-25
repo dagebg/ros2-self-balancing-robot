@@ -56,6 +56,8 @@ class SafetyStateMachine {
   /// @return true if the request was accepted (also when already armed or balancing).
   bool requestArm(bool stand_up = false) noexcept;
   void requestDisarm() noexcept;
+  /// The fall limit does not apply for this time from now on [s].
+  void suspendFallLimit(float seconds) noexcept { unlimited_time_ = seconds; }
 
   /// Advances the state machine by one control tick.
   /// @param pitch   Estimated pitch [rad]; non-finite counts as an IMU failure.
@@ -74,7 +76,7 @@ class SafetyStateMachine {
   std::uint16_t faults_ = 0;
   float upright_time_ = 0.0F;
   bool stand_up_ = false;
-  float balancing_time_ = 0.0F;
+  float unlimited_time_ = 0.0F;  ///< [s] left until the fall limit applies
   bool imu_ok_ = false;
 };
 

@@ -35,7 +35,7 @@ namespace robot_bridge {
 ///   (MPU-9250 with the ESP32's orientation estimate), `imu/secondary` (MPU-6050), and
 ///   `diagnostics`. Firmware log lines go to the ROS log (`/rosout`).
 /// - Service `~/arm` (std_srvs/SetBool) arms or disarms; it answers once the ESP32 acknowledges.
-///   `~/stand_up` is the same, but the robot stands up from the floor by itself.
+///   `~/stand_up`: true stands up from the floor, false lies down on it and disarms.
 /// - Parameters `gains.<loop>.{kp,ki,kd}` are pushed to the ESP32 on change and after every
 ///   (re)connection, so the firmware always runs the gains the ROS side shows.
 class BridgeNode : public rclcpp::Node {
@@ -54,7 +54,7 @@ class BridgeNode : public rclcpp::Node {
     std::shared_ptr<rclcpp::Service<SetBool>> service;
     std::shared_ptr<rmw_request_id_t> request_id;
     rclcpp::Time deadline;
-    bool armed;
+    std::string accepted;  ///< answer if the ESP32 agrees
   };
 
   void declareParameters();
@@ -73,7 +73,7 @@ class BridgeNode : public rclcpp::Node {
   void onAck(const robot::protocol::Ack& ack);
   void onArmRequest(const std::shared_ptr<rclcpp::Service<SetBool>>& service,
                     const std::shared_ptr<rmw_request_id_t>& request_id,
-                    const std::shared_ptr<SetBool::Request>& request, bool stand_up);
+                    const std::shared_ptr<SetBool::Request>& request, bool by_itself);
   void expirePendingArms();
   rcl_interfaces::msg::SetParametersResult validateParameters(
       const std::vector<rclcpp::Parameter>& parameters);

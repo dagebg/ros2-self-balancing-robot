@@ -97,12 +97,12 @@ BridgeNode::BridgeNode(const rclcpp::NodeOptions& options)
         last_cmd_vel_time_ = now();
       });
 
-  const auto armService = [this](const std::string& name, bool stand_up) {
+  const auto armService = [this](const std::string& name, bool by_itself) {
     return create_service<SetBool>(
-        name, [this, stand_up](const std::shared_ptr<rclcpp::Service<SetBool>>& service,
-                               const std::shared_ptr<rmw_request_id_t>& request_id,
-                               const std::shared_ptr<SetBool::Request>& request) {
-          onArmRequest(service, request_id, request, stand_up);
+        name, [this, by_itself](const std::shared_ptr<rclcpp::Service<SetBool>>& service,
+                                const std::shared_ptr<rmw_request_id_t>& request_id,
+                                const std::shared_ptr<SetBool::Request>& request) {
+          onArmRequest(service, request_id, request, by_itself);
         });
   };
   arm_service_ = armService("~/arm", false);
@@ -349,7 +349,7 @@ void BridgeNode::onAck(const rp::Ack& ack) {
   SetBool::Response response;
   response.success = ack.status == rp::AckStatus::kOk;
   if (response.success) {
-    response.message = pending->second.armed ? "armed" : "disarmed";
+    response.message = pending->second.accepted;
   } else if (ack.status == rp::AckStatus::kRejected) {
     response.message = "rejected: the robot is in a fault state or the gyro is not calibrated";
   } else {
@@ -361,17 +361,19 @@ void BridgeNode::onAck(const rp::Ack& ack) {
 
 void BridgeNode::onArmRequest(const std::shared_ptr<rclcpp::Service<SetBool>>& service,
                               const std::shared_ptr<rmw_request_id_t>& request_id,
-                              const std::shared_ptr<SetBool::Request>& request, bool stand_up) {
+                              const std::shared_ptr<SetBool::Request>& request, bool by_itself) {
   std::uint8_t sequence = 0;
-  if (!send(rp::SetArmed{request->data, request->data && stand_up}, &sequence)) {
+  if (!send(rp::SetArmed{request->data, by_itself}, &sequence)) {
     SetBool::Response response;
     response.success = false;
     response.message = "serial link not connected";
     service->send_response(*request_id, response);
     return;
   }
+  const char* accepted = by_itself ? (request->data ? "standing up" : "lying down")
+                                   : (request->data ? "armed" : "disarmed");
   pending_arms_[sequence] =
-      PendingArm{service, request_id, now() + rclcpp::Duration(ack_timeout_), request->data};
+      PendingArm{service, request_id, now() + rclcpp::Duration(ack_timeout_), accepted};
 }
 
 void BridgeNode::expirePendingArms() {

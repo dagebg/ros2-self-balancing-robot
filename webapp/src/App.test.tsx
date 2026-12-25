@@ -46,18 +46,26 @@ describe("App", () => {
     expect(screen.getByRole("timer")).toHaveTextContent("1");
     fireEvent.click(screen.getByRole("button", { name: "Disarm" }));
     await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(client.standUpRequests).toBe(0);
+    expect(client.standUpRequests).toEqual([]);
     expect(client.armRequests).toEqual([false]);
 
     fireEvent.click(standUp);
     await act(() => vi.advanceTimersByTimeAsync(3000));
-    expect(client.standUpRequests).toBe(1);
+    expect(client.standUpRequests).toEqual([true]);
 
     fireEvent.click(standUp);
     vi.setSystemTime(Date.now() + 60_000); // the phone was locked
     await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(client.standUpRequests).toBe(1);
+    expect(client.standUpRequests).toEqual([true]);
     vi.useRealTimers();
+  });
+
+  it("lies down without a countdown", async () => {
+    const client = renderApp();
+    client.armResult = { success: true, message: "lying down" };
+    fireEvent.click(screen.getByRole("button", { name: "Lie down" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("lying down"));
+    expect(client.standUpRequests).toEqual([false]);
   });
 
   it("disables arming while disconnected", () => {

@@ -9,6 +9,7 @@
 #include "balance_core/attitude.hpp"
 #include "balance_core/balance_controller.hpp"
 #include "balance_core/imu_fusion.hpp"
+#include "balance_core/lay_down.hpp"
 #include "balance_core/odometry.hpp"
 #include "balance_core/safety.hpp"
 #include "drivers/axis_map.hpp"
@@ -32,6 +33,7 @@ struct ControlConfig {
   float secondary_balanced_pitch = 0.0F;
   balance::BalanceConfig balance{};
   balance::SafetyConfig safety{};
+  balance::LayDownConfig lay_down{};
   balance::GyroBiasEstimator::Config bias{};  ///< calibration window (default 2 s)
 };
 
@@ -108,6 +110,7 @@ class ControlLoop {
   float last_right_angle_ = 0.0F;
   std::uint16_t max_tick_us_ = 0;
   bool overrun_ = false;
+  balance::LayDown lay_down_;
   float stand_up_direction_ = 0.0F;  ///< +-1 while driving under the leaning body, else 0
   balance::SafetyState last_state_ = balance::SafetyState::kDisarmed;
 };

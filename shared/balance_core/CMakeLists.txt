@@ -11,6 +11,7 @@ add_library(balance_core
   src/balance_controller.cpp
   src/filters.cpp
   src/imu_fusion.cpp
+  src/lay_down.cpp
   src/odometry.cpp
   src/pid.cpp
   src/safety.cpp

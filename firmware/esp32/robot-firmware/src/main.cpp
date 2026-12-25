@@ -293,11 +293,11 @@ void sendFromTelnet(const protocol::Message& message) {
   }
 }
 
-void setArmedFromTelnet(bool armed, bool stand_up = false) {
+void setArmedFromTelnet(bool armed, bool by_itself = false) {
   g_drive_linear = 0.0F;
   g_drive_angular = 0.0F;
   g_armed_by_telnet = armed;
-  sendFromTelnet(protocol::SetArmed{armed, stand_up});
+  sendFromTelnet(protocol::SetArmed{armed, by_itself});
 }
 
 int g_streamed = -1;  ///< next tick to send, or -1 if not streaming
@@ -388,6 +388,8 @@ void handleTelnetLine(const char* line) {
     setArmedFromTelnet(false);
   } else if (command == "arm" || command == "standup") {
     setArmedFromTelnet(true, command == "standup");
+  } else if (command == "laydown") {
+    setArmedFromTelnet(false, true);
   } else if (command == "drive" && fields == 3) {
     g_drive_linear = kp;
     g_drive_angular = ki;
@@ -405,7 +407,8 @@ void handleTelnetLine(const char* line) {
     setBalanceParameter(line);
   } else {
     g_log.info(
-        "commands: arm, standup, disarm (or just Enter), drive <m/s> <rad/s>, push <command> <ms>, "
+        "commands: arm, standup, laydown, disarm (or just Enter), drive <m/s> <rad/s>, push "
+        "<command> <ms>, "
         "set <parameter> <value>, stream [tick]");
   }
 }

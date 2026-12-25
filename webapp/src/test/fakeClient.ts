@@ -8,7 +8,7 @@ type Listener<T> = (value: T) => void;
 export class FakeClient implements RobotClient {
   readonly driven: Velocity[] = [];
   readonly armRequests: boolean[] = [];
-  standUpRequests = 0;
+  readonly standUpRequests: boolean[] = [];
   readonly gainUpdates: Array<{ loop: Loop; term: Term; value: number }> = [];
   armResult: CommandResult = { success: true, message: "armed" };
   gainResult: CommandResult = { success: true, message: "" };
@@ -56,8 +56,8 @@ export class FakeClient implements RobotClient {
     return Promise.resolve(this.armResult);
   }
 
-  standUp(): Promise<CommandResult> {
-    this.standUpRequests += 1;
+  standUp(up: boolean): Promise<CommandResult> {
+    this.standUpRequests.push(up);
     return Promise.resolve(this.armResult);
   }
 

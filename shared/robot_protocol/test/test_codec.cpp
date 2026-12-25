@@ -99,7 +99,7 @@ INSTANTIATE_TEST_SUITE_P(
     AllMessageTypes, RoundTripTest,
     ::testing::Values(rp::Message{rp::Heartbeat{}}, rp::Message{rp::CmdVel{0.4F, -1.2F}},
                       rp::Message{rp::SetArmed{true}}, rp::Message{rp::SetArmed{false}},
-                      rp::Message{rp::SetArmed{true, true}},
+                      rp::Message{rp::SetArmed{true, true}}, rp::Message{rp::SetArmed{false, true}},
                       rp::Message{rp::SetGains{rp::GainLoop::kVelocity, 1.0F, 0.5F, 0.01F}},
                       rp::Message{sampleTelemetry()}, rp::Message{sampleImu()},
                       rp::Message{rp::LogMessage::make(rp::LogLevel::kWarn, "IMU 0x68 missing")},
@@ -204,7 +204,7 @@ TEST(CodecTest, RejectsTooLongLogText) {
 }
 
 TEST(CodecTest, RejectsOutOfRangeEnumValues) {
-  EXPECT_EQ(decode(rawFrame(1, typeId(rp::MessageType::kSetArmed), 0, {0x03})).error,
+  EXPECT_EQ(decode(rawFrame(1, typeId(rp::MessageType::kSetArmed), 0, {0x04})).error,
             rp::DecodeError::kBadValue);
   EXPECT_EQ(decode(rawFrame(1, typeId(rp::MessageType::kSetGains), 0,
                             Bytes{0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}))

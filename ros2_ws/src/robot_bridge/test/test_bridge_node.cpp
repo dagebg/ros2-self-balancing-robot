@@ -182,22 +182,21 @@ TEST_F(BridgeNodeTest, ArmServiceAnswersWithTheEsp32Acknowledgement) {
   EXPECT_TRUE(future.get()->success);
 }
 
-TEST_F(BridgeNodeTest, StandUpServiceAsksTheEsp32ToStandUp) {
+TEST_F(BridgeNodeTest, StandUpServiceStandsUpAndLiesDown) {
   auto client = tester_->create_client<SetBool>("robot_bridge/stand_up");
   ASSERT_TRUE(spinUntil([&] { return client->service_is_ready(); }));
-  auto request = std::make_shared<SetBool::Request>();
-  request->data = true;
-  auto future = client->async_send_request(request);
-
-  const auto frame = waitForFrame(
-      [](const rp::DecodeResult& f) { return std::holds_alternative<rp::SetArmed>(f.message); });
-  ASSERT_TRUE(frame.has_value());
-  EXPECT_TRUE(std::get<rp::SetArmed>(frame->message).armed);
-  EXPECT_TRUE(std::get<rp::SetArmed>(frame->message).stand_up);
-  esp_.send(rp::Ack{rp::MessageType::kSetArmed, frame->sequence, rp::AckStatus::kOk});
-
-  ASSERT_TRUE(spinUntil([&] { return future.wait_for(0s) == std::future_status::ready; }));
-  EXPECT_TRUE(future.get()->success);
+  for (const bool up : {true, false}) {
+    auto request = std::make_shared<SetBool::Request>();
+    request->data = up;
+    auto future = client->async_send_request(request);
+    const auto frame = waitForFrame(
+        [](const rp::DecodeResult& f) { return std::holds_alternative<rp::SetArmed>(f.message); });
+    ASSERT_TRUE(frame.has_value());
+    EXPECT_EQ(std::get<rp::SetArmed>(frame->message), (rp::SetArmed{up, true}));
+    esp_.send(rp::Ack{rp::MessageType::kSetArmed, frame->sequence, rp::AckStatus::kOk});
+    ASSERT_TRUE(spinUntil([&] { return future.wait_for(0s) == std::future_status::ready; }));
+    EXPECT_EQ(future.get()->message, up ? "standing up" : "lying down");
+  }
 }
 
 TEST_F(BridgeNodeTest, ArmServiceReportsRejection) {

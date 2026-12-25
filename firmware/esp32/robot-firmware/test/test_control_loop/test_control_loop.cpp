@@ -156,6 +156,35 @@ TEST(ControlLoopTest, StandsUpByDrivingUnderTheLeaningBody) {
   }
 }
 
+TEST(ControlLoopTest, LaysItselfDownSoftly) {
+  Robot robot;
+  robot.run(2.5F, kIdle);
+  ASSERT_EQ(arm(robot.loop(), true).status, rp::AckStatus::kOk);
+  robot.run(3.0F, kIdle);
+  ASSERT_EQ(robot.loop().handle(rp::SetArmed{false, true}, 1).status, rp::AckStatus::kOk);
+  float time = 0.0F;
+  while (robot.loop().state() == rb::SafetyState::kBalancing && time < 5.0F) {
+    robot.tick(kIdle);
+    time += kPeriodUs * 1e-6F;
+  }
+  EXPECT_EQ(robot.loop().state(), rb::SafetyState::kDisarmed);                        // not a fault
+  EXPECT_NEAR(robot.plant().state().pitch, rb::degToRad(27.0F), rb::degToRad(2.0F));  // the edge
+  EXPECT_LT(std::fabs(robot.plant().state().pitch_rate), rb::degToRad(90.0F));  // 222 unbraked
+  EXPECT_LT(std::fabs(robot.plant().state().velocity), 0.3F);
+}
+
+TEST(ControlLoopTest, DisarmStopsLayingDown) {
+  Robot robot;
+  robot.run(2.5F, kIdle);
+  arm(robot.loop(), true);
+  robot.run(3.0F, kIdle);
+  robot.loop().handle(rp::SetArmed{false, true}, 1);
+  robot.run(0.5F, kIdle);
+  ASSERT_EQ(robot.loop().state(), rb::SafetyState::kBalancing);
+  arm(robot.loop(), false);
+  EXPECT_FALSE(robot.tick(kIdle).motors_enabled);
+}
+
 TEST(ControlLoopTest, RecoversFromATestPush) {
   Robot robot;
   robot.run(2.5F, kIdle);

@@ -53,17 +53,16 @@ SafetyUpdate SafetyStateMachine::update(float pitch, bool imu_ok, float dt) noex
                           : 0.0F;
       if (upright_time_ >= config_.start_hold_time) {
         state_ = SafetyState::kBalancing;
-        balancing_time_ = 0.0F;
+        unlimited_time_ = stand_up_ ? config_.stand_up_time : 0.0F;
         result.started_balancing = true;
       }
       break;
 
     case SafetyState::kBalancing:
-      balancing_time_ += dt;
+      unlimited_time_ -= dt;
       if (!imu_ok_) {
         enterFault(fault::kImuFailure);
-      } else if (std::fabs(pitch) > config_.fall_tilt &&
-                 !(stand_up_ && balancing_time_ < config_.stand_up_time)) {
+      } else if (std::fabs(pitch) > config_.fall_tilt && unlimited_time_ <= 0.0F) {
         enterFault(fault::kTiltLimit);
       }
       break;

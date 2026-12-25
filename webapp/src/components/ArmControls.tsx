@@ -33,7 +33,7 @@ export function ArmControls({ client, connected }: Props) {
   const standUp = () => {
     setMessage("");
     cancelCountdown.current = startCountdown(COUNTDOWN_S, setCountdown, () => {
-      void request(() => client.standUp());
+      void request(() => client.standUp(true));
     });
   };
 
@@ -44,6 +44,13 @@ export function ArmControls({ client, connected }: Props) {
       <div className="buttons">
         <button type="button" disabled={disabled || countdown > 0} onClick={standUp}>
           Stand up
+        </button>
+        <button
+          type="button"
+          disabled={disabled || countdown > 0}
+          onClick={() => void request(() => client.standUp(false))}
+        >
+          Lie down
         </button>
         <button
           type="button"
@@ -65,8 +72,8 @@ export function ArmControls({ client, connected }: Props) {
         </button>
       </div>
       <p className="hint">
-        Stand up: lay the robot on its front edge and keep clear, it shoots forwards. Arm: hold it
-        upright until it starts balancing.
+        Stand up: lay the robot on its front edge and keep clear, it shoots forwards. Lie down: it
+        first moves back a little. Arm: hold it upright until it starts balancing.
       </p>
       {countdown > 0 && <p role="timer">Standing up in {countdown} …</p>}
       {message && <p role="alert">{message}</p>}

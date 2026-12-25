@@ -82,7 +82,8 @@ ControlLoop::ControlLoop(const ControlConfig& config) noexcept
       primary_bias_(config.bias),
       secondary_bias_(config.bias),
       safety_(config.safety),
-      controller_(config.balance) {}
+      controller_(config.balance),
+      lay_down_(config.lay_down) {}
 
 bool ControlLoop::calibrated() const noexcept {
   return primary_bias_.ready() || secondary_bias_.ready();
@@ -164,7 +165,22 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
     stand_up_direction_ = 0.0F;
     controller_.reset();
   }
-  if (safety_.motorsEnabled() && stand_up_direction_ != 0.0F) {
+  if (!safety_.motorsEnabled()) {
+    lay_down_.stop();
+  }
+  const bool was_lowering = lay_down_.lowering();
+  lay_down_.update(attitude.pitch, attitude.pitch_rate, 0.5F * (left_rate + right_rate), dt);
+  if (lay_down_.lowering() && !was_lowering) {
+    safety_.suspendFallLimit(config_.lay_down.timeout);
+  }
+  if (lay_down_.done()) {
+    safety_.requestDisarm();
+  }
+  if (safety_.motorsEnabled() && lay_down_.lowering()) {
+    out.left = lay_down_.command();
+    out.right = lay_down_.command();
+    out.motors_enabled = true;
+  } else if (safety_.motorsEnabled() && stand_up_direction_ != 0.0F) {
     out.left = stand_up_direction_;
     out.right = stand_up_direction_;
     out.motors_enabled = true;
@@ -176,6 +192,10 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
     input.forward_velocity = twist.linear;
     input.target_velocity = command.link_alive ? command.linear : 0.0F;
     input.target_yaw_rate = command.link_alive ? command.angular : 0.0F;
+    if (lay_down_.reversing()) {
+      input.target_velocity = lay_down_.targetVelocity();
+      input.target_yaw_rate = 0.0F;
+    }
     input.dt = dt;
     const balance::BalanceOutput result = controller_.update(input);
     out.left = std::clamp(result.left + command.push, -1.0F, 1.0F);
@@ -229,11 +249,15 @@ protocol::Ack ControlLoop::handle(const protocol::Message& message,
   if (const auto* arm = std::get_if<protocol::SetArmed>(&message)) {
     if (arm->armed) {
       ack.status =
-          filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm(arm->stand_up)
+          filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm(arm->by_itself)
               ? protocol::AckStatus::kOk
               : protocol::AckStatus::kRejected;
     } else {
-      safety_.requestDisarm();
+      if (arm->by_itself && safety_.motorsEnabled() && stand_up_direction_ == 0.0F) {
+        lay_down_.start();  // disarms when it is done
+      } else {
+        safety_.requestDisarm();
+      }
       ack.status = protocol::AckStatus::kOk;
     }
   } else if (const auto* gains = std::get_if<protocol::SetGains>(&message)) {

@@ -4,6 +4,7 @@
 tools/robot.py arm      lets the robot balance until Enter, Ctrl-C or `disarm`. Lying on the edge of
                         its chassis it stands up by itself, otherwise hold it upright.
                         Hold the arrow keys or WASD to drive and turn, let go to stand still.
+                        L lays it down on its front edge and ends the program.
                         --speed 0.5 drives faster, with the same acceleration.
 tools/robot.py disarm   switches the motors off, from any terminal
 
@@ -110,7 +111,7 @@ KEY_EVENT = re.compile(
     rb"\x1b(?:\[(?:1;\d+(?::(?P<arrow_event>\d))?)?|O)(?P<arrow>[ABCD])"
     rb"|\x1b\[(?P<code>\d+)(?:;(?P<modifiers>\d+)(?::(?P<event>\d))?)?u"
     rb"|\x1b\[(?P<focus>[IO])"
-    rb"|(?P<plain>[\r\n wasd])"
+    rb"|(?P<plain>[\r\n wasdl])"
 )
 UNFINISHED = re.compile(rb"\x1b(?:\[[\d;:?]*|O)?$")
 RELEASED = b"3"
@@ -127,6 +128,7 @@ class Keyboard:
     def __enter__(self):
         self.open, self.buffer, self.held, self.reports_releases = True, b"", {}, False
         self.space = False  # set when the space bar was pressed
+        self.lie_down = False  # set when L was pressed
         self.terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
         if self.terminal:
             tty.setcbreak(sys.stdin)
@@ -169,6 +171,8 @@ class Keyboard:
             key = bytes([int(event["code"])]) if int(event["code"]) < 128 else b""
             if key == b"c" and (int(event["modifiers"] or 1) - 1) & CTRL:
                 return True
+        if key == b"l":
+            self.lie_down = True
         if key in DIRECTIONS:
             if RELEASED in (event["arrow_event"], event["event"]):
                 self.held.pop(DIRECTIONS[key], None)
@@ -223,11 +227,16 @@ def balance(robot, voice, keyboard, stop, drive_speed=DRIVE_SPEED):
         return "Abgelehnt. Leg den Roboter kurz still hin und versuch es noch einmal."
 
     state, hint_time, fast_since, top_speed = ARMED, 0.0, None, 0.0
-    drive = Drive(robot, drive_speed)
+    drive, lying_down = Drive(robot, drive_speed), False
     while True:
         if stop() or keyboard.off():
             return "Aus."
-        drive.update(keyboard.held)
+        if keyboard.lie_down and state == BALANCING and not lying_down:
+            lying_down = True
+            robot.send("laydown")
+            voice.say("Ich lege mich hin.")
+        if not lying_down:
+            drive.update(keyboard.held)
         for line in robot.lines():
             match = STATUS.search(line)
             if not match:
@@ -242,7 +251,7 @@ def balance(robot, voice, keyboard, stop, drive_speed=DRIVE_SPEED):
                     return "Die Räder haben sich nicht bewegt. Ist der Motor-Wandler an?"
                 return "Umgekippt. Motoren sind aus."
             if match[1] == DISARMED and state == BALANCING:
-                return "Der Roboter hat selbst abgeschaltet."
+                return "Er liegt." if lying_down else "Der Roboter hat selbst abgeschaltet."
             state = match[1] if match[1] != DISARMED else state
             if state == ARMED and abs(pitch) > START_TILT and now - hint_time > 1.8:
                 hint_time = now
