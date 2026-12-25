@@ -41,18 +41,31 @@ def test_scattered_results_do_not_count_as_better():
     assert tune.clearly_better([0.80, 0.85, 0.82], [1.07, 1.28, 1.02])
 
 
+def test_the_plan_finds_the_effect_of_each_parameter():
+    trials = tune.plan()
+    assert len(trials) == 24
+    assert all(sum(a[i] * a[k] for a in trials) == 0 for i in range(11) for k in range(i))
+    # Two parameters matter, one pair acts together, and one trial is an outlier.
+    results = [0.10 * t[2] - 0.05 * t[7] + 0.04 * t[0] * t[1] for t in trials]
+    results[5] += 0.02
+    found, uncertainty = tune.effects(trials, results)
+    assert abs(found[2] - 0.20) < 0.01
+    assert abs(found[7] + 0.10) < 0.01
+    assert all(abs(e) < uncertainty for k, e in enumerate(found) if k not in (2, 7))
+
+
 def test_a_session_continues_where_it_stopped(tmp_path, monkeypatch):
     monkeypatch.setattr(tune, "FOLDER", tmp_path)
     session = tune.Session(tmp_path / "2026-01-01_120000")
     session.log("a line")
     session.add_trial({"note": "first"})
-    session.state["done"].append("pitch_kd")
+    session.state["runs"].append({"stand_shake": 9.0})
     session.state["best"]["pitch_kd"] = 0.07
     session.save()
 
     folder = tune.Session.last_unfinished()
     again = tune.Session(folder)
-    assert again.state["done"] == ["pitch_kd"]
+    assert again.state["runs"] == [{"stand_shake": 9.0}]
     assert again.state["best"]["pitch_kd"] == 0.07
     assert json.loads((folder / "trials.jsonl").read_text())["note"] == "first"
     assert "a line" in (folder / "raw.log").read_text()

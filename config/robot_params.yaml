@@ -151,3 +151,8 @@ imu_mounting:
     unit: deg
     measured: true
     doc: Forward tilt that the MPU-9250 measures while the robot is balanced.
+  mpu6050_balanced_pitch:
+    value: -2.6
+    unit: deg
+    measured: true
+    doc: Forward tilt that the MPU-6050 measures while the robot is balanced.

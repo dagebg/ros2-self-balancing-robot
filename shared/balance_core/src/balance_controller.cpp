@@ -41,8 +41,12 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   // Outer loop: velocity error -> lean angle. Leaning forwards makes the robot accelerate.
   const float velocity = velocity_filter_.update(input.forward_velocity, dt);
   const float acceleration = dt > 0.0F ? (output.ramped_velocity - previous_velocity) / dt : 0.0F;
+  if (dt > 0.0F) {
+    smooth_acceleration_ +=
+        dt / (config_.lean_smoothing + dt) * (acceleration - smooth_acceleration_);
+  }
   output.target_pitch = std::clamp(velocity_pid_.update(output.ramped_velocity, velocity, dt) +
-                                       config_.lean_feedforward * acceleration / kGravity,
+                                       config_.lean_feedforward * smooth_acceleration_ / kGravity,
                                    -config_.max_lean, config_.max_lean);
 
   // Inner loop: drive the wheels under the centre of mass. The PID's output has the sign of
@@ -66,6 +70,7 @@ void BalanceController::reset() noexcept {
   velocity_ramp_.reset();
   yaw_rate_ramp_.reset();
   velocity_filter_.reset();
+  smooth_acceleration_ = 0.0F;
 }
 
 void BalanceController::setGains(Loop loop, const PidGains& gains) noexcept {

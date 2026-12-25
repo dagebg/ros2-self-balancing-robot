@@ -20,18 +20,19 @@ struct ImuSampleBody {
 ///
 /// Both sensors sit on the same rigid body, so their angular rates must agree; their
 /// accelerations may differ slightly because they are mounted at different heights. The fused
-/// sample averages the gyroscopes and takes the acceleration from the primary alone: the
-/// accelerometer of the robot's secondary sensor sometimes jumps by 4 m/s^2 until it is restarted,
-/// which made the robot fall. If the gyroscopes disagree for longer than a debounce
-/// time, the secondary is distrusted, the primary is used alone and disagreement() is reported.
-/// If one sensor is missing, the other is used; if both are missing, there is no sample.
+/// sample averages both while they agree. The accelerometer of the robot's secondary sensor
+/// sometimes jumps by 4 m/s^2 until it is restarted, which made the robot fall: the fusion then
+/// uses the primary alone within a few control cycles. If the gyroscopes disagree for longer than a
+/// debounce time, the secondary is distrusted, the primary is used alone and disagreement() is
+/// reported. If one sensor is missing, the other is used; if both are missing, there is no sample.
 class ImuFusion {
  public:
   struct Config {
-    float gyro_tolerance = 0.35F;     ///< [rad/s] max difference per axis
-    float disagreement_time = 0.05F;  ///< [s] debounce before flagging
-    float accel_tolerance = 2.0F;     ///< [m/s^2] max difference per axis, averaged over
-    float accel_average_time = 0.5F;  ///< [s] this time
+    float gyro_tolerance = 0.35F;       ///< [rad/s] max difference per axis
+    float disagreement_time = 0.05F;    ///< [s] debounce before flagging
+    float accel_tolerance = 2.0F;       ///< [m/s^2] max difference per axis, averaged over
+    float accel_average_time = 0.5F;    ///< [s] this time
+    float accel_reaction_time = 0.05F;  ///< [s] averaging before a jump is ignored
   };
 
   ImuFusion() noexcept : ImuFusion(Config{}) {}
@@ -52,7 +53,8 @@ class ImuFusion {
   Config config_;
   float disagreement_duration_ = 0.0F;
   bool disagreement_ = false;
-  Vec3 accel_difference_{};  ///< [m/s^2] averaged
+  Vec3 accel_difference_{};       ///< [m/s^2] averaged
+  Vec3 fast_accel_difference_{};  ///< [m/s^2] averaged over a much shorter time
 };
 
 }  // namespace robot::balance

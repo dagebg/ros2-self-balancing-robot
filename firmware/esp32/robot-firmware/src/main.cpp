@@ -108,7 +108,8 @@ app::ControlConfig makeControlConfig() {
   control.left_encoder_inverted = board::kLeftEncoderInverted;
   control.right_encoder_inverted = board::kRightEncoderInverted;
   control.nominal_period = static_cast<float>(kControlPeriodMs) * 1e-3F;
-  control.balanced_pitch = robot::balance::degToRad(config::kMpu9250BalancedPitch);
+  control.primary_balanced_pitch = robot::balance::degToRad(config::kMpu9250BalancedPitch);
+  control.secondary_balanced_pitch = robot::balance::degToRad(config::kMpu6050BalancedPitch);
   return control;
 }
 
@@ -335,7 +336,7 @@ void streamRecording() {
 
 /// The parameter with this name, or nullptr.
 float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name) {
-  const std::array<std::pair<std::string_view, float*>, 15> parameters{
+  const std::array<std::pair<std::string_view, float*>, 16> parameters{
       {{"pitch_kp", &c.pitch_gains.kp},
        {"pitch_ki", &c.pitch_gains.ki},
        {"pitch_kd", &c.pitch_gains.kd},
@@ -350,6 +351,7 @@ float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name)
        {"yaw_acc", &c.max_yaw_acceleration},
        {"max_steer", &c.max_steering},
        {"lean_ff", &c.lean_feedforward},
+       {"lean_smooth", &c.lean_smoothing},
        {"friction", &c.friction}}};
   for (const auto& [known, value] : parameters) {
     if (known == name) {

@@ -99,10 +99,13 @@ TEST(BalanceControllerTest, NonFiniteCommandsAreTreatedAsZero) {
 }
 
 TEST(BalanceControllerTest, LeansAtOnceForTheCommandedAcceleration) {
-  rb::BalanceController controller;
+  rb::BalanceConfig config;
+  config.lean_feedforward = 1.0F;
+  config.lean_smoothing = 0.0F;
+  rb::BalanceController controller(config);
   auto in = input(0.0F);
   in.target_velocity = 0.2F;
-  const float expected = controller.config().max_acceleration / rb::kGravity;
+  const float expected = config.max_acceleration / rb::kGravity;
   EXPECT_NEAR(controller.update(in).target_pitch, expected, 0.002F);
 }
 

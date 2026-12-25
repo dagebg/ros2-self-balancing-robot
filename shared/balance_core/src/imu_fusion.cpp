@@ -24,13 +24,18 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
     disagreement_duration_ = 0.0F;
     disagreement_ = false;
     accel_difference_ = {};
+    fast_accel_difference_ = {};
     return primary ? primary : secondary;
   }
 
-  const float alpha = dt / (config_.accel_average_time + dt);
-  accel_difference_.x += alpha * (primary->accel.x - secondary->accel.x - accel_difference_.x);
-  accel_difference_.y += alpha * (primary->accel.y - secondary->accel.y - accel_difference_.y);
-  accel_difference_.z += alpha * (primary->accel.z - secondary->accel.z - accel_difference_.z);
+  const auto follow = [&](Vec3& average, float time) {
+    const float alpha = dt / (time + dt);
+    average.x += alpha * (primary->accel.x - secondary->accel.x - average.x);
+    average.y += alpha * (primary->accel.y - secondary->accel.y - average.y);
+    average.z += alpha * (primary->accel.z - secondary->accel.z - average.z);
+  };
+  follow(accel_difference_, config_.accel_average_time);
+  follow(fast_accel_difference_, config_.accel_reaction_time);
 
   if (agree(primary->gyro, secondary->gyro, config_.gyro_tolerance)) {
     disagreement_duration_ = 0.0F;
@@ -43,7 +48,9 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
   if (disagreement_ || tiltDisagreement()) {  // the secondary is not to be trusted at all
     return primary;
   }
-  return ImuSampleBody{primary->accel, average(primary->gyro, secondary->gyro)};
+  const bool jump = !agree(fast_accel_difference_, {}, config_.accel_tolerance);
+  return ImuSampleBody{jump ? primary->accel : average(primary->accel, secondary->accel),
+                       average(primary->gyro, secondary->gyro)};
 }
 
 bool ImuFusion::tiltDisagreement() const noexcept {

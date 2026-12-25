@@ -26,7 +26,10 @@ struct ControlConfig {
   bool left_encoder_inverted = false;
   bool right_encoder_inverted = false;
   float nominal_period = 0.005F;  ///< [s] expected time between ticks
-  float balanced_pitch = 0.0F;  ///< [rad] what the primary IMU measures when the robot is balanced
+  /// What each IMU measures as pitch when the robot is balanced [rad]. Corrected per sensor, so
+  /// that nothing changes when one of them is ignored.
+  float primary_balanced_pitch = 0.0F;
+  float secondary_balanced_pitch = 0.0F;
   balance::BalanceConfig balance{};
   balance::SafetyConfig safety{};
   balance::GyroBiasEstimator::Config bias{};  ///< calibration window (default 2 s)

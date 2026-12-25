@@ -171,7 +171,8 @@ TEST(ControlLoopTest, RecoversFromATestPush) {
 
 TEST(ControlLoopTest, KeepsTheTiltWhenTheSecondarySensorJumps) {
   ControlConfig config;
-  config.balanced_pitch = rb::degToRad(2.0F);
+  config.primary_balanced_pitch = rb::degToRad(2.0F);
+  config.secondary_balanced_pitch = rb::degToRad(2.0F);
   ControlLoop loop(config);
   std::uint32_t time_us = 0;
   const auto rest = [&](float seconds, float jump) {

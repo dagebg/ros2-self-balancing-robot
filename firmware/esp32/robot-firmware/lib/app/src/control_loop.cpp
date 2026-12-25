@@ -33,10 +33,15 @@ balance::Vec3 toVec(const drivers::Vector3& v) noexcept { return {v.x, v.y, v.z}
 
 std::array<float, 3> toArray(const balance::Vec3& v) noexcept { return {v.x, v.y, v.z}; }
 
-/// Rotates a reading into the body frame. The bias is removed separately.
-balance::ImuSampleBody toBody(const drivers::ImuReading& reading,
-                              const drivers::AxisMap& mounting) noexcept {
-  return {toVec(mounting.apply(reading.accel)), toVec(mounting.apply(reading.gyro))};
+/// Rotates a reading into the body frame, in which a balanced robot has no pitch. The bias is
+/// removed separately.
+balance::ImuSampleBody toBody(const drivers::ImuReading& reading, const drivers::AxisMap& mounting,
+                              float balanced_pitch) noexcept {
+  const balance::Vec3 accel = toVec(mounting.apply(reading.accel));
+  const float cosine = std::cos(balanced_pitch);
+  const float sine = std::sin(balanced_pitch);
+  return {{cosine * accel.x + sine * accel.z, accel.y, cosine * accel.z - sine * accel.x},
+          toVec(mounting.apply(reading.gyro))};
 }
 
 /// Calibrates while disarmed and returns the bias-corrected sample, or nothing until calibrated.
@@ -108,11 +113,14 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   std::optional<balance::ImuSampleBody> primary;
   std::optional<balance::ImuSampleBody> secondary;
   if (frame.primary) {
-    primary = calibrate(toBody(*frame.primary, config_.primary_mounting), primary_bias_, learning);
+    primary =
+        calibrate(toBody(*frame.primary, config_.primary_mounting, config_.primary_balanced_pitch),
+                  primary_bias_, learning);
   }
   if (frame.secondary) {
-    secondary =
-        calibrate(toBody(*frame.secondary, config_.secondary_mounting), secondary_bias_, learning);
+    secondary = calibrate(
+        toBody(*frame.secondary, config_.secondary_mounting, config_.secondary_balanced_pitch),
+        secondary_bias_, learning);
   }
   if (primary) {
     out.primary_sample = toSample(*primary, protocol::ImuSensor::kMpu9250, frame.time_us);
@@ -126,7 +134,6 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   if (fused) {
     attitude = filter_.update(fused->accel, fused->gyro, dt);
   }
-  attitude.pitch -= config_.balanced_pitch;
   const float yaw_rate = fused ? fused->gyro.z : 0.0F;
   const float pitch = fused ? attitude.pitch : std::numeric_limits<float>::quiet_NaN();
 

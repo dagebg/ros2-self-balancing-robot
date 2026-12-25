@@ -6,10 +6,12 @@ tools/tune.py --new     starts from the beginning
 tools/tune.py --measure only measures the current values
 tools/tune.py --duel pitch_kd=0.09 vel_kp=0.24     compares these values with the current ones
 
-Every trial stands, gets the same push from the motors, drives and turns. One parameter is changed
-at a time and only kept if three trials, taken in turns with the old value, are clearly better. All
-data is on disk at once (logs/tune/...): the raw recording, one line per trial and the state to
-continue from. Enter switches the robot off.
+Every trial stands, gets pushes from the motors, drives, reacts to short key presses, turns and
+drives a curve. A plan of 24 trials changes all parameters at the same time (Plackett-Burman design
+with foldover), so that every trial says something about every parameter. The values it recommends
+then have to win a direct comparison with the current ones. All data is on disk at once
+(logs/tune/...): the raw recording, one line per trial and the state to continue from. Enter
+switches the robot off.
 """
 
 import argparse
@@ -17,6 +19,7 @@ import datetime
 import json
 import math
 import os
+import random
 import re
 import struct
 import time
@@ -32,42 +35,38 @@ SCALES = (0.01, 0.1, 0.1, 0.001, 0.001, 1, 1, 0.001, 0.001)
 
 START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
 START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04, "lean_ff": 1.0})
-START.update({"max_vel": 0.3, "max_acc": 0.6, "max_lean": math.radians(10), "yaw_acc": 6.0})
-# Parameter: (smallest, largest, step). A step below 1 is added, above 1 it is a factor.
-SEARCH = {
-    "pitch_kd": (0.02, 0.12, 1.3),
-    "pitch_kp": (2.0, 8.0, 1.25),
-    "friction": (0.0, 0.1, 0.02),
-    "pitch_ki": (8.0, 45.0, 1.3),
-    "vel_kp": (0.12, 0.6, 1.25),
-    "vel_ki": (0.03, 0.4, 1.4),
-    "yaw_kp": (0.05, 0.35, 1.35),
-    "yaw_ki": (0.1, 1.5, 1.5),
+START.update({"max_vel": 0.3, "max_acc": 0.5, "max_lean": math.radians(10), "yaw_acc": 6.0})
+START.update({"lean_ff": 0.5, "lean_smooth": 0.3})
+# The two values of each parameter in the plan, around the current ones.
+FACTORS = {
+    "pitch_kp": (3.3, 4.6),
+    "pitch_ki": (18.0, 28.0),
+    "pitch_kd": (0.04, 0.08),
+    "vel_kp": (0.22, 0.32),
+    "vel_ki": (0.07, 0.14),
+    "yaw_kp": (0.11, 0.18),
+    "yaw_ki": (0.4, 0.7),
+    "friction": (0.0, 0.04),
+    "lean_ff": (0.2, 0.8),
+    "lean_smooth": (0.15, 0.45),
+    "max_acc": (0.4, 0.7),
 }
-# Tried first, all at once. They come from a model with a soft connection between motor and floor
-# (foam tyres), fitted to the recordings of this robot: it needs much more damping.
-CANDIDATES = (
-    {"pitch_kp": 3.2, "vel_kp": 0.24, "friction": 0.02},  # best values with the loose tyres
-    {"pitch_kp": 3.2, "vel_kp": 0.24, "pitch_kd": 0.07},
-    {"pitch_kp": 3.2, "vel_kp": 0.24, "pitch_kd": 0.09},
-    {"pitch_kp": 4.0, "vel_kp": 0.24, "pitch_kd": 0.09},
-    {"pitch_kp": 4.0, "vel_kp": 0.24, "pitch_kd": 0.12, "pitch_ki": 25.0},
-)
-DRIVE_LEVELS = ((0.3, 0.6), (0.35, 0.8), (0.4, 1.0), (0.45, 1.2))  # max_vel, max_acc
-BETTER = 0.03  # a change must improve the score by at least this share
-BROKEN = 1.6  # a score this bad with the good values means that something came loose
+BROKEN = 1.6  # a score this bad with the current values means that something came loose
 # Metric: (weight, smallest value that still counts as a difference)
 METRICS = {
-    "stand_shake": (2, 1.0),  # [deg/s] rms of the pitch rate
+    "stand_shake": (2, 2.0),  # [deg/s] rms of the pitch rate
     "stand_drift": (1, 0.03),  # [m]
-    "push_peak": (1, 1.0),  # [deg]
-    "push_settle": (2, 0.2),  # [s]
-    "drive_error": (3, 0.05),  # mean speed error / speed
-    "drive_shake": (3, 2.0),  # [deg/s] rms of the fast part of the pitch rate
-    "turn_error": (2, 0.05),
+    "push_peak": (1, 2.0),  # [deg]
+    "push_settle": (1, 0.4),  # [s]
+    "drive_error": (2, 0.05),  # mean speed error / speed
+    "drive_shake": (2, 4.0),  # [deg/s] rms of the fast part of the pitch rate
+    "tap_shake": (3, 4.0),  # the same during short key presses
+    "turn_error": (1, 0.05),
     "turn_shake": (1, 2.0),
+    "curve_error": (1, 0.05),
+    "curve_shake": (1, 4.0),
 }
-SAFE_TILT, SAFE_SHAKE = 15.0, 110.0  # [deg], [deg/s] rms: go back to the good values at once
+SAFE_TILT, SAFE_SHAKE = 16.0, 130.0  # [deg], [deg/s] rms: go back to the good values at once
 
 
 class Stopped(Exception):
@@ -151,6 +150,16 @@ def evaluate(parts, parameters):
         error = [abs(w - v) for w, v in zip(wanted, speeds(ticks))]
         result["drive_error"] = sum(error) / len(error) / max(0.05, max(map(abs, wanted)))
         result["drive_shake"] = rms(fast_part([t["rate"] for t in ticks]))
+    if "tap" in parts:
+        result["tap_shake"] = rms(fast_part([t["rate"] for t in parts["tap"]]))
+    if "curve" in parts:
+        ticks = parts["curve"]
+        wanted = ramp([t["speed"] for t in ticks], parameters["max_acc"])
+        error = mean([abs(w - v) for w, v in zip(wanted, speeds(ticks))])
+        turning = ramp([t["turn"] for t in ticks], parameters["yaw_acc"])
+        turn_error = mean([abs(w - math.radians(t["yaw"])) for w, t in zip(turning, ticks)])
+        result["curve_error"] = error / 0.3 + turn_error / 1.0
+        result["curve_shake"] = rms(fast_part([t["rate"] for t in ticks]))
     if "turn" in parts:
         ticks = parts["turn"]
         wanted = ramp([t["turn"] for t in ticks], parameters["yaw_acc"])
@@ -161,13 +170,14 @@ def evaluate(parts, parameters):
 
 
 def score(metrics, baseline):
-    """1.0 is as good as the baseline, smaller is better."""
+    """1.0 is as good as the baseline, smaller is better. A geometric mean, so that one metric that
+    scatters a lot cannot hide the others."""
     total = weights = 0.0
     for name, value in metrics.items():
         weight, floor = METRICS[name]
-        total += weight * max(value, floor) / max(baseline[name], floor)
+        total += weight * math.log(max(value, floor) / max(baseline[name], floor))
         weights += weight
-    return total / weights
+    return math.exp(total / weights)
 
 
 def mean(values):
@@ -178,8 +188,35 @@ def clearly_better(new, old):
     """True if the difference is larger than what the spread of the trials explains."""
     spread = sum((v - mean(group)) ** 2 for group in (new, old) for v in group)
     variance = spread / max(1, len(new) + len(old) - 2)
-    noise = math.sqrt(variance * (1 / len(new) + 1 / len(old)))
-    return mean(old) - mean(new) > max(BETTER * mean(old), noise)
+    return mean(old) - mean(new) > math.sqrt(variance * (1 / len(new) + 1 / len(old)))
+
+
+def plan():
+    """24 trials with a low (-1) or high (+1) value for each of 11 parameters. Every pair of
+    parameters meets in all combinations equally often. The second half mirrors the first, which
+    keeps effects of two parameters together out of the effects of single ones."""
+    row = [1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1]
+    first = [row[-i:] + row[:-i] for i in range(11)] + [[-1] * 11]
+    trials = first + [[-level for level in trial] for trial in first]
+    random.Random(1).shuffle(
+        trials
+    )  # slow changes such as the battery must not look like an effect
+    return trials
+
+
+def effects(levels, results):
+    """Difference between high and low value for each parameter, and its uncertainty."""
+    count = len(results)
+    found = [
+        2 * sum(row[k] * r for row, r in zip(levels, results)) / count for k in range(len(FACTORS))
+    ]
+    average = mean(results)
+    residuals = [
+        r - average - sum(level * effect / 2 for level, effect in zip(row, found))
+        for row, r in zip(levels, results)
+    ]
+    variance = sum(e * e for e in residuals) / max(1, count - len(FACTORS) - 1)
+    return found, 2 * math.sqrt(variance / count)
 
 
 class Session:
@@ -192,9 +229,10 @@ class Session:
         self.state = {
             "best": dict(START),
             "baseline": None,
-            "done": [],
-            "candidate": 0,
-            "level": 0,
+            "runs": [],
+            "references": [],
+            "duel": [[], []],
+            "chosen": None,
             "finished": False,
         }
         if (folder / "state.json").exists():
@@ -380,6 +418,17 @@ class Tuner:
                 (1.4, "drive 0 0"),
             ],
             "turn": [(1.0, "drive 0 1.5"), (1.0, "drive 0 -1.5"), (0.8, "drive 0 0")],
+            "tap": [
+                (seconds, f"drive {command * speed} 0")
+                for command in (-1, 1)
+                for seconds, command in ((0.2, command), (0.4, 0), (0.15, command), (0.7, 0))
+            ],
+            "curve": [
+                (1.2, f"drive {speed} 1"),
+                (0.7, "drive 0 0"),
+                (1.2, f"drive {-speed} -1"),
+                (0.7, "drive 0 0"),
+            ],
         }
         ticks, stable = {}, self.run_for(0.6) is not None
         for part in parts:
@@ -447,67 +496,80 @@ class Tuner:
             state["baseline"] = {name: sum(r[name] for r in runs) / 2 for name in METRICS}
             self.session.save()
 
-    def scored(self, parameters, parts, note, may_fall=False):
-        metrics = self.measure(parameters, parts, note, may_fall)
-        return score(metrics, self.session.state["baseline"]) if metrics else math.inf
-
-    def reference(self, name, parts):
-        """The score of the best values so far, measured again and again because it varies."""
+    def reference(self):
+        """Measures the current values. Much worse than at the start means that something broke."""
         while True:
-            value = self.scored(self.session.state["best"], parts, f"{name}: bisher")
+            state = self.session.state
+            value = score(self.measure(state["best"], ALL_PARTS, "Kontrolle"), state["baseline"])
             if value < BROKEN:
                 return value
             self.robot.send("disarm")
             self.state = "0"
             self.voice.say("Plötzlich viel unruhiger. Bitte Räder und Kabel prüfen.", wait=True)
 
-    def accept(self, changes, name, parts, old):
-        """Lets the changed values compete with the best ones, in turns. True if they won."""
-        state, new = self.session.state, []
-        candidate = {**state["best"], **changes}
-        text = ", ".join(f"{key}={value:.4g}" for key, value in changes.items())
-        for _ in range(3):
-            new.append(self.scored(candidate, parts, text, may_fall=True))
-            if mean(new) > 1.05 * mean(old):
-                break  # not worth more trials
-            old.append(self.reference(name, parts))
-        better = len(new) == 3 and clearly_better(new, old)
-        print(
-            f"\r\033[K  {text}: Note {mean(new):.2f} (bisher {mean(old):.2f})"
-            + ("  -> übernommen" if better else "")
-        )
-        if better:
-            state["best"], old[:] = candidate, new
-            self.session.save()
-        return better
-
-    def try_candidates(self):
-        state, old = self.session.state, []
-        while state["candidate"] < len(CANDIDATES):
-            number = state["candidate"] + 1
-            self.voice.say(f"Kandidat {number} von {len(CANDIDATES)}.")
-            old = old or [self.reference("Kandidaten", BALANCE_PARTS)]
-            self.accept(CANDIDATES[number - 1], "Kandidaten", BALANCE_PARTS, old)
-            state["candidate"] = number
+    def screen(self):
+        """Runs the plan. Every sixth trial is a check with the current values."""
+        state, trials = self.session.state, plan()
+        while len(state["runs"]) < len(trials):
+            number = len(state["runs"])
+            if number % 6 == 0 and len(state["references"]) <= number // 6:
+                state["references"].append(self.reference())
+                self.session.save()
+            self.voice.say(f"Durchgang {number + 1} von {len(trials)}.")
+            values = {
+                name: limits[level > 0]
+                for (name, limits), level in zip(FACTORS.items(), trials[number])
+            }
+            note = f"Plan {number + 1}"
+            metrics = self.measure({**state["best"], **values}, ALL_PARTS, note, may_fall=True)
+            state["runs"].append(metrics)
             self.session.save()
 
-    def tune(self):
+    def choose(self):
+        """Takes the better value of each parameter with a clear effect on the overall score."""
+        state, trials = self.session.state, plan()
+        stable = [math.log(score(m, state["baseline"])) for m in state["runs"] if m]
+        worst = max(stable) + 0.3
+        results = [math.log(score(m, state["baseline"])) if m else worst for m in state["runs"]]
+        found, uncertainty = effects(trials, results)
+        chosen = dict(state["best"])
+        unstable = sum(m is None for m in state["runs"])
+        print(f"\r\033[KAlle Werte zusammen, {len(results)} Durchgänge, {unstable} instabil:")
+        print(f"  {'Wert':12} {'klein':>6} {'groß':>6}   Wirkung des großen Werts auf die Note")
+        for (name, limits), effect in sorted(zip(FACTORS.items(), found), key=lambda x: -abs(x[1])):
+            clear = abs(effect) > uncertainty
+            if clear:
+                chosen[name] = limits[effect < 0]
+            text = f"{100 * (math.exp(effect) - 1):+5.1f} % ± {100 * uncertainty:.1f}"
+            text += f"  -> {chosen[name]:g}" if clear else "  (unklar, bleibt)"
+            print(f"  {name:12} {limits[0]:6g} {limits[1]:6g}   {text}")
+        state["chosen"] = chosen
+        self.session.save()
+
+    def confirm(self, rounds=5):
+        """The recommended values have to win against the current ones, in turns."""
         state = self.session.state
-        for name in SEARCH:
-            if name in state["done"]:
-                continue
-            self.voice.say(f"Ich prüfe {SPOKEN[name]}.")
-            parts = ("stand", "turn") if name.startswith("yaw") else BALANCE_PARTS
-            old = [self.reference(name, parts)]
-            for up in (True, False):
-                improved = False
-                while (value := self.neighbour(name, up)) is not None:
-                    if not self.accept({name: value}, name, parts, old):
-                        break
-                    improved = True
-                if improved:
-                    break
-            state["done"].append(name)
+        old, new = state["duel"]
+        while len(new) < rounds:
+            self.voice.say(f"Vergleich, Runde {len(new) + 1} von {rounds}.")
+            if len(old) == len(new):
+                old.append(self.measure(state["best"], ALL_PARTS, "Vergleich: bisher"))
+                self.session.save()
+            metrics = self.measure(state["chosen"], ALL_PARTS, "Vergleich: neu", may_fall=True)
+            if metrics is None:
+                print("\r\033[K  Die neuen Werte sind nicht stabil, es bleibt bei den bisherigen.")
+                return
+            new.append(metrics)
+            self.session.save()
+        self.show(old, new)
+        before, after = ([score(m, state["baseline"]) for m in side] for side in (old, new))
+        won = clearly_better(after, before)
+        print(
+            f"  Gesamtnote {mean(before):.2f} -> {mean(after):.2f}: "
+            + ("NEU GEWINNT" if won else "kein klarer Gewinn, es bleibt bei den bisherigen Werten")
+        )
+        if won:
+            state["best"] = state["chosen"]
             self.session.save()
 
     def duel(self, changes, rounds=5):
@@ -523,13 +585,17 @@ class Tuner:
                 print("\r\033[K  Die neuen Werte sind nicht stabil.")
                 return
             runs[1].append(metrics)
+        self.show(*runs)
+
+    def show(self, old_runs, new_runs):
+        """Table of every metric. The overall score alone hides where a change helps or hurts."""
         lines = [f"{'Messwert':14} {'bisher':>14} {'neu':>14}"]
         for name in METRICS:
-            old, new = ([metrics[name] for metrics in side] for side in runs)
+            old, new = ([metrics[name] for metrics in side] for side in (old_runs, new_runs))
             spread = [
                 math.sqrt(sum((v - mean(g)) ** 2 for v in g) / (len(g) - 1)) for g in (old, new)
             ]
-            error = math.sqrt((spread[0] ** 2 + spread[1] ** 2) / rounds)
+            error = math.sqrt((spread[0] ** 2 + spread[1] ** 2) / len(old_runs))
             verdict = "etwa gleich"
             if abs(mean(new) - mean(old)) > 2 * error:
                 verdict = "BESSER" if mean(new) < mean(old) else "schlechter"
@@ -537,37 +603,8 @@ class Tuner:
                 f"{name:14} {mean(old):7.2f} ±{spread[0]:5.2f} "
                 f"{mean(new):7.2f} ±{spread[1]:5.2f}  {verdict}"
             )
-        (self.session.folder / "report.txt").write_text("\n".join(lines) + "\n")
+        (self.session.folder / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\r\033[K" + "\n".join(lines))
-
-    def neighbour(self, name, up):
-        """The next value to try, or None at the end of the range."""
-        smallest, largest, step = SEARCH[name]
-        value = self.session.state["best"][name]
-        if step < 1:
-            value += step if up else -step
-        else:
-            value *= step if up else 1 / step
-        return round(value, 5) if smallest <= round(value, 5) <= largest else None
-
-    def faster(self):
-        """Raises speed and acceleration as long as the robot follows cleanly."""
-        state = self.session.state
-        while state["level"] + 1 < len(DRIVE_LEVELS):
-            speed, acceleration = DRIVE_LEVELS[state["level"] + 1]
-            self.voice.say(f"Jetzt schneller, {round(speed * 100)} Zentimeter pro Sekunde.")
-            candidate = {**state["best"], "max_vel": speed, "max_acc": acceleration}
-            runs = [self.measure(candidate, ("drive",), f"Tempo {speed}", may_fall=True)]
-            if runs[0]:
-                runs.append(self.measure(candidate, ("drive",), f"Tempo {speed}", may_fall=True))
-            limit = 1.35 * max(state["baseline"]["drive_shake"], 5.0)
-            good = all(r and r["drive_error"] < 0.35 and r["drive_shake"] < limit for r in runs)
-            print(f"\r\033[K  {speed} m/s, {acceleration} m/s^2: {'gut' if good else 'zu unruhig'}")
-            if not good:
-                state["level"] = len(DRIVE_LEVELS)
-                break
-            state["best"], state["level"] = candidate, state["level"] + 1
-            self.session.save()
 
     def by_hand(self):
         """Real pushes: only recorded and shown, since they are never the same twice."""
@@ -584,36 +621,18 @@ class Tuner:
         self.falls_count_as_result = True
         self.retry(action)
 
-    def report(self):
+    def finish(self):
         state = self.session.state
-        self.voice.say("Zum Schluss messe ich noch einmal alles.")
-        runs = [self.measure(state["best"], ALL_PARTS, "final") for _ in range(2)]
-        final = {name: sum(r[name] for r in runs) / 2 for name in METRICS}
-        lines = [f"{'Messwert':14} {'vorher':>8} {'nachher':>8}"]
-        lines += [f"{n:14} {state['baseline'][n]:8.2f} {final[n]:8.2f}" for n in METRICS]
-        lines += [
-            f"Gesamtnote (kleiner ist besser): 1.00 -> {score(final, state['baseline']):.2f}",
-            "",
-        ]
-        lines += [f"{n:10} {START[n]:8.4g} -> {v:.4g}" for n, v in state["best"].items()]
+        changes = {n: v for n, v in state["best"].items() if v != START[n]}
+        print(
+            "\r\033[KBeste Werte: "
+            + (", ".join(f"{n}={v:g}" for n, v in changes.items()) or "unverändert")
+        )
         state["finished"] = True
         self.session.save()
-        (self.session.folder / "report.txt").write_text("\n".join(lines) + "\n")
-        print("\r\033[K" + "\n".join(lines))
 
 
-BALANCE_PARTS = ("stand", "push+", "push-", "drive")
-ALL_PARTS = (*BALANCE_PARTS, "turn")
-SPOKEN = {
-    "pitch_kd": "die Dämpfung",
-    "pitch_kp": "die Steifigkeit",
-    "friction": "die Reibung",
-    "pitch_ki": "das Nachregeln",
-    "vel_kp": "die Tempobremse",
-    "vel_ki": "das Halten der Position",
-    "yaw_kp": "das Drehen",
-    "yaw_ki": "das Halten der Richtung",
-}
+ALL_PARTS = ("stand", "push+", "push-", "drive", "tap", "turn", "curve")
 
 
 def main():
@@ -650,11 +669,11 @@ def main():
                 for name, value in session.state["baseline"].items():
                     print(f"\r\033[K{name:14} {value:8.2f}")
             elif not options.duel:
-                tuner.try_candidates()
-                tuner.tune()
-                tuner.faster()
+                tuner.screen()
+                tuner.choose()
+                tuner.confirm()
                 tuner.by_hand()
-                tuner.report()
+                tuner.finish()
             text = "Aus."
         except Stopped as stopped:
             text = str(stopped) or "Angehalten. Alles ist gesichert, du kannst später weitermachen."

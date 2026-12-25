@@ -24,12 +24,13 @@ struct BalanceConfig {
   float max_lean = degToRad(10.0F);    ///< [rad] largest lean the velocity loop may request
   float max_velocity = 0.3F;           ///< [m/s] commands are clamped to this
   float max_yaw_rate = 2.0F;           ///< [rad/s]
-  float max_acceleration = 0.6F;       ///< [m/s^2] velocity command ramp
+  float max_acceleration = 0.5F;       ///< [m/s^2] velocity command ramp
   float max_yaw_acceleration = 6.0F;   ///< [rad/s^2] yaw-rate command ramp
   float max_steering = 0.3F;           ///< largest share of the motor command used for turning
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
-  float lean_feedforward = 1.0F;       ///< lean at once for the commanded acceleration (1 = a / g)
-  float friction = 0.04F;              ///< motor command that overcomes the gearbox friction
+  float lean_feedforward = 0.5F;       ///< lean at once for the commanded acceleration (1 = a / g)
+  float lean_smoothing = 0.3F;  ///< [s] low-pass on that lean, so that short commands do not jerk
+  float friction = 0.04F;       ///< motor command that overcomes the gearbox friction
 };
 
 struct BalanceInput {
@@ -85,6 +86,7 @@ class BalanceController {
   SlewRateLimiter velocity_ramp_;
   SlewRateLimiter yaw_rate_ramp_;
   LowPassFilter velocity_filter_;
+  float smooth_acceleration_ = 0.0F;  ///< [m/s^2]
 };
 
 }  // namespace robot::balance

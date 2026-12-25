@@ -12,12 +12,12 @@ rb::ImuSampleBody sample(float gyro_y, float accel_x = 0.0F) {
   return {{accel_x, 0.0F, kGravity}, {0.0F, gyro_y, 0.0F}};
 }
 
-TEST(ImuFusionTest, AveragesTheGyroscopesOfAgreeingSensors) {
+TEST(ImuFusionTest, AveragesAgreeingSensors) {
   rb::ImuFusion fusion;
   const auto fused = fusion.update(sample(0.10F, 1.0F), sample(0.12F, 3.0F), 0.005F);
   ASSERT_TRUE(fused.has_value());
   EXPECT_FLOAT_EQ(fused->gyro.y, 0.11F);
-  EXPECT_FLOAT_EQ(fused->accel.x, 1.0F);  // only the primary measures the tilt
+  EXPECT_FLOAT_EQ(fused->accel.x, 2.0F);
   EXPECT_FALSE(fusion.disagreement());
 }
 
@@ -42,6 +42,18 @@ TEST(ImuFusionTest, FlagsPersistentDisagreementAndFallsBackToPrimary) {
 
   (void)fusion.update(sample(0.0F), sample(0.0F), 0.005F);
   EXPECT_FALSE(fusion.disagreement());  // recovers as soon as they agree again
+}
+
+TEST(ImuFusionTest, IgnoresAJumpingAccelerometerWithinAFewCycles) {
+  rb::ImuFusion fusion;
+  for (int i = 0; i < 200; ++i) {
+    (void)fusion.update(sample(0.0F, 0.0F), sample(0.0F, 0.4F), 0.005F);
+  }
+  int cycles = 0;
+  while (fusion.update(sample(0.0F, 0.0F), sample(0.0F, 4.7F), 0.005F)->accel.x > 0.0F) {
+    ++cycles;
+  }
+  EXPECT_LE(cycles, 8);  // 40 ms
 }
 
 TEST(ImuFusionTest, NoticesWhenTheAccelerometersDisagreeAboutTheTilt) {

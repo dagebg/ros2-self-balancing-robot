@@ -68,6 +68,8 @@ inline constexpr std::int32_t kMpu6050BodyY = 2;
 inline constexpr std::int32_t kMpu6050BodyZ = 1;
 /// Forward tilt that the MPU-9250 measures while the robot is balanced. [deg]
 inline constexpr float kMpu9250BalancedPitch = 1.4F;
+/// Forward tilt that the MPU-6050 measures while the robot is balanced. [deg]
+inline constexpr float kMpu6050BalancedPitch = -2.6F;
 
 /// False while any parameter above is still a placeholder.
 inline constexpr bool kAllParamsMeasured = false;
