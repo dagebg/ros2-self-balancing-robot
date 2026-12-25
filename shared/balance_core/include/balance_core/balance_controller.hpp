@@ -15,12 +15,11 @@ namespace robot::balance {
 enum class Loop : std::uint8_t { kPitch = 0, kVelocity = 1, kYawRate = 2 };
 
 struct BalanceConfig {
-  // Defaults come from a gain search on the WheeledPendulum model: they keep it balanced across
-  // body mass 0.65-1.2 kg, centre-of-mass height 5-11 cm and +-33 % motor torque, so they are a
-  // safe starting point while the real parameters are unknown. Final tuning happens on the robot
-  // (see the docs' tuning guide).
-  PidGains pitch_gains{28.0F, 5.0F, 0.1F};     ///< pitch error [rad] -> motor command
-  PidGains velocity_gains{0.3F, 0.05F, 0.0F};  ///< velocity error [m/s] -> lean angle [rad]
+  // Pitch and velocity gains were tuned on the robot: it stands freely for 30 s and recovers from
+  // light pushes. Seven times higher pitch gains work on the WheeledPendulum model, but make the
+  // real robot oscillate because of the play and friction in its gearboxes.
+  PidGains pitch_gains{4.0F, 20.0F, 0.05F};    ///< pitch error [rad] -> motor command
+  PidGains velocity_gains{0.3F, 0.0F, 0.0F};   ///< velocity error [m/s] -> lean angle [rad]
   PidGains yaw_rate_gains{0.12F, 0.4F, 0.0F};  ///< yaw-rate error [rad/s] -> steering command
 
   float max_lean = degToRad(8.0F);     ///< [rad] largest lean the velocity loop may request

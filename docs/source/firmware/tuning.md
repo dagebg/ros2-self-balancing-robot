@@ -27,16 +27,16 @@ cuts the motors at 45°.
 
 ## 4. Tune one loop at a time
 
-Gains can be changed at runtime with `SetGains` messages (see {doc}`../protocol`); persistent
+Gains can be changed at runtime with `SetGains` messages (see {doc}`../protocol`) or over telnet; persistent
 defaults live in `BalanceConfig` in `shared/balance_core`. Tune from the inside out:
 
 | Loop | Start | Increase until | Then |
 |---|---|---|---|
-| Pitch $K_p$ | 28 | the robot oscillates quickly (several Hz) | back off by a third |
-| Pitch $K_d$ | 0.1 | oscillation is damped and it feels "stiff" | stop before motor buzz or jitter |
-| Pitch $K_i$ | 5 | a constant lean offset disappears | keep small; too much causes slow rocking |
+| Pitch $K_p$ | 4 | the robot oscillates quickly (several Hz) | back off by a third |
+| Pitch $K_d$ | 0.05 | oscillation is damped and it feels "stiff" | stop before motor buzz or jitter |
+| Pitch $K_i$ | 20 | a constant lean offset disappears | keep small; too much causes slow rocking |
 | Velocity $K_p$ | 0.3 | the robot holds its position under small pushes | back off if it starts to rock slowly |
-| Velocity $K_i$ | 0.05 | it returns to rest without creeping | too much causes slow oscillation |
+| Velocity $K_i$ | 0 | it returns to rest without creeping | too much causes slow oscillation |
 | Yaw rate $K_p$, $K_i$ | 0.12, 0.4 | turns follow the command | reduce if turning upsets balance |
 
 Symptoms and causes:
