@@ -57,12 +57,15 @@ class FakeRobot:
             )
 
 
-def run(robot, tmp_path, command):
+def run(robot, tmp_path, command, **options):
     environment = {**os.environ, "ROBOT_HOST": "127.0.0.1", "ROBOT_PORT": str(robot.port)}
     environment["ROBOT_COUNTDOWN"] = "0.5"
     environment["TMPDIR"] = str(tmp_path)
     return subprocess.Popen(
-        [sys.executable, str(SCRIPT), command, "--quiet"], env=environment, stdin=subprocess.PIPE
+        [sys.executable, str(SCRIPT), command, "--quiet"],
+        env=environment,
+        stdin=subprocess.PIPE,
+        **options,
     )
 
 
@@ -113,6 +116,17 @@ def test_stands_up_by_itself_only_when_lying(tmp_path, pitch, command):
         time.sleep(0.05)
     process.kill()
     assert robot.commands[-1] == command
+
+
+def test_says_when_the_motors_have_no_power(tmp_path):
+    robot = FakeRobot()
+    robot.pitch = 27.0
+    process = run(robot, tmp_path, "arm", stdout=subprocess.PIPE)
+    while robot.state != 2:
+        time.sleep(0.05)
+    time.sleep(0.3)
+    robot.state = 3  # the firmware gives up
+    assert "Motor-Wandler" in process.communicate(timeout=5)[0].decode()
 
 
 def test_disarm_without_arm_running(tmp_path):

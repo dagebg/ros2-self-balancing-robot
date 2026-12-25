@@ -123,7 +123,7 @@ def balance(robot, voice, stop):
     if "ok" not in robot.wait_for("arm/disarm:"):
         return "Abgelehnt. Leg den Roboter kurz still hin und versuch es noch einmal."
 
-    state, hint_time, fast_since = ARMED, 0.0, None
+    state, hint_time, fast_since, top_speed = ARMED, 0.0, None, 0.0
     while True:
         if stop() or enter_pressed(True):
             return "Aus."
@@ -134,7 +134,11 @@ def balance(robot, voice, stop):
             now, pitch, speed = time.monotonic(), float(match[2]), float(match[3])
             if match[1] == BALANCING and state != BALANCING:
                 voice.say("Läuft." if lying else "Läuft. Langsam loslassen.")
+            if match[1] == BALANCING:
+                top_speed = max(top_speed, abs(speed))
             if match[1] == FAULT:
+                if top_speed < 0.02:
+                    return "Die Räder haben sich nicht bewegt. Ist der Motor-Wandler an?"
                 return "Umgekippt. Motoren sind aus."
             if match[1] == DISARMED and state == BALANCING:
                 return "Der Roboter hat selbst abgeschaltet."
