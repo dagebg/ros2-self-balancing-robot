@@ -60,19 +60,17 @@ inline constexpr std::int32_t kRightEncoderInverted = 1;
 
 // --- imu_mounting ------------------------------------------------------------------------------
 /// MPU-9250 axis along body x (forward). 1/2/3 = sensor x/y/z, negative = reversed. [axis]
-/// PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kMpu9250BodyX = 1;
-/// MPU-9250 axis along body y (left). [axis] PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kMpu9250BodyY = 2;
-/// MPU-9250 axis along body z (up). [axis] PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kMpu9250BodyZ = 3;
-/// MPU-6050 axis along body x (forward). Default assumes it faces backwards. [axis] PLACEHOLDER:
-/// not measured yet.
-inline constexpr std::int32_t kMpu6050BodyX = -1;
-/// MPU-6050 axis along body y (left). [axis] PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kMpu6050BodyY = -2;
-/// MPU-6050 axis along body z (up). [axis] PLACEHOLDER: not measured yet.
-inline constexpr std::int32_t kMpu6050BodyZ = 3;
+inline constexpr std::int32_t kMpu9250BodyX = 3;
+/// MPU-9250 axis along body y (left). [axis]
+inline constexpr std::int32_t kMpu9250BodyY = -2;
+/// MPU-9250 axis along body z (up). [axis]
+inline constexpr std::int32_t kMpu9250BodyZ = 1;
+/// MPU-6050 axis along body x (forward). [axis]
+inline constexpr std::int32_t kMpu6050BodyX = -3;
+/// MPU-6050 axis along body y (left). [axis]
+inline constexpr std::int32_t kMpu6050BodyY = 2;
+/// MPU-6050 axis along body z (up). [axis]
+inline constexpr std::int32_t kMpu6050BodyZ = 1;
 
 /// False while any parameter above is still a placeholder.
 inline constexpr bool kAllParamsMeasured = false;

@@ -114,32 +114,32 @@ wiring:
 
 imu_mounting:
   mpu9250_body_x:
-    value: 1
+    value: 3
     unit: axis
-    measured: false
+    measured: true
     doc: MPU-9250 axis along body x (forward). 1/2/3 = sensor x/y/z, negative = reversed.
   mpu9250_body_y:
-    value: 2
-    unit: axis
-    measured: false
-    doc: MPU-9250 axis along body y (left).
-  mpu9250_body_z:
-    value: 3
-    unit: axis
-    measured: false
-    doc: MPU-9250 axis along body z (up).
-  mpu6050_body_x:
-    value: -1
-    unit: axis
-    measured: false
-    doc: MPU-6050 axis along body x (forward). Default assumes it faces backwards.
-  mpu6050_body_y:
     value: -2
     unit: axis
-    measured: false
+    measured: true
+    doc: MPU-9250 axis along body y (left).
+  mpu9250_body_z:
+    value: 1
+    unit: axis
+    measured: true
+    doc: MPU-9250 axis along body z (up).
+  mpu6050_body_x:
+    value: -3
+    unit: axis
+    measured: true
+    doc: MPU-6050 axis along body x (forward).
+  mpu6050_body_y:
+    value: 2
+    unit: axis
+    measured: true
     doc: MPU-6050 axis along body y (left).
   mpu6050_body_z:
-    value: 3
+    value: 1
     unit: axis
-    measured: false
+    measured: true
     doc: MPU-6050 axis along body z (up).
