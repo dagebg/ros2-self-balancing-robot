@@ -54,6 +54,8 @@ TEST(ImuFusionTest, NoticesWhenTheAccelerometersDisagreeAboutTheTilt) {
     (void)fusion.update(sample(0.0F, 0.0F), sample(0.0F, 4.2F), 0.005F);
   }
   EXPECT_TRUE(fusion.tiltDisagreement());
+  const auto fused = fusion.update(sample(0.10F, 0.0F), sample(0.30F, 4.2F), 0.005F);
+  EXPECT_FLOAT_EQ(fused->gyro.y, 0.10F);  // ignores all of the broken sensor
 }
 
 TEST(ImuFusionTest, ToleranceIsPerAxis) {

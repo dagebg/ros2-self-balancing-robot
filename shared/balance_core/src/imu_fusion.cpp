@@ -40,7 +40,7 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
     disagreement_ = disagreement_duration_ >= config_.disagreement_time;
   }
 
-  if (disagreement_) {
+  if (disagreement_ || tiltDisagreement()) {  // the secondary is not to be trusted at all
     return primary;
   }
   return ImuSampleBody{primary->accel, average(primary->gyro, secondary->gyro)};
