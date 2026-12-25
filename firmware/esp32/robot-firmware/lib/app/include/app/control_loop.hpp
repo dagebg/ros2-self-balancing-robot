@@ -26,6 +26,7 @@ struct ControlConfig {
   bool left_encoder_inverted = false;
   bool right_encoder_inverted = false;
   float nominal_period = 0.005F;  ///< [s] expected time between ticks
+  float balanced_pitch = 0.0F;  ///< [rad] what the primary IMU measures when the robot is balanced
   balance::BalanceConfig balance{};
   balance::SafetyConfig safety{};
   balance::GyroBiasEstimator::Config bias{};  ///< calibration window (default 2 s)
@@ -85,6 +86,8 @@ class ControlLoop {
 
   [[nodiscard]] balance::SafetyState state() const noexcept { return safety_.state(); }
   [[nodiscard]] bool calibrated() const noexcept;
+  /// True if one of the accelerometers is wrong: restart the sensors.
+  [[nodiscard]] bool imusDisagree() const noexcept { return fusion_.tiltDisagreement(); }
   [[nodiscard]] const balance::Attitude& attitude() const noexcept { return filter_.attitude(); }
 
  private:

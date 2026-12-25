@@ -52,6 +52,7 @@ constexpr std::uint32_t kLinkTimeoutUs = 500'000;
 constexpr std::uint32_t kCommsPeriodMs = 2;
 constexpr std::uint32_t kWatchdogTimeoutS = 1;
 constexpr std::uint32_t kMaxControlStallMs = 25;
+constexpr std::uint32_t kImuRestartPeriodMs = 3000;
 constexpr std::uint32_t kTelnetTimeoutMs = 1000;
 constexpr std::uint32_t kStatsPeriodMs = 10'000;
 constexpr std::uint32_t kStatusPeriodMs = 50;
@@ -107,6 +108,7 @@ app::ControlConfig makeControlConfig() {
   control.left_encoder_inverted = board::kLeftEncoderInverted;
   control.right_encoder_inverted = board::kRightEncoderInverted;
   control.nominal_period = static_cast<float>(kControlPeriodMs) * 1e-3F;
+  control.balanced_pitch = robot::balance::degToRad(config::kMpu9250BalancedPitch);
   return control;
 }
 
@@ -126,6 +128,7 @@ app::Link g_link{g_uart};
 app::CommsService g_comms{
     g_link, {g_motion, g_requests, g_acks, g_telemetry, g_log_queue}, kTelemetryPeriodUs};
 std::atomic<bool> g_ota_running{false};
+std::atomic<int> g_imu_restarts{0};
 
 /// Flight recorder: the last 12 s of balancing at the full control rate. `stream` sends it over
 /// telnet and goes on live; ticks are numbered, so nothing is lost when the connection stalls.
@@ -188,6 +191,22 @@ void record(const app::ControlOutput& out, const app::MotionCommand& command) {
   g_recorded = n + 1;
 }
 
+/// A sensor whose accelerometer has jumped works again after a reset. This takes about 0.3 s, so it
+/// is only done while the motors are off.
+void restartDisagreeingImus(protocol::RobotState state) {
+  static std::uint32_t last_ms = 0;
+  if (state != protocol::RobotState::kDisarmed || !g_control.imusDisagree() ||
+      millis() - last_ms < kImuRestartPeriodMs) {
+    return;
+  }
+  g_mpu9250_ok = g_mpu9250.begin() == drivers::MpuStatus::kOk;
+  esp_task_wdt_reset();
+  g_mpu6050_ok = g_mpu6050.begin() == drivers::MpuStatus::kOk;
+  esp_task_wdt_reset();
+  ++g_imu_restarts;
+  last_ms = millis();
+}
+
 std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
   if (!ok) {
     return std::nullopt;
@@ -245,6 +264,7 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
 
     g_control.reportTickDuration(micros() - start);
     g_last_tick_ms = millis();
+    restartDisagreeingImus(out.telemetry.state);
     esp_task_wdt_reset();
   }
 }
@@ -579,8 +599,9 @@ void loop() {
                  ? static_cast<double>(std::atan2(-sample->accel[0], sample->accel[2])) * RAD_TO_DEG
                  : NAN;
     };
-    g_log.info("tilt: MPU-9250 %+.1f, MPU-6050 %+.1f deg", tilt(snapshot.primary_sample),
-               tilt(snapshot.secondary_sample));
+    g_log.info("tilt: MPU-9250 %+.1f, MPU-6050 %+.1f deg; IMU restarts: %d",
+               tilt(snapshot.primary_sample), tilt(snapshot.secondary_sample),
+               g_imu_restarts.load());
   }
   delay(20);
 }

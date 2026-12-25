@@ -12,12 +12,12 @@ rb::ImuSampleBody sample(float gyro_y, float accel_x = 0.0F) {
   return {{accel_x, 0.0F, kGravity}, {0.0F, gyro_y, 0.0F}};
 }
 
-TEST(ImuFusionTest, AveragesAgreeingSensors) {
+TEST(ImuFusionTest, AveragesTheGyroscopesOfAgreeingSensors) {
   rb::ImuFusion fusion;
   const auto fused = fusion.update(sample(0.10F, 1.0F), sample(0.12F, 3.0F), 0.005F);
   ASSERT_TRUE(fused.has_value());
   EXPECT_FLOAT_EQ(fused->gyro.y, 0.11F);
-  EXPECT_FLOAT_EQ(fused->accel.x, 2.0F);
+  EXPECT_FLOAT_EQ(fused->accel.x, 1.0F);  // only the primary measures the tilt
   EXPECT_FALSE(fusion.disagreement());
 }
 

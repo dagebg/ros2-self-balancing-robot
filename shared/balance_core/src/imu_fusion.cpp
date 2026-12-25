@@ -43,8 +43,7 @@ std::optional<ImuSampleBody> ImuFusion::update(const std::optional<ImuSampleBody
   if (disagreement_) {
     return primary;
   }
-  return ImuSampleBody{average(primary->accel, secondary->accel),
-                       average(primary->gyro, secondary->gyro)};
+  return ImuSampleBody{primary->accel, average(primary->gyro, secondary->gyro)};
 }
 
 bool ImuFusion::tiltDisagreement() const noexcept {

@@ -20,7 +20,9 @@ struct ImuSampleBody {
 ///
 /// Both sensors sit on the same rigid body, so their angular rates must agree; their
 /// accelerations may differ slightly because they are mounted at different heights. The fused
-/// sample averages both while they agree. If the gyroscopes disagree for longer than a debounce
+/// sample averages the gyroscopes and takes the acceleration from the primary alone: the
+/// accelerometer of the robot's secondary sensor sometimes jumps by 4 m/s^2 until it is restarted,
+/// which made the robot fall. If the gyroscopes disagree for longer than a debounce
 /// time, the secondary is distrusted, the primary is used alone and disagreement() is reported.
 /// If one sensor is missing, the other is used; if both are missing, there is no sample.
 class ImuFusion {

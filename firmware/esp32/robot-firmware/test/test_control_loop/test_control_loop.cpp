@@ -169,6 +169,31 @@ TEST(ControlLoopTest, RecoversFromATestPush) {
   EXPECT_EQ(robot.loop().state(), rb::SafetyState::kBalancing);
 }
 
+TEST(ControlLoopTest, KeepsTheTiltWhenTheSecondarySensorJumps) {
+  ControlConfig config;
+  config.balanced_pitch = rb::degToRad(2.0F);
+  ControlLoop loop(config);
+  std::uint32_t time_us = 0;
+  const auto rest = [&](float seconds, float jump) {
+    SensorFrame frame;
+    frame.primary = ImuReading{};
+    frame.primary->accel = {-rb::kGravity * std::sin(rb::degToRad(5.0F)), 0.0F,
+                            rb::kGravity * std::cos(rb::degToRad(5.0F))};
+    frame.secondary = frame.primary;
+    frame.secondary->accel.x += jump;
+    ControlOutput out{};
+    for (int i = 0; i < static_cast<int>(seconds / (kPeriodUs * 1e-6F)); ++i) {
+      frame.time_us = time_us += kPeriodUs;
+      out = loop.step(frame, kIdle);
+    }
+    return out;
+  };
+  EXPECT_NEAR(rest(4.0F, 0.0F).telemetry.pitch, rb::degToRad(3.0F), 1e-3F);
+  EXPECT_FALSE(loop.imusDisagree());
+  EXPECT_NEAR(rest(4.0F, 4.2F).telemetry.pitch, rb::degToRad(3.0F), 1e-3F);
+  EXPECT_TRUE(loop.imusDisagree());
+}
+
 TEST(ControlLoopTest, EstimatesAttitudeThroughMountingsAndBias) {
   Robot robot;
   robot.run(2.5F, kIdle);

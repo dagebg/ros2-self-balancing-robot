@@ -126,6 +126,7 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   if (fused) {
     attitude = filter_.update(fused->accel, fused->gyro, dt);
   }
+  attitude.pitch -= config_.balanced_pitch;
   const float yaw_rate = fused ? fused->gyro.z : 0.0F;
   const float pitch = fused ? attitude.pitch : std::numeric_limits<float>::quiet_NaN();
 
