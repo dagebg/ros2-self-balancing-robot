@@ -130,6 +130,32 @@ TEST(ControlLoopTest, RejectsArmingWithoutPlausibleGravity) {
   EXPECT_EQ(arm(loop, true).status, rp::AckStatus::kOk);
 }
 
+TEST(ControlLoopTest, StandsUpByDrivingUnderTheLeaningBody) {
+  for (const float side : {1.0F, -1.0F}) {
+    ControlLoop loop{ControlConfig{}};
+    std::uint32_t time_us = 0;
+    const auto hold = [&](float seconds, float pitch) {
+      SensorFrame frame;
+      frame.primary = ImuReading{};
+      frame.primary->accel = {-rb::kGravity * std::sin(pitch), 0.0F,
+                              rb::kGravity * std::cos(pitch)};
+      ControlOutput out{};
+      for (int i = 0; i < static_cast<int>(seconds / (kPeriodUs * 1e-6F)); ++i) {
+        frame.time_us = time_us += kPeriodUs;
+        out = loop.step(frame, kIdle);
+      }
+      return out;
+    };
+    const float lean = side * rb::degToRad(27.0F);
+    hold(2.5F, lean);
+    ASSERT_EQ(loop.handle(rp::SetArmed{true}, 1, true).status, rp::AckStatus::kOk);
+    const ControlOutput out = hold(0.6F, lean);
+    ASSERT_EQ(loop.state(), rb::SafetyState::kBalancing);
+    EXPECT_FLOAT_EQ(out.left, side);
+    EXPECT_FLOAT_EQ(out.right, side);
+  }
+}
+
 TEST(ControlLoopTest, EstimatesAttitudeThroughMountingsAndBias) {
   Robot robot;
   robot.run(2.5F, kIdle);

@@ -137,6 +137,7 @@ std::array<RecordedTick, kRecordedTicks> g_recording{};
 std::atomic<int> g_recorded{0};
 std::atomic<std::uint32_t> g_last_tick_ms{0};
 std::atomic<bool> g_armed_by_telnet{false};
+std::atomic<bool> g_stand_up{false};             ///< applies to the next arming by telnet
 std::atomic<std::uint32_t> g_last_telnet_ms{0};  ///< time of the last byte from the telnet client
 
 // --- Tasks
@@ -202,7 +203,7 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
       g_acks.push(g_control.handle(request->message, request->sequence));
     }
     while (const auto request = g_telnet_requests.pop()) {
-      g_telnet_acks.push(g_control.handle(request->message, request->sequence));
+      g_telnet_acks.push(g_control.handle(request->message, request->sequence, g_stand_up));
     }
     // Dead man's switch, for example when the WiFi fails. It is checked here so that it does not
     // depend on the Arduino loop.
@@ -278,7 +279,8 @@ void handleTelnetLine(const char* line) {
   const std::string_view command{word.data()};
   if (command.empty() || command == "disarm") {
     setArmedFromTelnet(false);
-  } else if (command == "arm") {
+  } else if (command == "arm" || command == "standup") {
+    g_stand_up = command == "standup";
     setArmedFromTelnet(true);
   } else if (command == "dump") {
     dumpRecording();
@@ -289,7 +291,8 @@ void handleTelnetLine(const char* line) {
   } else if (command == "yaw" && fields == 4) {
     sendFromTelnet(protocol::SetGains{protocol::GainLoop::kYawRate, kp, ki, kd});
   } else {
-    g_log.info("commands: arm, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>, dump");
+    g_log.info(
+        "commands: arm, standup, disarm (or just Enter), pitch|vel|yaw <kp> <ki> <kd>, dump");
   }
 }
 

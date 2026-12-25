@@ -25,7 +25,9 @@ inline constexpr std::uint16_t kImuFailure = 1U << 1U;
 struct SafetyConfig {
   float start_tilt = degToRad(3.0F);  ///< |pitch| below which balancing may start [rad]
   float start_hold_time = 0.5F;       ///< how long it must stay there [s]
-  float fall_tilt = degToRad(45.0F);  ///< |pitch| that counts as fallen [rad]
+  float fall_tilt = degToRad(22.0F);  ///< |pitch| that counts as fallen; it rests at 27 deg [rad]
+  float rest_tilt = degToRad(35.0F);  ///< |pitch| up to which it may stand up by itself [rad]
+  float stand_up_time = 0.6F;         ///< the fall limit does not apply this long after that [s]
 };
 
 struct SafetyUpdate {
@@ -38,7 +40,7 @@ struct SafetyUpdate {
 /// ```text
 /// Disarmed --arm--> Armed --upright for 0.5 s--> Balancing
 ///    ^                 |                             |
-///    |               fault                tilt > 45 deg or IMU failure
+///    |               fault                tilt > 22 deg or IMU failure
 ///    |                 v                             v
 ///    +-----disarm---- Fault <------------------------+
 /// ```
@@ -50,8 +52,9 @@ class SafetyStateMachine {
   SafetyStateMachine() noexcept : SafetyStateMachine(SafetyConfig{}) {}
   explicit SafetyStateMachine(SafetyConfig config) noexcept : config_(config) {}
 
+  /// @param stand_up  Start from lying on the edge of the chassis instead of being held upright.
   /// @return true if the request was accepted (also when already armed or balancing).
-  bool requestArm() noexcept;
+  bool requestArm(bool stand_up = false) noexcept;
   void requestDisarm() noexcept;
 
   /// Advances the state machine by one control tick.
@@ -70,6 +73,8 @@ class SafetyStateMachine {
   SafetyState state_ = SafetyState::kDisarmed;
   std::uint16_t faults_ = 0;
   float upright_time_ = 0.0F;
+  bool stand_up_ = false;
+  float balancing_time_ = 0.0F;
   bool imu_ok_ = false;
 };
 

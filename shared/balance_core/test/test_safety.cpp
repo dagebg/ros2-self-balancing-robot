@@ -134,4 +134,27 @@ TEST(SafetyTest, ArmingIsIdempotent) {
   EXPECT_EQ(safety.state(), SafetyState::kBalancing);
 }
 
+TEST(SafetyTest, StandsUpFromTheFloorOnlyWhenAskedTo) {
+  rb::SafetyStateMachine safety;
+  safety.update(degToRad(27.0F), true, kDt);
+  ASSERT_TRUE(safety.requestArm());
+  hold(safety, degToRad(27.0F), 1.0F);
+  EXPECT_EQ(safety.state(), SafetyState::kArmed);  // waits to be held upright
+
+  safety.requestDisarm();
+  ASSERT_TRUE(safety.requestArm(true));
+  hold(safety, degToRad(27.0F), 0.55F);
+  EXPECT_EQ(safety.state(), SafetyState::kBalancing);
+}
+
+TEST(SafetyTest, GivesUpWhenItDoesNotGetUp) {
+  rb::SafetyStateMachine safety;
+  safety.update(degToRad(27.0F), true, kDt);
+  ASSERT_TRUE(safety.requestArm(true));
+  hold(safety, degToRad(27.0F), 0.55F);
+  ASSERT_EQ(safety.state(), SafetyState::kBalancing);
+  hold(safety, degToRad(27.0F), 0.8F);
+  EXPECT_EQ(safety.state(), SafetyState::kFault);
+}
+
 }  // namespace

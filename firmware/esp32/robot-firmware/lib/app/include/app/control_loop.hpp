@@ -71,7 +71,9 @@ class ControlLoop {
   ControlOutput step(const SensorFrame& frame, const MotionCommand& command) noexcept;
 
   /// Handles SetArmed and SetGains; other messages are answered with kInvalid.
-  protocol::Ack handle(const protocol::Message& message, std::uint8_t sequence) noexcept;
+  /// @param stand_up  When arming: stand up from the floor instead of waiting to be held upright.
+  protocol::Ack handle(const protocol::Message& message, std::uint8_t sequence,
+                       bool stand_up = false) noexcept;
 
   /// Reports the duration of the previous tick (for telemetry and overrun detection).
   void reportTickDuration(std::uint32_t duration_us) noexcept;
@@ -97,6 +99,7 @@ class ControlLoop {
   float last_right_angle_ = 0.0F;
   std::uint16_t max_tick_us_ = 0;
   bool overrun_ = false;
+  float stand_up_direction_ = 0.0F;  ///< +-1 while driving under the leaning body, else 0
   balance::SafetyState last_state_ = balance::SafetyState::kDisarmed;
 };
 

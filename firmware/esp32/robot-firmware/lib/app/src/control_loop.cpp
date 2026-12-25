@@ -132,6 +132,10 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   const balance::SafetyUpdate safety = safety_.update(pitch, fused.has_value(), dt);
   if (safety.started_balancing) {
     controller_.reset();
+    stand_up_direction_ = 0.0F;
+    if (std::fabs(pitch) > config_.safety.start_tilt) {
+      stand_up_direction_ = pitch > 0.0F ? 1.0F : -1.0F;
+    }
   }
 
   // Wheels: angles relative to the chassis, rates, and ground velocity.
@@ -148,7 +152,15 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
   const balance::BodyTwist twist =
       balance::bodyTwist(config_.geometry, left_rate, right_rate, attitude.pitch_rate);
 
-  if (safety_.motorsEnabled()) {
+  if (stand_up_direction_ * attitude.pitch < 0.0F) {  // upright: the controller takes over
+    stand_up_direction_ = 0.0F;
+    controller_.reset();
+  }
+  if (safety_.motorsEnabled() && stand_up_direction_ != 0.0F) {
+    out.left = stand_up_direction_;
+    out.right = stand_up_direction_;
+    out.motors_enabled = true;
+  } else if (safety_.motorsEnabled()) {
     balance::BalanceInput input;
     input.pitch = attitude.pitch;
     input.pitch_rate = attitude.pitch_rate;
@@ -199,8 +211,8 @@ void ControlLoop::reportTickDuration(std::uint32_t duration_us) noexcept {
   overrun_ = static_cast<float>(duration_us) * 1e-6F > config_.nominal_period;
 }
 
-protocol::Ack ControlLoop::handle(const protocol::Message& message,
-                                  std::uint8_t sequence) noexcept {
+protocol::Ack ControlLoop::handle(const protocol::Message& message, std::uint8_t sequence,
+                                  bool stand_up) noexcept {
   protocol::Ack ack;
   ack.acked_type = protocol::typeOf(message);
   ack.acked_sequence = sequence;
@@ -208,7 +220,7 @@ protocol::Ack ControlLoop::handle(const protocol::Message& message,
 
   if (const auto* arm = std::get_if<protocol::SetArmed>(&message)) {
     if (arm->armed) {
-      ack.status = filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm()
+      ack.status = filter_.reliable() && !fusion_.tiltDisagreement() && safety_.requestArm(stand_up)
                        ? protocol::AckStatus::kOk
                        : protocol::AckStatus::kRejected;
     } else {
