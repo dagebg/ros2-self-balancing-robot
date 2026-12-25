@@ -1,10 +1,10 @@
 #pragma once
 
 /// @file
-/// Debug access over WiFi: a SoftAP and a telnet log sink.
+/// Debug access over WiFi: a telnet log sink and firmware updates (OTA).
 ///
 /// UART0 is reserved for the Raspberry Pi link, so this is the firmware's human-readable
-/// log channel. Connect to the access point, then `telnet 192.168.4.1 23`.
+/// log channel. From the same network: `nc -4 robot.local 23`.
 
 #include <WiFi.h>
 
@@ -15,9 +15,10 @@
 
 namespace robot::telemetry {
 
-/// Opens the ESP32's WiFi access point used for debug access.
-/// @return false if the access point could not be started.
-bool startDebugAccessPoint(const char* ssid, const char* password);
+/// Joins the WiFi network as `robot.local` and prepares updates over WiFi.
+/// Returns at once: the connection is made, and restored if lost, in the background.
+/// Updates are only accepted while `ArduinoOTA.handle()` is being called.
+void startWifi(const char* ssid, const char* password, const char* ota_password);
 
 /// Log sink that streams messages to a single telnet client.
 ///
@@ -27,7 +28,7 @@ class TelnetSink final : public logging::Sink {
  public:
   explicit TelnetSink(std::uint16_t port) : server_(port) {}
 
-  /// Starts listening. Call after the access point is up.
+  /// Starts listening. Call after startWifi().
   void begin();
 
   /// Accepts pending connections. Call periodically from one task.

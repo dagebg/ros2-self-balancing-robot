@@ -31,7 +31,7 @@ firmware/esp32/robot-firmware/
 │   ├── app/              ControlLoop, CommsService, task channels (portable)
 │   ├── logging/          portable printf-style logger with pluggable sinks
 │   ├── diagnostics/      portable I2C bus scan
-│   └── telemetry/        WiFi SoftAP + telnet log sink and input (Arduino)
+│   └── telemetry/        WiFi, OTA + telnet log sink and input (Arduino)
 ├── src/main.cpp          composition root: objects, FreeRTOS tasks
 ├── src/bringup/          interactive hardware bring-up tool (env "bringup")
 └── test/                 GoogleTest suites run on the host
@@ -65,10 +65,8 @@ Without `secrets.hpp` the build still succeeds and uses the placeholder values f
 ## Debug log access
 
 UART0 is reserved for the link to the Raspberry Pi, so the firmware never writes logs to
-`Serial`. Instead it opens a WiFi access point and streams its log over telnet:
-
-1. Join the access point (default SSID `robot-debug`, see `secrets.hpp`).
-2. Run `telnet 192.168.4.1 23`.
+`Serial`. Instead it joins the WiFi network from `secrets.hpp` and streams its log over telnet. Run
+`nc -4 robot.local 23` on a computer in the same network.
 
 Each line starts with a three-letter level tag (`DBG`, `INF`, `WRN`, `ERR`). Only one telnet client
 is served at a time.

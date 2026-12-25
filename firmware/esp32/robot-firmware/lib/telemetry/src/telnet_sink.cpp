@@ -1,16 +1,25 @@
 #include "telemetry/telnet_sink.hpp"
 
+#include <ArduinoOTA.h>
+
 #include <string_view>
 
 namespace robot::telemetry {
 
 namespace {
+constexpr const char* kHostname = "robot";
 constexpr std::string_view kGreeting = "robot firmware log stream\r\n";
 constexpr std::string_view kLineEnd = "\r\n";
 }  // namespace
 
-bool startDebugAccessPoint(const char* ssid, const char* password) {
-  return WiFi.softAP(ssid, password);
+void startWifi(const char* ssid, const char* password, const char* ota_password) {
+  WiFi.setHostname(kHostname);
+  // WiFi sleep makes the connection slow and causes false pulses on GPIO 36 (encoder J6).
+  WiFi.setSleep(false);
+  WiFi.begin(ssid, password);
+  ArduinoOTA.setHostname(kHostname);
+  ArduinoOTA.setPassword(ota_password);
+  ArduinoOTA.begin();
 }
 
 void TelnetSink::begin() {

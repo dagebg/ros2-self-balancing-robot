@@ -8,6 +8,7 @@
 // SAFETY: put the robot on a stand with both wheels off the ground before running motor tests.
 
 #include <Arduino.h>
+#include <ArduinoOTA.h>
 #include <WiFi.h>
 #include <Wire.h>
 
@@ -35,6 +36,7 @@ namespace pins = robot::pins;
 constexpr float kTestCommand = 0.3F;  // fraction of the maximum duty
 constexpr std::uint32_t kMotorRunMs = 1000;
 constexpr std::uint32_t kPollMs = 10;
+constexpr std::uint32_t kWifiReportMs = 2000;
 
 robot::logging::Logger g_log;
 robot::telemetry::TelnetSink g_telnet{pins::kTelnetPort};
@@ -188,9 +190,10 @@ void handleCommand(int command) {
 }  // namespace
 
 void setup() {
+  Serial.begin(115200);
   g_log.addSink(g_telnet);
-  robot::telemetry::startDebugAccessPoint(robot::secrets::kDebugApSsid,
-                                          robot::secrets::kDebugApPassword);
+  robot::telemetry::startWifi(robot::secrets::kWifiSsid, robot::secrets::kWifiPassword,
+                              robot::secrets::kOtaPassword);
   g_telnet.begin();
   Wire.begin(pins::kI2cSda, pins::kI2cScl, pins::kI2cClockHz);
 
@@ -211,6 +214,15 @@ void setup() {
 
 void loop() {
   static bool greeted = false;
+  static std::uint32_t last_wifi_report_ms = 0;
+  // Only here, never in waitMs(): an update must not start while a motor test is running.
+  ArduinoOTA.handle();
+  // Shows over USB why telnet is not reachable (status 3 = connected, 1 = network not found).
+  if (millis() - last_wifi_report_ms >= kWifiReportMs) {
+    last_wifi_report_ms = millis();
+    Serial.printf("WiFi status %d, IP %s\n", static_cast<int>(WiFi.status()),
+                  WiFi.localIP().toString().c_str());
+  }
   waitMs(kPollMs);
   const int command = g_telnet.read();
   if (command < 0) {

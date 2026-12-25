@@ -34,6 +34,6 @@ inline constexpr std::uint8_t kMpu9250Address = 0x69;  ///< AD0 tied high
 inline constexpr std::uint8_t kMpu6050Address = 0x68;  ///< AD0 tied low
 
 // --- Debug access ---------------------------------------------------------------------------
-inline constexpr std::uint16_t kTelnetPort = 23;  ///< Log stream over the WiFi SoftAP
+inline constexpr std::uint16_t kTelnetPort = 23;  ///< Log stream over WiFi
 
 }  // namespace robot::pins

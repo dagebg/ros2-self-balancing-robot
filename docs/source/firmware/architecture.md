@@ -10,7 +10,7 @@ in portable classes; `src/main.cpp` only connects them to the hardware and to Fr
 |---|---|---|---|---|
 | `control` | 1 | highest application priority | 5 ms (`vTaskDelayUntil`) | read sensors, run `ControlLoop`, drive motors |
 | `comms` | 0 | medium | 2 ms | UART protocol, telemetry, acknowledgements, log forwarding |
-| Arduino `loop` | 1 | lowest | 20 ms | telnet, state-change logging, link statistics |
+| Arduino `loop` | 1 | lowest | 20 ms | telnet, OTA (motors off only), state-change logging, link statistics |
 
 WiFi runs on core 0 as well, so the control task has core 1 to itself apart from the idle-priority
 Arduino loop.
@@ -75,7 +75,7 @@ noticed and logged by the Arduino loop, which watches the telemetry snapshot.
 ## Start-up sequence
 
 1. Motors off: STBY low, both channels coasting.
-2. Logger with telnet and protocol sinks; WiFi access point.
+2. Logger with telnet and protocol sinks; WiFi and OTA start in the background.
 3. UART0 at 460 800 Bd and a lone `0x00`, so the Pi's parser discards boot-ROM output.
 4. I2C scan, IMU initialization, PCNT encoders.
 5. Task watchdog set to 1 s; control and comms tasks started.

@@ -7,9 +7,11 @@
 /// Credentials that must not be committed.
 namespace robot::secrets {
 
-/// SSID of the debug access point the ESP32 opens.
-inline constexpr const char* kDebugApSsid = "robot-debug";
-/// WPA2 password of the debug access point (at least 8 characters).
-inline constexpr const char* kDebugApPassword = "change-me-please";
+/// Name of the WiFi network the ESP32 joins (2.4 GHz).
+inline constexpr const char* kWifiSsid = "my-wifi";
+/// Password of that network.
+inline constexpr const char* kWifiPassword = "change-me-please";
+/// Password for firmware updates over WiFi. Choose a new one, not the WiFi password.
+inline constexpr const char* kOtaPassword = "change-me-too";
 
 }  // namespace robot::secrets

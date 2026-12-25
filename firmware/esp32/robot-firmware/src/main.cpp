@@ -4,14 +4,15 @@
 //
 //   control task (core 1, high priority, 200 Hz): sensors -> ControlLoop -> motors
 //   comms task   (core 0, medium priority)       : UART <-> protocol, telemetry, acks, logs
-//   Arduino loop (core 1, lowest priority)       : telnet, state-change logging, statistics
+//   Arduino loop (core 1, lowest priority)       : telnet, OTA, state-change logging, statistics
 
 #include <Arduino.h>
-#include <WiFi.h>
+#include <ArduinoOTA.h>
 #include <Wire.h>
 #include <esp_task_wdt.h>
 
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <optional>
 
@@ -115,6 +116,7 @@ app::Mailbox<app::TelemetrySnapshot> g_telemetry;
 app::Link g_link{g_uart};
 app::CommsService g_comms{
     g_link, {g_motion, g_requests, g_acks, g_telemetry, g_log_queue}, kTelemetryPeriodUs};
+std::atomic<bool> g_ota_running{false};
 
 // --- Tasks
 // ----------------------------------------------------------------------------------------
@@ -168,7 +170,9 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
 
 [[noreturn]] void commsTask(void* /*unused*/) {
   for (;;) {
-    g_comms.poll(micros());
+    if (!g_ota_running) {  // the Pi must not arm the robot during an update
+      g_comms.poll(micros());
+    }
     vTaskDelay(pdMS_TO_TICKS(kCommsPeriodMs));
   }
 }
@@ -247,8 +251,10 @@ void setup() {
 
   g_log.addSink(g_telnet);
   g_log.addSink(g_protocol_log);
-  const bool ap_up = robot::telemetry::startDebugAccessPoint(robot::secrets::kDebugApSsid,
-                                                             robot::secrets::kDebugApPassword);
+  ArduinoOTA.onStart([] { g_ota_running = true; });
+  ArduinoOTA.onError([](ota_error_t /*error*/) { g_ota_running = false; });
+  robot::telemetry::startWifi(robot::secrets::kWifiSsid, robot::secrets::kWifiPassword,
+                              robot::secrets::kOtaPassword);
   g_telnet.begin();
 
   // UART0 belongs to the Pi link from here on; the delimiter discards boot-ROM output.
@@ -261,10 +267,7 @@ void setup() {
   g_mpu6050_ok = beginImu(g_mpu6050, "MPU-6050");
   beginEncoders();
 
-  const IPAddress ip = WiFi.softAPIP();
-  g_log.info("robot firmware ready (protocol v%u), debug AP %s, telnet %u.%u.%u.%u:%u",
-             protocol::kProtocolVersion, ap_up ? "up" : "FAILED", ip[0], ip[1], ip[2], ip[3],
-             pins::kTelnetPort);
+  g_log.info("robot firmware ready (protocol v%u)", protocol::kProtocolVersion);
   if (!config::kAllParamsMeasured) {
     g_log.warn("config/robot_params.yaml still contains placeholder values");
   }
@@ -284,6 +287,11 @@ void loop() {
   g_telnet.poll();
 
   const protocol::Telemetry telemetry = g_telemetry.read().telemetry;
+  // Writing the flash stalls the control task: accept updates only while the motors are off.
+  if (telemetry.state == protocol::RobotState::kDisarmed ||
+      telemetry.state == protocol::RobotState::kFault) {
+    ArduinoOTA.handle();
+  }
   if (telemetry.state != last_state) {
     g_log.info("state: %s", stateName(telemetry.state));
     last_state = telemetry.state;

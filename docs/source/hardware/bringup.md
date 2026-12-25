@@ -15,8 +15,8 @@ cd firmware/esp32/robot-firmware
 pio run -e bringup -t upload
 ```
 
-Join the robot's WiFi access point (`robot-debug` unless changed in `secrets.hpp`) and open
-`telnet 192.168.4.1 23`. Press `h` and Enter for the command list.
+The robot joins the WiFi network from `secrets.hpp`. Open `nc -4 robot.local 23` on a computer in the
+same network and press `h` and Enter for the command list.
 
 | Command | Action |
 |---|---|
