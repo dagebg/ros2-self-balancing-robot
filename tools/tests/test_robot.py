@@ -2,6 +2,7 @@
 
 import contextlib
 import os
+import pty
 import socket
 import subprocess
 import sys
@@ -27,6 +28,9 @@ class FakeRobot:
         self.beats = 0
         threading.Thread(target=self._run, daemon=True).start()
 
+    def drives(self):
+        return [command[6:] for command in self.commands if command.startswith("drive")]
+
     def _run(self):
         while True:
             client, _ = self.server.accept()
@@ -43,11 +47,11 @@ class FakeRobot:
                 if not data:
                     return
                 self.beats += data.count(b" ")
-                buffer += data.replace(b" ", b"")
+                buffer += data
             except TimeoutError:
                 pass
             *lines, buffer = buffer.split(b"\n")
-            for line in lines:
+            for line in map(bytes.lstrip, lines):
                 self.commands.append(line.decode())
                 if line.startswith(b"drive"):
                     continue
@@ -66,8 +70,7 @@ def run(robot, tmp_path, command, **options):
     return subprocess.Popen(
         [sys.executable, str(SCRIPT), command, "--quiet"],
         env=environment,
-        stdin=subprocess.PIPE,
-        **options,
+        **{"stdin": subprocess.PIPE, **options},
     )
 
 
@@ -99,15 +102,44 @@ def test_enter_disarms(balancing):
     assert robot.state == 0
 
 
-def test_arrow_keys_drive_and_space_stops(balancing):
+def test_drives_while_a_key_repeats_and_then_stands_still(balancing):
     robot, process = balancing
-    for keys in (b"\x1b[A\x1b[A", b"\x1b[D", b" "):
-        process.stdin.write(keys)
-        process.stdin.flush()
-        time.sleep(0.3)
-    drives = [command for command in robot.commands if command.startswith("drive")]
-    assert drives == ["drive0.050.00", "drive0.100.00", "drive0.100.50", "drive0.000.00"]
+    process.stdin.write(b"\x1b[A")
+    process.stdin.flush()
+    time.sleep(1.0)
+    assert robot.drives() == ["0.20 0.00", "0.00 0.00"]
     assert robot.state == 2
+
+
+def test_holding_and_releasing_several_keys(tmp_path):
+    robot = FakeRobot()
+    master, slave = pty.openpty()
+    process = run(robot, tmp_path, "arm", stdin=slave, stdout=slave)
+    seen = b""
+    while b"\x1b[?u" not in seen:  # asks whether the terminal reports releases
+        seen += os.read(master, 1000)
+    os.write(master, b"\x1b[?3u")
+    threading.Thread(
+        target=lambda: [os.read(master, 1000) for _ in iter(int, 1)], daemon=True
+    ).start()
+    while robot.state != 2:
+        time.sleep(0.05)
+    up, up_released = b"\x1b[A", b"\x1b[1;1:3A"
+    left, left_released = b"\x1b[D", b"\x1b[1;1:3D"
+    for keys in (up, left, up_released, left_released, b"d", b"\x1b[O"):  # the last: focus lost
+        os.write(master, keys)
+        time.sleep(0.8)  # longer than a key counts as held without release events
+    assert robot.drives() == [
+        "0.20 0.00",  # forwards
+        "0.20 1.50",  # curve to the left
+        "0.00 1.50",  # turns on the spot
+        "0.00 0.00",
+        "0.00 -1.50",
+        "0.00 0.00",
+    ]
+    os.write(master, b"\x1b[99;5u")  # Ctrl-C in this protocol
+    assert process.wait(5) == 0
+    assert robot.state == 0
 
 
 def test_picking_it_up_disarms(balancing):

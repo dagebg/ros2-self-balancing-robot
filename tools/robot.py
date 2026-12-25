@@ -3,7 +3,7 @@
 
 tools/robot.py arm      lets the robot balance until Enter, Ctrl-C or `disarm`. Lying on the edge of
                         its chassis it stands up by itself, otherwise hold it upright.
-                        Arrow keys: faster, slower, turn left, turn right. Space: stop.
+                        Hold the arrow keys or WASD to drive and turn, let go to stand still.
 tools/robot.py disarm   switches the motors off, from any terminal
 
 `arm` has to keep running: the robot disarms when it does not hear from it for a second.
@@ -33,9 +33,8 @@ STATUS = re.compile(r" state (\d) pitch\s+(\S+) deg rate\s+\S+ deg/s vel\s+(\S+)
 DISARMED, ARMED, BALANCING, FAULT = "0", "1", "2", "3"
 START_TILT = 3.0  # [deg] the firmware starts balancing within this
 LYING_TILT = (10.0, 34.0)  # [deg] range in which it can stand up by itself
-SPEED_STEP, SPEED_LIMIT = 0.05, 0.2  # [m/s] per key press
-TURN_STEP, TURN_LIMIT = 0.5, 1.5  # [rad/s] per key press, positive to the left
-DRIVE_TIME = 5.0  # [s] stops when no key was pressed for this long
+DRIVE_SPEED, TURN_SPEED = 0.2, 1.5  # [m/s], [rad/s] while a key is held
+REPEAT_TIME = 0.6  # [s] a key counts as held this long if the terminal does not report releases
 RUNAWAY_SPEED, RUNAWAY_TIME = 0.5, 0.5  # [m/s], [s] for example when the robot is picked up
 
 
@@ -96,56 +95,90 @@ class Robot:
         raise ConnectionError(f"Keine Antwort vom Roboter ({text})")
 
 
-KEYS = {b"\n": "off", b" ": "stop", b"A": "faster", b"B": "slower", b"C": "right", b"D": "left"}
+DIRECTIONS = {b"A": "up", b"B": "down", b"C": "right", b"D": "left"}
+DIRECTIONS.update({b"w": "up", b"s": "down", b"d": "right", b"a": "left"})
+# Arrow key, other key with its event (kitty keyboard protocol), focus change, plain key.
+KEY_EVENT = re.compile(
+    rb"\x1b(?:\[(?:1;\d+(?::(?P<arrow_event>\d))?)?|O)(?P<arrow>[ABCD])"
+    rb"|\x1b\[(?P<code>\d+)(?:;(?P<modifiers>\d+)(?::(?P<event>\d))?)?u"
+    rb"|\x1b\[(?P<focus>[IO])"
+    rb"|(?P<plain>[\r\nwasd])"
+)
+UNFINISHED = re.compile(rb"\x1b(?:\[[\d;:?]*|O)?$")
+RELEASED = b"3"
+CTRL = 4
 
 
 class Keyboard:
-    """Single key presses, without waiting for Enter. Restores the terminal at the end."""
+    """Knows which direction keys are held down.
+
+    Plain terminals only send repeated key presses. Terminals with the kitty keyboard protocol
+    (Ghostty, kitty, WezTerm, ...) also report releases, and so several keys at the same time.
+    """
 
     def __enter__(self):
-        self.open = True
+        self.open, self.buffer, self.held, self.reports_releases = True, b"", {}, False
         self.terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
         if self.terminal:
             tty.setcbreak(sys.stdin)
+            print("\x1b[>3u\x1b[?1004h\x1b[?u", end="", flush=True)  # releases, focus, supported?
+            if select.select([sys.stdin], [], [], 0.3)[0]:
+                answer = os.read(sys.stdin.fileno(), 64)
+                self.reports_releases = re.search(rb"\x1b\[\?\d+u", answer) is not None
         return self
 
     def __exit__(self, *_):
         if self.terminal:
-            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, self.terminal)
+            print("\x1b[<u\x1b[?1004l", end="", flush=True)
+            termios.tcsetattr(sys.stdin, termios.TCSAFLUSH, self.terminal)
 
-    def pressed(self):
-        if not self.open or not select.select([sys.stdin], [], [], 0)[0]:
-            return []
-        data = os.read(sys.stdin.fileno(), 64)
-        self.open = data != b""
-        # An arrow key is ESC [ A or ESC O A.
-        found = re.findall(rb"\x1b[\[O]([ABCD])|([\n ])", data)
-        return [KEYS[arrow or other] for arrow, other in found]
+    def off(self):
+        """Reads the keys. True if Enter or Ctrl-C was pressed."""
+        off = False
+        if self.open and select.select([sys.stdin], [], [], 0)[0]:
+            data = os.read(sys.stdin.fileno(), 256)
+            self.open = data != b""
+            self.buffer += data
+            for event in KEY_EVENT.finditer(self.buffer):
+                off = self._handle(event) or off
+            unfinished = UNFINISHED.search(self.buffer)
+            self.buffer = unfinished[0] if unfinished else b""
+        now = time.monotonic()
+        self.held = {key: until for key, until in self.held.items() if until > now}
+        return off
+
+    def _handle(self, event):
+        if event["plain"] in (b"\r", b"\n"):
+            return True
+        if event["focus"]:  # another window is active and gets the releases
+            self.held.clear()
+            return False
+        key = event["arrow"] or event["plain"]
+        if event["code"]:
+            key = bytes([int(event["code"])]) if int(event["code"]) < 128 else b""
+            if key == b"c" and (int(event["modifiers"] or 1) - 1) & CTRL:
+                return True
+        if key in DIRECTIONS:
+            if RELEASED in (event["arrow_event"], event["event"]):
+                self.held.pop(DIRECTIONS[key], None)
+            else:
+                hold = float("inf") if self.reports_releases else REPEAT_TIME
+                self.held[DIRECTIONS[key]] = time.monotonic() + hold
+        return False
 
 
 class Drive:
-    """Speed and turning rate that the arrow keys set in steps, so that curves are possible."""
+    """Turns the held keys into speed and turning rate. Without keys the robot stands still."""
 
     def __init__(self, robot):
-        self.robot, self.speed, self.turn, self.last_key = robot, 0.0, 0.0, 0.0
+        self.robot, self.speed, self.turn = robot, 0.0, 0.0
 
-    def press(self, key):
-        speed = {"faster": SPEED_STEP, "slower": -SPEED_STEP}.get(key, 0.0)
-        turn = {"left": TURN_STEP, "right": -TURN_STEP}.get(key, 0.0)
-        if key == "stop":
-            self.set(0.0, 0.0)
-        elif speed or turn:
-            self.set(self.speed + speed, self.turn + turn)
-
-    def set(self, speed, turn):
-        self.speed = round(max(-SPEED_LIMIT, min(SPEED_LIMIT, speed)), 2)
-        self.turn = round(max(-TURN_LIMIT, min(TURN_LIMIT, turn)), 2)
-        self.last_key = time.monotonic()
-        self.robot.send(f"drive {self.speed:.2f} {self.turn:.2f}")
-
-    def stop_when_forgotten(self):
-        if (self.speed or self.turn) and time.monotonic() - self.last_key > DRIVE_TIME:
-            self.set(0.0, 0.0)
+    def update(self, held):
+        speed = DRIVE_SPEED * (("up" in held) - ("down" in held))
+        turn = TURN_SPEED * (("left" in held) - ("right" in held))
+        if (speed, turn) != (self.speed, self.turn):
+            self.speed, self.turn = speed, turn
+            self.robot.send(f"drive {speed:.2f} {turn:.2f}")
 
 
 def lies_still(robot, seconds=1.0):
@@ -169,7 +202,7 @@ def balance(robot, voice, keyboard, stop):
     end = time.monotonic() + COUNTDOWN
     while time.monotonic() < end:  # keep the connection alive during the countdown
         robot.lines()
-        if stop() or "off" in keyboard.pressed():
+        if stop() or keyboard.off():
             return "Abgebrochen."
     robot.send("standup" if lying else "arm")
     if "ok" not in robot.wait_for("arm/disarm:"):
@@ -178,12 +211,9 @@ def balance(robot, voice, keyboard, stop):
     state, hint_time, fast_since, top_speed = ARMED, 0.0, None, 0.0
     drive = Drive(robot)
     while True:
-        keys = keyboard.pressed()
-        if stop() or "off" in keys:
+        if stop() or keyboard.off():
             return "Aus."
-        for key in keys:
-            drive.press(key)
-        drive.stop_when_forgotten()
+        drive.update(keyboard.held)
         for line in robot.lines():
             match = STATUS.search(line)
             if not match:
