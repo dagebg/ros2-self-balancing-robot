@@ -4,7 +4,6 @@ Icon?
 ehthumbs.db
 desktop.ini
 
-
 venv/
 .env
 .env.*
@@ -87,3 +86,6 @@ mechanical_hardware/schematics/.history/
 firmware/esp32/robot-firmware/include/secrets.hpp
 
 .history/
+
+todo_nextstep.txt
+project_guide.txt
