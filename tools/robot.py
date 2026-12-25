@@ -4,6 +4,7 @@
 tools/robot.py arm      lets the robot balance until Enter, Ctrl-C or `disarm`. Lying on the edge of
                         its chassis it stands up by itself, otherwise hold it upright.
                         Hold the arrow keys or WASD to drive and turn, let go to stand still.
+                        --speed 0.4 drives faster, with the same acceleration.
 tools/robot.py disarm   switches the motors off, from any terminal
 
 `arm` has to keep running: the robot disarms when it does not hear from it for a second.
@@ -34,8 +35,11 @@ DISARMED, ARMED, BALANCING, FAULT = "0", "1", "2", "3"
 START_TILT = 3.0  # [deg] the firmware starts balancing within this
 LYING_TILT = (10.0, 34.0)  # [deg] range in which it can stand up by itself
 DRIVE_SPEED, TURN_SPEED = 0.3, 1.5  # [m/s], [rad/s] while a key is held
+# [m/s] Faster, the motors have too little torque left for balancing (0.57 of it is needed at 0.42).
+MAX_SPEED = 0.45
 REPEAT_TIME = 0.6  # [s] a key counts as held this long if the terminal does not report releases
-RUNAWAY_SPEED, RUNAWAY_TIME = 0.5, 0.5  # [m/s], [s] for example when the robot is picked up
+# [m/s] above the wanted speed, [s]: switch off, for example when the robot is picked up
+RUNAWAY_MARGIN, RUNAWAY_TIME = 0.2, 0.5
 
 
 class Voice:
@@ -177,11 +181,11 @@ class Keyboard:
 class Drive:
     """Turns the held keys into speed and turning rate. Without keys the robot stands still."""
 
-    def __init__(self, robot):
-        self.robot, self.speed, self.turn = robot, 0.0, 0.0
+    def __init__(self, robot, top_speed):
+        self.robot, self.top_speed, self.speed, self.turn = robot, top_speed, 0.0, 0.0
 
     def update(self, held):
-        speed = DRIVE_SPEED * (("up" in held) - ("down" in held))
+        speed = self.top_speed * (("up" in held) - ("down" in held))
         turn = TURN_SPEED * (("left" in held) - ("right" in held))
         if (speed, turn) != (self.speed, self.turn):
             self.speed, self.turn = speed, turn
@@ -197,10 +201,13 @@ def lies_still(robot, seconds=1.0):
     return LYING_TILT[0] < lowest and highest < LYING_TILT[1] and highest - lowest < 0.5
 
 
-def balance(robot, voice, keyboard, stop):
+def balance(robot, voice, keyboard, stop, drive_speed=DRIVE_SPEED):
     """Runs from arming to the end and returns the reason for the end."""
     robot.send("disarm")  # clears an old fault
     robot.wait_for("arm/disarm:")
+    robot.send(f"set max_vel {drive_speed:.2f}")
+    if "ok" not in robot.wait_for("set max_vel"):
+        return "Das Tempo wurde nicht übernommen. Versuch es noch einmal."
     lying = lies_still(robot)
     if lying:
         voice.say("Abstand halten. Er steht selbst auf in drei, zwei, eins.")
@@ -216,7 +223,7 @@ def balance(robot, voice, keyboard, stop):
         return "Abgelehnt. Leg den Roboter kurz still hin und versuch es noch einmal."
 
     state, hint_time, fast_since, top_speed = ARMED, 0.0, None, 0.0
-    drive = Drive(robot)
+    drive = Drive(robot, drive_speed)
     while True:
         if stop() or keyboard.off():
             return "Aus."
@@ -240,7 +247,7 @@ def balance(robot, voice, keyboard, stop):
             if state == ARMED and abs(pitch) > START_TILT and now - hint_time > 1.8:
                 hint_time = now
                 voice.say("weiter nach vorne" if pitch < 0 else "weiter nach hinten")
-            if state != BALANCING or abs(speed) < RUNAWAY_SPEED:
+            if state != BALANCING or abs(speed) < drive_speed + RUNAWAY_MARGIN:
                 fast_since = None
             elif fast_since is None:
                 fast_since = now
@@ -254,7 +261,7 @@ def balance(robot, voice, keyboard, stop):
             sys.stdout.flush()
 
 
-def arm(voice):
+def arm(voice, drive_speed):
     lock = open(LOCK_PATH, "a+")  # noqa: SIM115 - held until the process ends
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -271,7 +278,7 @@ def arm(voice):
     try:
         robot = Robot()
         with Keyboard() as keyboard:
-            reason = balance(robot, voice, keyboard, lambda: bool(stopped))
+            reason = balance(robot, voice, keyboard, lambda: bool(stopped), drive_speed)
     except OSError as error:
         reason = f"{error}. Ohne Verbindung schaltet sich der Roboter nach einer Sekunde ab."
     finally:
@@ -317,8 +324,15 @@ def main():
     )
     parser.add_argument("command", choices=["arm", "disarm"])
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
+    parser.add_argument("--speed", type=float, default=DRIVE_SPEED, help="in m/s, up to 0.45")
     arguments = parser.parse_args()
-    {"arm": arm, "disarm": disarm}[arguments.command](Voice(not arguments.quiet))
+    if not 0.1 <= arguments.speed <= MAX_SPEED:
+        parser.error(f"--speed: 0.1 bis {MAX_SPEED}")
+    voice = Voice(not arguments.quiet)
+    if arguments.command == "arm":
+        arm(voice, arguments.speed)
+    else:
+        disarm(voice)
 
 
 if __name__ == "__main__":

@@ -55,6 +55,9 @@ class FakeRobot:
                 self.commands.append(line.decode())
                 if line.startswith(b"drive"):
                     continue
+                if line.startswith(b"set"):
+                    client.sendall(b"INF " + line + b": ok\r\n")
+                    continue
                 self.state = 2 if line in (b"arm", b"standup") else 0
                 client.sendall(b"INF arm/disarm: ok\r\n")
             client.sendall(
@@ -63,12 +66,12 @@ class FakeRobot:
             )
 
 
-def run(robot, tmp_path, command, **options):
+def run(robot, tmp_path, *command, **options):
     environment = {**os.environ, "ROBOT_HOST": "127.0.0.1", "ROBOT_PORT": str(robot.port)}
     environment["ROBOT_COUNTDOWN"] = "0.5"
     environment["TMPDIR"] = str(tmp_path)
     return subprocess.Popen(
-        [sys.executable, str(SCRIPT), command, "--quiet"],
+        [sys.executable, str(SCRIPT), *command, "--quiet"],
         env=environment,
         **{"stdin": subprocess.PIPE, **options},
     )
@@ -140,6 +143,24 @@ def test_holding_and_releasing_several_keys(tmp_path):
     os.write(master, b"\x1b[99;5u")  # Ctrl-C in this protocol
     assert process.wait(5) == 0
     assert robot.state == 0
+
+
+def test_drives_faster_on_request(tmp_path):
+    robot = FakeRobot()
+    process = run(robot, tmp_path, "arm", "--speed", "0.4")
+    end = time.time() + 10
+    while robot.state != 2 and time.time() < end:
+        time.sleep(0.05)
+    process.stdin.write(b"w")
+    process.stdin.flush()
+    robot.speed = 0.55  # overshoots, but is not picked up
+    time.sleep(1.0)
+    assert "set max_vel 0.40" in robot.commands
+    assert "0.40 0.00" in robot.drives()
+    assert robot.state == 2
+    robot.speed = 0.8
+    assert process.wait(5) == 0
+    assert run(robot, tmp_path, "arm", "--speed", "0.6").wait(5) != 0
 
 
 def test_picking_it_up_disarms(balancing):
