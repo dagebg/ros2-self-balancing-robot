@@ -10,6 +10,19 @@ namespace {
 constexpr const char* kHostname = "robot";
 constexpr std::string_view kGreeting = "robot firmware log stream\r\n";
 constexpr std::string_view kLineEnd = "\r\n";
+constexpr std::uint32_t kReconnectMs = 10'000;
+
+/// After a reset the ESP32 sometimes joins the network but never gets an IP address. The WiFi
+/// library does not notice this, so join again after a while. Does not block.
+void reconnectIfStuck() {
+  static std::uint32_t last_ok_ms = 0;
+  if (WiFi.status() == WL_CONNECTED) {
+    last_ok_ms = millis();
+  } else if (millis() - last_ok_ms >= kReconnectMs) {
+    last_ok_ms = millis();
+    WiFi.reconnect();
+  }
+}
 }  // namespace
 
 void startWifi(const char* ssid, const char* password, const char* ota_password) {
@@ -30,6 +43,7 @@ void TelnetSink::begin() {
 bool TelnetSink::clientConnected() { return client_.connected() != 0; }
 
 void TelnetSink::poll() {
+  reconnectIfStuck();
   if (!server_.hasClient()) {
     return;
   }

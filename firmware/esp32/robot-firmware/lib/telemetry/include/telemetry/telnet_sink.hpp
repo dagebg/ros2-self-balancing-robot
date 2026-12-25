@@ -31,7 +31,7 @@ class TelnetSink final : public logging::Sink {
   /// Starts listening. Call after startWifi().
   void begin();
 
-  /// Accepts pending connections. Call periodically from one task.
+  /// Accepts pending connections and keeps the WiFi connected. Call periodically from one task.
   void poll();
 
   void write(logging::Level level, std::string_view message) override;
