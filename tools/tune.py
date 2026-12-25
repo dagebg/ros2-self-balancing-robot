@@ -43,17 +43,26 @@ SEARCH = {
     "yaw_kp": (0.05, 0.35, 1.35),
     "yaw_ki": (0.1, 1.5, 1.5),
 }
+# Tried first, all at once. They come from a model with a soft connection between motor and floor
+# (foam tyres), fitted to the recordings of this robot: it needs much more damping.
+CANDIDATES = (
+    {"pitch_kp": 3.2, "vel_kp": 0.24, "friction": 0.02},  # best values with the loose tyres
+    {"pitch_kp": 3.2, "vel_kp": 0.24, "pitch_kd": 0.07},
+    {"pitch_kp": 3.2, "vel_kp": 0.24, "pitch_kd": 0.09},
+    {"pitch_kp": 4.0, "vel_kp": 0.24, "pitch_kd": 0.09},
+    {"pitch_kp": 4.0, "vel_kp": 0.24, "pitch_kd": 0.12, "pitch_ki": 25.0},
+)
 DRIVE_LEVELS = ((0.3, 0.6), (0.35, 0.8), (0.4, 1.0), (0.45, 1.2))  # max_vel, max_acc
 BETTER = 0.03  # a change must improve the score by at least this share
 BROKEN = 1.6  # a score this bad with the good values means that something came loose
 # Metric: (weight, smallest value that still counts as a difference)
 METRICS = {
     "stand_shake": (2, 1.0),  # [deg/s] rms of the pitch rate
-    "stand_drift": (1, 0.01),  # [m]
+    "stand_drift": (1, 0.03),  # [m]
     "push_peak": (1, 1.0),  # [deg]
     "push_settle": (2, 0.2),  # [s]
-    "drive_error": (2, 0.05),  # mean speed error / speed
-    "drive_shake": (2, 2.0),  # [deg/s] rms of the fast part of the pitch rate
+    "drive_error": (3, 0.05),  # mean speed error / speed
+    "drive_shake": (3, 2.0),  # [deg/s] rms of the fast part of the pitch rate
     "turn_error": (2, 0.05),
     "turn_shake": (1, 2.0),
 }
@@ -183,6 +192,7 @@ class Session:
             "best": dict(START),
             "baseline": None,
             "done": [],
+            "candidate": 0,
             "level": 0,
             "finished": False,
         }
@@ -450,42 +460,50 @@ class Tuner:
             self.state = "0"
             self.voice.say("Plötzlich viel unruhiger. Bitte Räder und Kabel prüfen.", wait=True)
 
+    def accept(self, changes, name, parts, old):
+        """Lets the changed values compete with the best ones, in turns. True if they won."""
+        state, new = self.session.state, []
+        candidate = {**state["best"], **changes}
+        text = ", ".join(f"{key}={value:.4g}" for key, value in changes.items())
+        for _ in range(3):
+            new.append(self.scored(candidate, parts, text, may_fall=True))
+            if mean(new) > 1.05 * mean(old):
+                break  # not worth more trials
+            old.append(self.reference(name, parts))
+        better = len(new) == 3 and clearly_better(new, old)
+        print(
+            f"\r\033[K  {text}: Note {mean(new):.2f} (bisher {mean(old):.2f})"
+            + ("  -> übernommen" if better else "")
+        )
+        if better:
+            state["best"], old[:] = candidate, new
+            self.session.save()
+        return better
+
+    def try_candidates(self):
+        state, old = self.session.state, []
+        while state["candidate"] < len(CANDIDATES):
+            number = state["candidate"] + 1
+            self.voice.say(f"Kandidat {number} von {len(CANDIDATES)}.")
+            old = old or [self.reference("Kandidaten", BALANCE_PARTS)]
+            self.accept(CANDIDATES[number - 1], "Kandidaten", BALANCE_PARTS, old)
+            state["candidate"] = number
+            self.session.save()
+
     def tune(self):
         state = self.session.state
         for name in SEARCH:
             if name in state["done"]:
                 continue
             self.voice.say(f"Ich prüfe {SPOKEN[name]}.")
-            parts = (
-                ("stand", "turn")
-                if name.startswith("yaw")
-                else ("stand", "push+", "push-", "drive")
-            )
+            parts = ("stand", "turn") if name.startswith("yaw") else BALANCE_PARTS
             old = [self.reference(name, parts)]
             for up in (True, False):
                 improved = False
-                while True:
-                    value = self.neighbour(name, up)
-                    if value is None:
+                while (value := self.neighbour(name, up)) is not None:
+                    if not self.accept({name: value}, name, parts, old):
                         break
-                    candidate, new = {**state["best"], name: value}, []
-                    for _ in range(3):
-                        new.append(
-                            self.scored(candidate, parts, f"{name}={value:.4g}", may_fall=True)
-                        )
-                        if mean(new) > 1.05 * mean(old):
-                            break  # not worth more trials
-                        old.append(self.reference(name, parts))
-                    better = len(new) == 3 and clearly_better(new, old)
-                    print(
-                        f"\r\033[K  {name} = {value:.4g}: "
-                        f"Note {mean(new):.2f} (bisher {mean(old):.2f})"
-                        + ("  -> übernommen" if better else "")
-                    )
-                    if not better:
-                        break
-                    state["best"], old, improved = candidate, new, True
-                    self.session.save()
+                    improved = True
                 if improved:
                     break
             state["done"].append(name)
@@ -553,7 +571,8 @@ class Tuner:
         print("\r\033[K" + "\n".join(lines))
 
 
-ALL_PARTS = ("stand", "push+", "push-", "drive", "turn")
+BALANCE_PARTS = ("stand", "push+", "push-", "drive")
+ALL_PARTS = (*BALANCE_PARTS, "turn")
 SPOKEN = {
     "pitch_kd": "die Dämpfung",
     "pitch_kp": "die Steifigkeit",
@@ -590,6 +609,7 @@ def main():
                 for name, value in session.state["baseline"].items():
                     print(f"\r\033[K{name:14} {value:8.2f}")
             else:
+                tuner.try_candidates()
                 tuner.tune()
                 tuner.faster()
                 tuner.by_hand()
