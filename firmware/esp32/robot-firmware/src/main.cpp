@@ -248,7 +248,8 @@ std::optional<drivers::ImuReading> readImu(drivers::Mpu6xxx& imu, bool ok) {
     }
 
     const app::MotionTarget target = g_motion.read();
-    const bool link_alive = target.received_any && start - target.last_rx_us < kLinkTimeoutUs;
+    // Not `start`: a message that arrived since then would seem to be 71 minutes old.
+    const bool link_alive = target.received_any && micros() - target.last_rx_us < kLinkTimeoutUs;
     app::MotionCommand command =
         g_armed_by_telnet ? app::MotionCommand{g_drive_linear, g_drive_angular, true}
                           : app::MotionCommand{target.linear, target.angular, link_alive};
