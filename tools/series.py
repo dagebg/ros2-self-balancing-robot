@@ -4,6 +4,7 @@
 tools/series.py               starts, or continues the last unfinished series
 tools/series.py --new         starts from the beginning
 tools/series.py --blocks 5    fewer repetitions than the usual 10
+tools/series.py --straight    without turning and curves, needs only a straight lane
 
 In every run the robot stands up from the floor, stands still, gets two pushes from its motors,
 drives, reacts to short commands, turns, drives a curve, returns to the start and lies down. A block
@@ -48,7 +49,8 @@ CAUSES = {
     "4": ("Räder gerutscht", False),
     "5": ("Kabel, Akku oder Verbindung", True),
 }
-LIE_DOWN_WAY = 0.17  # [m] it rolls back this far while it lies down
+STRAIGHT_PARTS = tuple(part for part in ALL_PARTS if part not in ("turn", "curve"))
+LIE_DOWN_WAY = 0.17  # [m] it rolls back about this far while it lies down
 ON_EDGE = (20.0, 34.0)  # [deg] tilt at which it rests on its front edge
 
 
@@ -124,6 +126,7 @@ class Series(Tuner):
     def __init__(self, *arguments):
         super().__init__(*arguments)
         self.x, self.y, self.heading = 0.0, 0.0, 0.0  # [m], [rad] from the start
+        self.lie_down_way = LIE_DOWN_WAY
 
     def _track(self, tick):
         if self.previous:
@@ -204,18 +207,20 @@ class Series(Tuner):
 
     def go_home(self):
         """Back to the start, so far in front of it that the robot lies down on it."""
+        straight = self.session.state["straight"]
         for _ in range(3):
-            dx, dy = LIE_DOWN_WAY - self.x, -self.y
+            dx, dy = self.lie_down_way - self.x, 0.0 if straight else -self.y
             distance = math.hypot(dx, dy)
-            if distance < 0.1:
+            if distance < 0.05:
                 break
             way = wrap(math.atan2(dy, dx) - self.heading)
             backwards = abs(way) > math.pi / 2
-            self.turn_by(wrap(way + math.pi) if backwards else way)
+            if not straight:
+                self.turn_by(wrap(way + math.pi) if backwards else way)
             speed = -0.15 if backwards else 0.15
             self.run_for(distance / 0.15, f"drive {speed} 0")
             self.run_for(0.8, "drive 0 0")
-        for _ in range(3):
+        for _ in range(3):  # on the spot, so that it stays on its lane
             self.turn_by(wrap(-self.heading))
 
     def stand_up(self):
@@ -246,6 +251,8 @@ class Series(Tuner):
         self.live = []
         self.robot.send("laydown")
         metrics = lie_down_metrics(self.collect(8.0))
+        if metrics:  # the next time it stops this far in front of the start
+            self.lie_down_way += 0.5 * (-metrics["way"] - self.lie_down_way)
         disturbed = not metrics and self.ask_cause("Das Hinlegen hat nicht geklappt.")
         self.note(event="down", metrics=metrics or None, disturbed=disturbed)
         self.session.save()
@@ -257,7 +264,8 @@ class Series(Tuner):
         best, bumped = self.session.state["best"], False
         self.stand_up()
         try:
-            self.trial({**best, **VARIANTS[name]}, ALL_PARTS, name)
+            parts = STRAIGHT_PARTS if self.session.state["straight"] else ALL_PARTS
+            self.trial({**best, **VARIANTS[name]}, parts, name)
         except Bumped:
             bumped = True
         self.use(best)
@@ -302,6 +310,7 @@ def main():
     )
     parser.add_argument("--new", action="store_true", help="do not continue an unfinished series")
     parser.add_argument("--blocks", type=int, default=10, help="runs with each set of values")
+    parser.add_argument("--straight", action="store_true", help="no turning, no curves")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
 
@@ -312,6 +321,7 @@ def main():
     session = SeriesSession(folder or FOLDER / started.strftime("%Y-%m-%d_%H%M%S"))
     session.state.setdefault("order", randomised(options.blocks, int(started.timestamp())))
     session.state.setdefault("done", 0)
+    session.state.setdefault("straight", options.straight)
     session.save()
     voice = Voice(not options.quiet)
     with Keyboard() as keyboard:
