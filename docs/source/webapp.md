@@ -7,7 +7,7 @@ A browser control panel in `webapp/` (React, TypeScript, Vite). It talks to the 
 | Panel | Function |
 |---|---|
 | Status | connection, controller state, latched faults, pitch, motor commands, loop time, odometry |
-| Arming | Arm / Disarm, with the ESP32's answer; Stand up from the floor after a countdown, Lie down on it again |
+| Arming | Arm / Disarm, with the ESP32's answer; Stand up from the floor, Lie down on it again |
 | Drive | virtual joystick (drag) and keyboard (arrows / WASD); enabled only while balancing |
 | Controller gains | live PID tuning through the bridge's parameter services |
 | Telemetry | the last 10 s of pitch and both motor commands |

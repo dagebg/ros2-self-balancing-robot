@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { App } from "./App";
 import { FakeClient } from "./test/fakeClient";
@@ -36,36 +36,16 @@ describe("App", () => {
     expect(client.armRequests).toEqual([true, false]);
   });
 
-  it("stands up after a countdown that Disarm cancels", async () => {
-    vi.useFakeTimers();
+  it("stands up and lies down", async () => {
     const client = renderApp();
-    const standUp = screen.getByRole("button", { name: "Stand up" });
-    fireEvent.click(standUp);
-    expect(screen.getByRole("timer")).toHaveTextContent("3");
-    await act(() => vi.advanceTimersByTimeAsync(2500));
-    expect(screen.getByRole("timer")).toHaveTextContent("1");
-    fireEvent.click(screen.getByRole("button", { name: "Disarm" }));
-    await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(client.standUpRequests).toEqual([]);
-    expect(client.armRequests).toEqual([false]);
+    client.armResult = { success: true, message: "standing up" };
+    fireEvent.click(screen.getByRole("button", { name: "Stand up" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("standing up"));
 
-    fireEvent.click(standUp);
-    await act(() => vi.advanceTimersByTimeAsync(3000));
-    expect(client.standUpRequests).toEqual([true]);
-
-    fireEvent.click(standUp);
-    vi.setSystemTime(Date.now() + 60_000); // the phone was locked
-    await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(client.standUpRequests).toEqual([true]);
-    vi.useRealTimers();
-  });
-
-  it("lies down without a countdown", async () => {
-    const client = renderApp();
     client.armResult = { success: true, message: "lying down" };
     fireEvent.click(screen.getByRole("button", { name: "Lie down" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("lying down"));
-    expect(client.standUpRequests).toEqual([false]);
+    expect(client.standUpRequests).toEqual([true, false]);
   });
 
   it("disables arming while disconnected", () => {
