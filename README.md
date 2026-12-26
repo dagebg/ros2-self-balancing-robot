@@ -15,7 +15,7 @@ and a web app in the browser controls it.
 
 <p align="center">
   <img src="docs/img/robot.webp" width="100%" alt="The robot stands up from the floor, drives and lies down again" />
-  <br /><em>The real robot in real time. Only the background was replaced.</em>
+  <br /><em>The real robot in real time. The background was replaced and the colours corrected.</em>
 </p>
 
 <p align="center">
