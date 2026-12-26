@@ -17,17 +17,12 @@ CI job and documentation together.
 | 10 | Gazebo software-in-the-loop simulation | Done |
 | 11 | Web app control panel | Done |
 | 12 | Release and deployment pipeline (firmware images, Docker on the Pi) | Done |
-| 13 | Showcase README and v0.1.0 release | Done |
+| 13 | Project front page and release process | Done |
 | 14 | Hardware bring-up, first balance and tuning on the robot | Done |
 | 15 | Standing up and lying down by itself | Done |
 
-## Next: on the robot
+## Next
 
-1. Fix the schematic issues listed in {doc}`../hardware/known-issues`.
-2. Camera on the Raspberry Pi with a live picture in the web app, then following a person.
-
-## Future work
-
-- Battery-voltage sensing (needs a voltage divider to a free ADC1 pin) and a low-battery cut-off.
-- State-space (LQR) balance controller as an alternative to cascaded PID.
-- AK8963 magnetometer driver, calibration and yaw fusion from the MPU-9250.
+- Camera on the Raspberry Pi, with the picture in the web app and following a person.
+- Battery-voltage sensing with a low-battery cut-off (needs a voltage divider to a free ADC1 pin).
+- Learning better controller values while driving, within fixed safety limits.

@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -313,13 +313,13 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="ros2-self-balancing-robot">
 <h1>ROS2 Self-Balancing Robot<a class="headerlink" href="#ros2-self-balancing-robot" title="Link to this heading">¶</a></h1>
-<p>A two-wheeled, self-balancing differential-drive robot built from scratch: a 3D-printed chassis,
-an ESP32 running the real-time balance loop, and a Raspberry Pi 4 running ROS 2 Jazzy as the
-high-level layer, controlled from a browser.</p>
+<p>A two-wheeled robot that stands up from the floor by itself, balances, drives and lies down again. An
+ESP32 closes the balance loop at 200 Hz, a Raspberry Pi 4 runs ROS 2 Jazzy as the high-level layer,
+and a web app controls the robot from any browser.</p>
+<img alt="The robot stands up from the floor, drives and lies down again" src="_images/robot.webp" />
 <ul class="simple">
 <li><p><strong>Source:</strong> <a class="reference external" href="https://github.com/dagebg/ros2-self-balancing-robot">github.com/dagebg/ros2-self-balancing-robot</a></p></li>
-<li><p><strong>Status:</strong> software complete and verified in simulation; hardware bring-up next
-(<a class="reference internal" href="overview/roadmap.html"><span class="doc">Roadmap</span></a>).</p></li>
+<li><p><strong>Changes:</strong> <a class="reference internal" href="changelog.html"><span class="doc">Changelog</span></a> and <a class="reference internal" href="overview/roadmap.html"><span class="doc">Roadmap</span></a></p></li>
 </ul>
 <section id="where-to-start">
 <h2>Where to start<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
@@ -340,13 +340,16 @@ high-level layer, controlled from a browser.</p>
 <tr class="row-even"><td><p>run it without hardware</p></td>
 <td><p><a class="reference internal" href="ros2/simulation.html"><span class="doc">Simulation</span></a> and <a class="reference internal" href="webapp.html"><span class="doc">Web app</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>bring up the real robot</p></td>
-<td><p><a class="reference internal" href="hardware/bringup.html"><span class="doc">Hardware bring-up</span></a>, then <a class="reference internal" href="firmware/tuning.html"><span class="doc">Calibration and tuning</span></a></p></td>
+<tr class="row-odd"><td><p>build and start the robot</p></td>
+<td><p><a class="reference internal" href="hardware/bringup.html"><span class="doc">Hardware bring-up</span></a>, <a class="reference internal" href="deployment/pi-setup.html"><span class="doc">Raspberry Pi setup</span></a>, <a class="reference internal" href="firmware/tuning.html"><span class="doc">Driving, tuning and measuring</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>set up a development machine</p></td>
+<tr class="row-even"><td><p>drive it</p></td>
+<td><p><a class="reference internal" href="webapp.html"><span class="doc">Web app</span></a> or <code class="docutils literal notranslate"><span class="pre">tools/robot.py</span></code> (<a class="reference internal" href="firmware/tuning.html"><span class="doc">Driving, tuning and measuring</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>set up a development machine</p></td>
 <td><p><a class="reference internal" href="development/setup.html"><span class="doc">Development environment</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>know why things are the way they are</p></td>
+<tr class="row-even"><td><p>know why things are the way they are</p></td>
 <td><p><a class="reference internal" href="development/adr/index.html"><span class="doc">Architecture decision records</span></a></p></td>
 </tr>
 </tbody>
@@ -362,8 +365,7 @@ high-level layer, controlled from a browser.</p>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="overview/roadmap.html">Roadmap</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="overview/roadmap.html#next-on-the-robot">Next: on the robot</a></li>
-<li class="toctree-l2"><a class="reference internal" href="overview/roadmap.html#future-work">Future work</a></li>
+<li class="toctree-l2"><a class="reference internal" href="overview/roadmap.html#next">Next</a></li>
 </ul>
 </li>
 </ul>
@@ -390,7 +392,7 @@ high-level layer, controlled from a browser.</p>
 <li class="toctree-l2"><a class="reference internal" href="firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Driving, tuning and measuring</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/index.html#project-layout">Project layout</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/index.html#build-flash-and-test">Build, flash and test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/index.html#credentials">Credentials</a></li>
@@ -450,13 +452,7 @@ high-level layer, controlled from a browser.</p>
 <li class="toctree-l2"><a class="reference internal" href="deployment/docker.html#security">Security</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="deployment/networking.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="deployment/networking.html#raspberry-pi-configuration-netplan-systemdresolved">Raspberry Pi configuration (netplan + systemd‑resolved)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="deployment/networking.html#fedora-pc-configuration">Fedora PC configuration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="deployment/networking.html#usage">Usage</a></li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Network</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">

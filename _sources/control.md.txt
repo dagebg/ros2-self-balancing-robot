@@ -72,15 +72,15 @@ relative to the chassis. `sim::WheeledPendulum` implements exactly these equatio
 tests run the real controller against it.
 
 Linearized around upright, the open loop has an unstable pole near
-$\sqrt{g/l_{\mathit{eff}}} \approx 10\,\mathrm{rad/s}$ for the placeholder parameters, so the
+$\sqrt{g/l_{\mathit{eff}}} \approx 13\,\mathrm{rad/s}$ for the measured parameters, so the
 controller needs a bandwidth well above that, at a 200 Hz loop rate with about 5 ms of sensor delay.
 
 ## Controller
 
 ```mermaid
 flowchart LR
-  V["v_cmd"] --> RV["ramp<br/>0.4 m/s²"] --> PV["velocity PID"] -- "target pitch<br/>≤ 8°" --> PP["pitch PID<br/>D = gyro rate"] -- "u" --> MIX
-  W["ω_cmd"] --> RW["ramp<br/>4 rad/s²"] --> PW["yaw-rate PID"] -- "s" --> MIX["left = u − s<br/>right = u + s"]
+  V["v_cmd"] --> RV["ramp<br/>0.5 m/s²"] --> PV["velocity PID"] -- "target pitch<br/>≤ 10°" --> PP["pitch PID<br/>D = gyro rate"] -- "u" --> MIX
+  W["ω_cmd"] --> RW["ramp<br/>6 rad/s²"] --> PW["yaw-rate PID"] -- "s" --> MIX["left = u − s<br/>right = u + s"]
 ```
 
 **Why a cascade.** A two-wheeled robot cannot accelerate without first leaning into the motion.

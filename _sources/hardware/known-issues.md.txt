@@ -1,23 +1,40 @@
 # Known hardware issues
 
-Findings from reviewing the KiCad netlist against the firmware's needs. Each item states its impact
-and how the software deals with it until the hardware is changed.
+What to know when working on the hardware. Each item states its impact and how the software deals with
+it.
+
+## MPU-6050 tilt can jump
+
+The accelerometer of the MPU-6050 occasionally jumps by about 28° of tilt until the sensor is reset.
+The cause is not known.
+
+- **Mitigation:** the firmware detects the jump within 40 ms, continues with the MPU-9250 alone,
+  refuses to arm and restarts both sensors as soon as the motors are off.
+- **Fix:** replace the breakout board.
+
+## Loose plugs
+
+Vibration can loosen the plugs of the sensors. Both share one I2C bus, so one loose wire can take both
+away; the firmware then reports an IMU fault and does not arm. Secure the plugs mechanically.
+
+## Wheels can slip while standing up
+
+On a dusty floor the wheels sometimes turn without lifting the body. The motors then switch off after
+0.6 s. Wipe the tyres and try again.
 
 ## Motor outputs not connected in the schematic
 
 The TB6612FNG outputs `AO1`, `AO2`, `BO1` and `BO2` are drawn, but in the netlist they are not
 connected to the motor connectors J5/J6 (`M+`/`M-`).
 
-- **Impact:** the schematic does not document which driver channel turns which wheel, or in which
-  direction.
-- **Mitigation:** channel-to-wheel mapping and direction inversion are configuration values, and
-  the bring-up firmware spins each channel separately so they can be determined on the robot.
+- **On the robot:** channel A drives the right wheel and channel B the left one, both not inverted.
+  This was measured with the bring-up tool and is set in `config/robot_params.yaml`.
 - **Fix:** connect the outputs to J5/J6 in KiCad.
 
 ## MPU-9250 `VDDIO` unconnected
 
 Pin 8 (`VDDIO`) of the MPU-9250 symbol has no connection. Most breakout boards tie it to `VDD`
-on-board, so this is likely a schematic-only omission. Verify against the breakout board.
+on-board, and the sensor works on the robot, so only the schematic is incomplete.
 
 ## Encoder inputs on input-only pins
 

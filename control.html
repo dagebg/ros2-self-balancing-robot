@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -382,15 +382,15 @@ forwards tilts the body backwards. Each N20 motor follows the DC-motor line
 relative to the chassis. <code class="docutils literal notranslate"><span class="pre">sim::WheeledPendulum</span></code> implements exactly these equations; the closed-loop
 tests run the real controller against it.</p>
 <p>Linearized around upright, the open loop has an unstable pole near
-<span class="math notranslate nohighlight">\(\sqrt{g/l_{\mathit{eff}}} \approx 10\,\mathrm{rad/s}\)</span> for the placeholder parameters, so the
+<span class="math notranslate nohighlight">\(\sqrt{g/l_{\mathit{eff}}} \approx 13\,\mathrm{rad/s}\)</span> for the measured parameters, so the
 controller needs a bandwidth well above that, at a 200 Hz loop rate with about 5 ms of sensor delay.</p>
 </section>
 <section id="controller">
 <h2>Controller<a class="headerlink" href="#controller" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
         flowchart LR
-  V[&quot;v_cmd&quot;] --&gt; RV[&quot;ramp&lt;br/&gt;0.4 m/s²&quot;] --&gt; PV[&quot;velocity PID&quot;] -- &quot;target pitch&lt;br/&gt;≤ 8°&quot; --&gt; PP[&quot;pitch PID&lt;br/&gt;D = gyro rate&quot;] -- &quot;u&quot; --&gt; MIX
-  W[&quot;ω_cmd&quot;] --&gt; RW[&quot;ramp&lt;br/&gt;4 rad/s²&quot;] --&gt; PW[&quot;yaw-rate PID&quot;] -- &quot;s&quot; --&gt; MIX[&quot;left = u − s&lt;br/&gt;right = u + s&quot;]
+  V[&quot;v_cmd&quot;] --&gt; RV[&quot;ramp&lt;br/&gt;0.5 m/s²&quot;] --&gt; PV[&quot;velocity PID&quot;] -- &quot;target pitch&lt;br/&gt;≤ 10°&quot; --&gt; PP[&quot;pitch PID&lt;br/&gt;D = gyro rate&quot;] -- &quot;u&quot; --&gt; MIX
+  W[&quot;ω_cmd&quot;] --&gt; RW[&quot;ramp&lt;br/&gt;6 rad/s²&quot;] --&gt; PW[&quot;yaw-rate PID&quot;] -- &quot;s&quot; --&gt; MIX[&quot;left = u − s&lt;br/&gt;right = u + s&quot;]
     </pre><p><strong>Why a cascade.</strong> A two-wheeled robot cannot accelerate without first leaning into the motion.
 The outer loop turns a velocity error into a lean angle; the inner loop turns the pitch error into
 a motor command, which moves the wheels under or ahead of the centre of mass. Its D term uses the

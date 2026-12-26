@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -320,7 +320,7 @@ the Arduino-ESP32 framework (see <a class="reference internal" href="../developm
 <li class="toctree-l1"><a class="reference internal" href="architecture.html">Firmware architecture</a></li>
 <li class="toctree-l1"><a class="reference internal" href="parameters.html">Robot parameters</a></li>
 <li class="toctree-l1"><a class="reference internal" href="drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </div>
 <section id="project-layout">
@@ -375,8 +375,8 @@ it:</p>
 <p>UART0 is reserved for the link to the Raspberry Pi, so the firmware never writes logs to
 <code class="docutils literal notranslate"><span class="pre">Serial</span></code>. Instead it joins the WiFi network from <code class="docutils literal notranslate"><span class="pre">secrets.hpp</span></code> and streams its log over telnet. Run
 <code class="docutils literal notranslate"><span class="pre">nc</span> <span class="pre">-4</span> <span class="pre">robot.local</span> <span class="pre">23</span></code> on a computer in the same network.</p>
-<p>The main firmware also accepts commands there: <code class="docutils literal notranslate"><span class="pre">arm</span></code>, <code class="docutils literal notranslate"><span class="pre">standup</span></code> (arm while it lies on the edge of the
-chassis; it drives under itself), <code class="docutils literal notranslate"><span class="pre">disarm</span></code> (or just Enter), <code class="docutils literal notranslate"><span class="pre">drive</span> <span class="pre">&lt;m/s&gt;</span> <span class="pre">&lt;rad/s&gt;</span></code>,
+<p>The main firmware also accepts commands there: <code class="docutils literal notranslate"><span class="pre">arm</span></code>, <code class="docutils literal notranslate"><span class="pre">standup</span></code> and <code class="docutils literal notranslate"><span class="pre">laydown</span></code> (by itself, from and to
+the front edge of the chassis), <code class="docutils literal notranslate"><span class="pre">disarm</span></code> (or just Enter), <code class="docutils literal notranslate"><span class="pre">drive</span> <span class="pre">&lt;m/s&gt;</span> <span class="pre">&lt;rad/s&gt;</span></code>,
 <code class="docutils literal notranslate"><span class="pre">push</span> <span class="pre">&lt;command&gt;</span> <span class="pre">&lt;ms&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;parameter&gt;</span> <span class="pre">&lt;value&gt;</span></code> for everything in <code class="docutils literal notranslate"><span class="pre">BalanceConfig</span></code>, and <code class="docutils literal notranslate"><span class="pre">stream</span></code> for
 the recording of every control tick. While armed this way, the client must send something at least
 once per second (a space is enough), otherwise the robot disarms.</p>
@@ -387,7 +387,7 @@ is served at a time.</p>
 <section id="runtime-structure">
 <h2>Runtime structure<a class="headerlink" href="#runtime-structure" title="Link to this heading">¶</a></h2>
 <p>The firmware runs a 200 Hz control task and a communication task on separate cores; see
-<a class="reference internal" href="architecture.html"><span class="doc">Firmware architecture</span></a> for tasks, timing, data flow and failure handling, and <a class="reference internal" href="tuning.html"><span class="doc">Calibration and tuning</span></a> for
+<a class="reference internal" href="architecture.html"><span class="doc">Firmware architecture</span></a> for tasks, timing, data flow and failure handling, and <a class="reference internal" href="tuning.html"><span class="doc">Driving, tuning and measuring</span></a> for
 bringing up the controller on the robot.</p>
 </section>
 <section id="coding-conventions">

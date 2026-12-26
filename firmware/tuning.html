@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="ESP32 ↔ Pi protocol (v1)" href="../protocol.html"><link rel="prev" title="Hardware abstraction and drivers" href="drivers.html">
 
     <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Calibration and tuning - ROS2 Self-Balancing Robot</title>
+        <title>Driving, tuning and measuring - ROS2 Self-Balancing Robot</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Calibration and tuning</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -311,9 +311,37 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section class="tex2jax_ignore mathjax_ignore" id="calibration-and-tuning">
-<h1>Calibration and tuning<a class="headerlink" href="#calibration-and-tuning" title="Link to this heading">¶</a></h1>
-<p>Work through these steps in order. Each one builds on the previous.</p>
+          <section class="tex2jax_ignore mathjax_ignore" id="driving-tuning-and-measuring">
+<h1>Driving, tuning and measuring<a class="headerlink" href="#driving-tuning-and-measuring" title="Link to this heading">¶</a></h1>
+<p>Everything on this page runs on a computer in the same WiFi network and talks to the ESP32 directly;
+the Raspberry Pi is not needed. The tools need only Python 3.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tool</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tools/robot.py</span> <span class="pre">arm</span></code></p></td>
+<td><p>stand up, drive with the arrow keys, lie down with L, switch off with Enter</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tools/robot.py</span> <span class="pre">disarm</span></code></p></td>
+<td><p>switch the motors off from any terminal</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tools/tune.py</span></code></p></td>
+<td><p>find better controller values by itself</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tools/tune.py</span> <span class="pre">--duel</span> <span class="pre">pitch_kp=4.6</span></code></p></td>
+<td><p>compare certain values with the current ones</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tools/series.py</span></code></p></td>
+<td><p>repeat one experiment many times in random order, for statistics</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The robot switches its motors off when it hears nothing from the tool for a second.</p>
 <section id="measure-the-robot">
 <h2>1. Measure the robot<a class="headerlink" href="#measure-the-robot" title="Link to this heading">¶</a></h2>
 <p>Follow <a class="reference internal" href="../hardware/bringup.html"><span class="doc">Hardware bring-up</span></a> until every parameter in <a class="reference internal" href="parameters.html"><span class="doc">Robot parameters</span></a> is marked
@@ -333,20 +361,36 @@ keep it still for 2 s and try again.</p></li>
 </section>
 <section id="first-balance">
 <h2>3. First balance<a class="headerlink" href="#first-balance" title="Link to this heading">¶</a></h2>
-<p>Arm the robot while holding it, bring it upright, and let go once it has started balancing
-(state <code class="docutils literal notranslate"><span class="pre">balancing</span></code> after 0.5 s within 3° of upright). Keep a hand close: a wrong sign shows up as
-the robot driving away from the direction it leans and falling within a second. The tilt fault
-cuts the motors at 22°.</p>
+<p>Lay the robot on its front edge, keep a metre in front of it clear and run <code class="docutils literal notranslate"><span class="pre">tools/robot.py</span> <span class="pre">arm</span></code>. It
+stands up by itself. If you hold it upright instead, it starts balancing after 0.5 s within 3° of
+upright. A wrong sign shows up as the robot driving away from the direction it leans and falling
+within a second. The tilt fault cuts the motors at 22°.</p>
 </section>
-<section id="tune-one-loop-at-a-time">
-<h2>4. Tune one loop at a time<a class="headerlink" href="#tune-one-loop-at-a-time" title="Link to this heading">¶</a></h2>
-<p>Gains can be changed at runtime with <code class="docutils literal notranslate"><span class="pre">SetGains</span></code> messages (see <a class="reference internal" href="../protocol.html"><span class="doc">ESP32 ↔ Pi protocol (v1)</span></a>) or over telnet; persistent
-defaults live in <code class="docutils literal notranslate"><span class="pre">BalanceConfig</span></code> in <code class="docutils literal notranslate"><span class="pre">shared/balance_core</span></code>. Tune from the inside out:</p>
+<section id="let-it-tune-itself">
+<h2>4. Let it tune itself<a class="headerlink" href="#let-it-tune-itself" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tools/tune.py</span></code> needs about a metre of free floor in every direction and 20 minutes. In every trial
+the robot stands, gets pushes from its own motors, drives, reacts to short commands and turns. The
+program computes eleven metrics from the recording of every control cycle.</p>
+<ol class="arabic simple">
+<li><p>A plan of 24 trials changes all parameters at the same time (Plackett-Burman design with
+foldover), with check runs in between.</p></li>
+<li><p>The values it recommends then have to win five interleaved rounds against the current ones.
+Otherwise nothing changes.</p></li>
+<li><p>Trials in which the robot touched something are recognised by a sudden yaw motion and repeated.</p></li>
+</ol>
+<p>Recording, metrics and state are on disk at once (<code class="docutils literal notranslate"><span class="pre">logs/tune/</span></code>), so a session survives a fall, a lost
+connection or an empty battery and continues where it stopped. To keep a result, enter it as the
+default in <code class="docutils literal notranslate"><span class="pre">BalanceConfig</span></code> in <code class="docutils literal notranslate"><span class="pre">shared/balance_core</span></code>.</p>
+</section>
+<section id="tune-by-hand">
+<h2>5. Tune by hand<a class="headerlink" href="#tune-by-hand" title="Link to this heading">¶</a></h2>
+<p>Single values can be changed while the robot balances, in the web app or with
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;parameter&gt;</span> <span class="pre">&lt;value&gt;</span></code> over telnet. Tune from the inside out:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Loop</p></th>
-<th class="head"><p>Start</p></th>
+<th class="head"><p>Value</p></th>
 <th class="head"><p>Increase until</p></th>
 <th class="head"><p>Then</p></th>
 </tr>
@@ -359,13 +403,13 @@ defaults live in <code class="docutils literal notranslate"><span class="pre">Ba
 </tr>
 <tr class="row-odd"><td><p>Pitch <span class="math notranslate nohighlight">\(K_d\)</span></p></td>
 <td><p>0.05</p></td>
-<td><p>oscillation is damped and it feels “stiff”</p></td>
-<td><p>stop before motor buzz or jitter</p></td>
+<td><p>the oscillation is damped</p></td>
+<td><p>stay below 0.08, above it oscillates at 10 Hz</p></td>
 </tr>
 <tr class="row-even"><td><p>Pitch <span class="math notranslate nohighlight">\(K_i\)</span></p></td>
 <td><p>26</p></td>
-<td><p>a constant lean offset disappears</p></td>
-<td><p>keep small; too much causes slow rocking</p></td>
+<td><p>the speed follows the command well</p></td>
+<td><p>too much causes slow rocking</p></td>
 </tr>
 <tr class="row-odd"><td><p>Velocity <span class="math notranslate nohighlight">\(K_p\)</span></p></td>
 <td><p>0.3</p></td>
@@ -413,12 +457,12 @@ defaults live in <code class="docutils literal notranslate"><span class="pre">Ba
 </table>
 </div>
 </section>
-<section id="re-check-the-model">
-<h2>5. Re-check the model<a class="headerlink" href="#re-check-the-model" title="Link to this heading">¶</a></h2>
-<p>With measured parameters, update the defaults of <code class="docutils literal notranslate"><span class="pre">sim::PendulumParams</span></code> in
-<code class="docutils literal notranslate"><span class="pre">shared/balance_core/include/balance_core/wheeled_pendulum.hpp</span></code> and run the closed-loop tests. If
-the tuned gains also work on the model, the model is trustworthy enough to try changes there
-first.</p>
+<section id="what-the-model-can-and-cannot-do">
+<h2>6. What the model can and cannot do<a class="headerlink" href="#what-the-model-can-and-cannot-do" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">sim::PendulumParams</span></code> holds the measured parameters, and the closed-loop tests run the real
+controller on this model. It is a rigid body: it is good for finding errors, but too optimistic about
+high gains, because the foam tyres and gears of the real robot give way. Values from the model always
+need a comparison on the robot.</p>
 </section>
 </section>
 
@@ -477,12 +521,13 @@ first.</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Calibration and tuning</a><ul>
+<li><a class="reference internal" href="#">Driving, tuning and measuring</a><ul>
 <li><a class="reference internal" href="#measure-the-robot">1. Measure the robot</a></li>
 <li><a class="reference internal" href="#check-the-estimator">2. Check the estimator</a></li>
 <li><a class="reference internal" href="#first-balance">3. First balance</a></li>
-<li><a class="reference internal" href="#tune-one-loop-at-a-time">4. Tune one loop at a time</a></li>
-<li><a class="reference internal" href="#re-check-the-model">5. Re-check the model</a></li>
+<li><a class="reference internal" href="#let-it-tune-itself">4. Let it tune itself</a></li>
+<li><a class="reference internal" href="#tune-by-hand">5. Tune by hand</a></li>
+<li><a class="reference internal" href="#what-the-model-can-and-cannot-do">6. What the model can and cannot do</a></li>
 </ul>
 </li>
 </ul>

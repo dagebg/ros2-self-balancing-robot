@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -313,24 +313,42 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="known-hardware-issues">
 <h1>Known hardware issues<a class="headerlink" href="#known-hardware-issues" title="Link to this heading">¶</a></h1>
-<p>Findings from reviewing the KiCad netlist against the firmware’s needs. Each item states its impact
-and how the software deals with it until the hardware is changed.</p>
+<p>What to know when working on the hardware. Each item states its impact and how the software deals with
+it.</p>
+<section id="mpu-6050-tilt-can-jump">
+<h2>MPU-6050 tilt can jump<a class="headerlink" href="#mpu-6050-tilt-can-jump" title="Link to this heading">¶</a></h2>
+<p>The accelerometer of the MPU-6050 occasionally jumps by about 28° of tilt until the sensor is reset.
+The cause is not known.</p>
+<ul class="simple">
+<li><p><strong>Mitigation:</strong> the firmware detects the jump within 40 ms, continues with the MPU-9250 alone,
+refuses to arm and restarts both sensors as soon as the motors are off.</p></li>
+<li><p><strong>Fix:</strong> replace the breakout board.</p></li>
+</ul>
+</section>
+<section id="loose-plugs">
+<h2>Loose plugs<a class="headerlink" href="#loose-plugs" title="Link to this heading">¶</a></h2>
+<p>Vibration can loosen the plugs of the sensors. Both share one I2C bus, so one loose wire can take both
+away; the firmware then reports an IMU fault and does not arm. Secure the plugs mechanically.</p>
+</section>
+<section id="wheels-can-slip-while-standing-up">
+<h2>Wheels can slip while standing up<a class="headerlink" href="#wheels-can-slip-while-standing-up" title="Link to this heading">¶</a></h2>
+<p>On a dusty floor the wheels sometimes turn without lifting the body. The motors then switch off after
+0.6 s. Wipe the tyres and try again.</p>
+</section>
 <section id="motor-outputs-not-connected-in-the-schematic">
 <h2>Motor outputs not connected in the schematic<a class="headerlink" href="#motor-outputs-not-connected-in-the-schematic" title="Link to this heading">¶</a></h2>
 <p>The TB6612FNG outputs <code class="docutils literal notranslate"><span class="pre">AO1</span></code>, <code class="docutils literal notranslate"><span class="pre">AO2</span></code>, <code class="docutils literal notranslate"><span class="pre">BO1</span></code> and <code class="docutils literal notranslate"><span class="pre">BO2</span></code> are drawn, but in the netlist they are not
 connected to the motor connectors J5/J6 (<code class="docutils literal notranslate"><span class="pre">M+</span></code>/<code class="docutils literal notranslate"><span class="pre">M-</span></code>).</p>
 <ul class="simple">
-<li><p><strong>Impact:</strong> the schematic does not document which driver channel turns which wheel, or in which
-direction.</p></li>
-<li><p><strong>Mitigation:</strong> channel-to-wheel mapping and direction inversion are configuration values, and
-the bring-up firmware spins each channel separately so they can be determined on the robot.</p></li>
+<li><p><strong>On the robot:</strong> channel A drives the right wheel and channel B the left one, both not inverted.
+This was measured with the bring-up tool and is set in <code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code>.</p></li>
 <li><p><strong>Fix:</strong> connect the outputs to J5/J6 in KiCad.</p></li>
 </ul>
 </section>
 <section id="mpu-9250-vddio-unconnected">
 <h2>MPU-9250 <code class="docutils literal notranslate"><span class="pre">VDDIO</span></code> unconnected<a class="headerlink" href="#mpu-9250-vddio-unconnected" title="Link to this heading">¶</a></h2>
 <p>Pin 8 (<code class="docutils literal notranslate"><span class="pre">VDDIO</span></code>) of the MPU-9250 symbol has no connection. Most breakout boards tie it to <code class="docutils literal notranslate"><span class="pre">VDD</span></code>
-on-board, so this is likely a schematic-only omission. Verify against the breakout board.</p>
+on-board, and the sensor works on the robot, so only the schematic is incomplete.</p>
 </section>
 <section id="encoder-inputs-on-input-only-pins">
 <h2>Encoder inputs on input-only pins<a class="headerlink" href="#encoder-inputs-on-input-only-pins" title="Link to this heading">¶</a></h2>
@@ -415,6 +433,9 @@ divider from the battery to a free ADC1 pin (for example GPIO 39) would fix this
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Known hardware issues</a><ul>
+<li><a class="reference internal" href="#mpu-6050-tilt-can-jump">MPU-6050 tilt can jump</a></li>
+<li><a class="reference internal" href="#loose-plugs">Loose plugs</a></li>
+<li><a class="reference internal" href="#wheels-can-slip-while-standing-up">Wheels can slip while standing up</a></li>
 <li><a class="reference internal" href="#motor-outputs-not-connected-in-the-schematic">Motor outputs not connected in the schematic</a></li>
 <li><a class="reference internal" href="#mpu-9250-vddio-unconnected">MPU-9250 <code class="docutils literal notranslate"><span class="pre">VDDIO</span></code> unconnected</a></li>
 <li><a class="reference internal" href="#encoder-inputs-on-input-only-pins">Encoder inputs on input-only pins</a></li>

@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -313,8 +313,13 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="raspberry-pi-setup">
 <h1>Raspberry Pi setup<a class="headerlink" href="#raspberry-pi-setup" title="Link to this heading">¶</a></h1>
-<p>The Pi runs Ubuntu Server 24.04 (64-bit) with ROS 2 Jazzy. This page covers the parts specific to
-this robot; for the network setup during development see <a class="reference internal" href="networking.html"><span class="doc">Development Networking Setup (Raspberry Pi over Ethernet)</span></a>.</p>
+<p>The Pi runs Ubuntu Server 24.04 (64-bit) with ROS 2 Jazzy in Docker. Write the SD card with the
+Raspberry Pi Imager and set the network there (see <a class="reference internal" href="networking.html"><span class="doc">Network</span></a>). Then one command on a computer
+with the images (see <a class="reference internal" href="docker.html"><span class="doc">Running on the Pi with Docker</span></a>) sets up everything below and starts the robot software:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tools/setup-pi.sh<span class="w"> </span>user@robot-pi.local
+</pre></div>
+</div>
+<p>The same command updates the software later. The rest of this page explains what it does.</p>
 <section id="uart-for-the-esp32-link">
 <h2>UART for the ESP32 link<a class="headerlink" href="#uart-for-the-esp32-link" title="Link to this heading">¶</a></h2>
 <p>The ESP32 is wired to the Pi’s GPIO 14 (TXD) and GPIO 15 (RXD). On a Pi 4 these pins are served by
@@ -336,8 +341,8 @@ sudo<span class="w"> </span>reboot
 </pre></div>
 </div>
 </li>
-<li><p>Check the device: <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span> <span class="pre">/dev/serial0</span></code> should point to <code class="docutils literal notranslate"><span class="pre">ttyAMA0</span></code>. If <code class="docutils literal notranslate"><span class="pre">/dev/serial0</span></code> does not
-exist on your image, use <code class="docutils literal notranslate"><span class="pre">/dev/ttyAMA0</span></code> and set the bridge’s <code class="docutils literal notranslate"><span class="pre">port</span></code> parameter accordingly.</p></li>
+<li><p>Check the device: <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span> <span class="pre">/dev/ttyAMA0</span></code>. Raspberry Pi OS also has the link <code class="docutils literal notranslate"><span class="pre">/dev/serial0</span></code>, Ubuntu
+does not.</p></li>
 </ol>
 </section>
 <section id="checking-the-link">

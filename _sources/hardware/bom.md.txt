@@ -15,8 +15,8 @@
 
 ## IMU placement
 
-The two IMUs are mounted at different locations and orientations on purpose, to experiment with
-sensor fusion.
+The two IMUs sit at different heights and face in opposite directions, so that a disturbance or a
+fault rarely affects both alike. The firmware averages them and ignores one whose tilt jumps.
 
 | IMU | Location | Orientation | I2C address | Function |
 |---|---|---|---|---|

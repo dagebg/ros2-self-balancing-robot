@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -354,8 +354,8 @@ never has to know how the balance loop works.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Development</p></td>
-<td><p>Fedora desktop, MacBook</p></td>
-<td><p>Build, flash, SSH, RViz, web app</p></td>
+<td><p>Linux or macOS computer</p></td>
+<td><p>Build, flash, tune, RViz, web app</p></td>
 </tr>
 <tr class="row-odd"><td><p>High level</p></td>
 <td><p>Raspberry Pi 4 Model B 4 GB</p></td>
@@ -415,13 +415,13 @@ never has to know how the balance loop works.</p>
 <td><p>UART (Pi GPIO14/15 ↔ ESP32 UART0)</p></td>
 <td><p>Commands, telemetry, logs</p></td>
 </tr>
-<tr class="row-odd"><td><p>ESP32 → dev PC</p></td>
-<td><p>WiFi SoftAP + telnet (port 23)</p></td>
-<td><p>Debug log stream</p></td>
+<tr class="row-odd"><td><p>ESP32 ↔ computer</p></td>
+<td><p>WiFi, telnet (port 23)</p></td>
+<td><p>Logs, 200 Hz recording, driving and tuning without the Pi</p></td>
 </tr>
-<tr class="row-even"><td><p>Fedora PC ↔ Pi</p></td>
-<td><p>Direct Ethernet with NAT</p></td>
-<td><p>SSH and internet during development, see <a class="reference internal" href="../deployment/networking.html"><span class="doc">Development Networking Setup (Raspberry Pi over Ethernet)</span></a></p></td>
+<tr class="row-even"><td><p>Computer ↔ Pi</p></td>
+<td><p>WiFi, SSH</p></td>
+<td><p>Set-up and updates, see <a class="reference internal" href="../deployment/networking.html"><span class="doc">Network</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Browser ↔ Pi</p></td>
 <td><p>WebSocket (rosbridge)</p></td>
@@ -430,7 +430,6 @@ never has to know how the balance loop works.</p>
 </tbody>
 </table>
 </div>
-<p>Status of each piece is tracked in the <a class="reference internal" href="roadmap.html"><span class="doc">Roadmap</span></a>.</p>
 </section>
 </section>
 

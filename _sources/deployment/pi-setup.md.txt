@@ -1,7 +1,14 @@
 # Raspberry Pi setup
 
-The Pi runs Ubuntu Server 24.04 (64-bit) with ROS 2 Jazzy. This page covers the parts specific to
-this robot; for the network setup during development see {doc}`networking`.
+The Pi runs Ubuntu Server 24.04 (64-bit) with ROS 2 Jazzy in Docker. Write the SD card with the
+Raspberry Pi Imager and set the network there (see {doc}`networking`). Then one command on a computer
+with the images (see {doc}`docker`) sets up everything below and starts the robot software:
+
+```bash
+tools/setup-pi.sh user@robot-pi.local
+```
+
+The same command updates the software later. The rest of this page explains what it does.
 
 ## UART for the ESP32 link
 
@@ -28,8 +35,8 @@ UART by moving Bluetooth off it, and stop Linux from using the port as a console
    sudo reboot
    ```
 
-5. Check the device: `ls -l /dev/serial0` should point to `ttyAMA0`. If `/dev/serial0` does not
-   exist on your image, use `/dev/ttyAMA0` and set the bridge's `port` parameter accordingly.
+5. Check the device: `ls -l /dev/ttyAMA0`. Raspberry Pi OS also has the link `/dev/serial0`, Ubuntu
+   does not.
 
 ## Checking the link
 

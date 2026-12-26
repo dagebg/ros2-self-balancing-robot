@@ -1,12 +1,12 @@
 # Hardware
 
-```{image} ../../img/robot_front.JPG
+```{image} ../../img/robot_front.webp
 :width: 48%
 :alt: Robot, front view
 ```
-```{image} ../../img/robot_back.JPG
+```{image} ../../img/robot_side.webp
 :width: 48%
-:alt: Robot, back view
+:alt: Robot, side view
 ```
 
 :::{toctree}

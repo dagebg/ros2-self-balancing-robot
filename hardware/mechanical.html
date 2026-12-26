@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -313,20 +313,10 @@
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="mechanical-hardware">
 <h1>Mechanical Hardware<a class="headerlink" href="#mechanical-hardware" title="Link to this heading">¶</a></h1>
-<p>This document tracks the mechanical design of the robot chassis and related 3D‑printed parts that I design and print myself, primarily using Autodesk Fusion 360 and Siemens NX and my BambuLab P1S printer.</p>
-<hr class="docutils" />
-<section id="scope">
-<h2>Scope<a class="headerlink" href="#scope" title="Link to this heading">¶</a></h2>
-<p>The mechanical documentation in this file covers:</p>
-<ul class="simple">
-<li><p>Overall chassis concept and footprint</p></li>
-<li><p>Wheel, caster, and support geometry</p></li>
-<li><p>Mounting points for electronics and sensors (mechanical aspects only)</p></li>
-<li><p>3D‑printing considerations and tolerances</p></li>
-<li><p>Version history of my CAD models and printed prototypes</p></li>
-</ul>
-</section>
-<hr class="docutils" />
+<p>The chassis has three decks, connected by columns, and wheels with foam tyres on two N20 gear motors.
+It was designed in Siemens NX and Autodesk Fusion 360 and printed on a BambuLab P1S.
+<code class="docutils literal notranslate"><span class="pre">diffbot_asm.prt</span></code> is the complete assembly; <code class="docutils literal notranslate"><span class="pre">base.prt</span></code>, <code class="docutils literal notranslate"><span class="pre">plate2.prt</span></code> and <code class="docutils literal notranslate"><span class="pre">plate3.prt</span></code> are the decks and
+<code class="docutils literal notranslate"><span class="pre">wheel1.prt</span></code> and <code class="docutils literal notranslate"><span class="pre">wheel2.prt</span></code> the wheels.</p>
 <section id="third-party-cad-models">
 <h2>Third-Party CAD Models<a class="headerlink" href="#third-party-cad-models" title="Link to this heading">¶</a></h2>
 <p>The following CAD models were sourced from GrabCAD for reference and assembly visualisation. They are <strong>not</strong> designed by me. All rights remain with the original authors.</p>
@@ -358,18 +348,6 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TB6612FNG_motor_driver.step</span></code></p></td>
 <td><p>TB6612FNG dual motor driver breakout board</p></td>
 <td><p>GrabCAD Library — <a class="reference external" href="https://grabcad.com/library/tb6612fng-2">TB6612FNG</a></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Battery_Li-ion.stp</span></code> (not yet in repository)</p></td>
-<td><p>7.4 V 2S 18650 Li‑Ion battery pack (2000 mAh)</p></td>
-<td><p>GrabCAD Library — <a class="reference external" href="https://grabcad.com/library/2s-7-4v-2000mah-18650-battery-pack-1">2S 7.4V 2000mAh 18650 Battery Pack</a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pi_cooler.step</span></code> (not yet in repository)</p></td>
-<td><p>Heatsink / cooling assembly for Raspberry Pi 4</p></td>
-<td><p>GrabCAD Library — <a class="reference external" href="https://grabcad.com/library/raspberry-pi-4-cooler-1">Raspberry Pi 4 Cooler</a></p></td>
-</tr>
-<tr class="row-odd"><td><p>HW-140 Buck Converter</p></td>
-<td><p>No suitable CAD model found — placeholder geometry to be modelled manually if needed for assembly</p></td>
-<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -436,7 +414,6 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Mechanical Hardware</a><ul>
-<li><a class="reference internal" href="#scope">Scope</a></li>
 <li><a class="reference internal" href="#third-party-cad-models">Third-Party CAD Models</a></li>
 </ul>
 </li>

@@ -214,7 +214,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../firmware/architecture.html">Firmware architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/parameters.html">Robot parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../firmware/drivers.html">Hardware abstraction and drivers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Calibration and tuning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/tuning.html">Driving, tuning and measuring</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../protocol.html">ESP32 ↔ Pi protocol (v1)</a></li>
@@ -232,7 +232,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/pi-setup.html">Raspberry Pi setup</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../deployment/docker.html">Running on the Pi with Docker</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Development Networking Setup (Raspberry Pi over Ethernet)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/networking.html">Network</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
@@ -373,7 +373,7 @@ CI job and documentation together.</p>
 <td><p>Done</p></td>
 </tr>
 <tr class="row-even"><td><p>13</p></td>
-<td><p>Showcase README and v0.1.0 release</p></td>
+<td><p>Project front page and release process</p></td>
 <td><p>Done</p></td>
 </tr>
 <tr class="row-odd"><td><p>14</p></td>
@@ -387,19 +387,12 @@ CI job and documentation together.</p>
 </tbody>
 </table>
 </div>
-<section id="next-on-the-robot">
-<h2>Next: on the robot<a class="headerlink" href="#next-on-the-robot" title="Link to this heading">¶</a></h2>
-<ol class="arabic simple">
-<li><p>Fix the schematic issues listed in <a class="reference internal" href="../hardware/known-issues.html"><span class="doc">Known hardware issues</span></a>.</p></li>
-<li><p>Camera on the Raspberry Pi with a live picture in the web app, then following a person.</p></li>
-</ol>
-</section>
-<section id="future-work">
-<h2>Future work<a class="headerlink" href="#future-work" title="Link to this heading">¶</a></h2>
+<section id="next">
+<h2>Next<a class="headerlink" href="#next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Battery-voltage sensing (needs a voltage divider to a free ADC1 pin) and a low-battery cut-off.</p></li>
-<li><p>State-space (LQR) balance controller as an alternative to cascaded PID.</p></li>
-<li><p>AK8963 magnetometer driver, calibration and yaw fusion from the MPU-9250.</p></li>
+<li><p>Camera on the Raspberry Pi, with the picture in the web app and following a person.</p></li>
+<li><p>Battery-voltage sensing with a low-battery cut-off (needs a voltage divider to a free ADC1 pin).</p></li>
+<li><p>Learning better controller values while driving, within fixed safety limits.</p></li>
 </ul>
 </section>
 </section>
@@ -460,8 +453,7 @@ CI job and documentation together.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Roadmap</a><ul>
-<li><a class="reference internal" href="#next-on-the-robot">Next: on the robot</a></li>
-<li><a class="reference internal" href="#future-work">Future work</a></li>
+<li><a class="reference internal" href="#next">Next</a></li>
 </ul>
 </li>
 </ul>
