@@ -14,16 +14,14 @@ and a web app in the browser controls it.
 **[Full documentation → dagebg.github.io/ros2-self-balancing-robot](https://dagebg.github.io/ros2-self-balancing-robot/)**
 
 <p align="center">
+  <img src="docs/img/robot.webp" width="100%" alt="The robot stands up from the floor, drives and lies down again" />
+  <br /><em>The real robot in real time. Only the background was replaced.</em>
+</p>
+
+<p align="center">
   <img src="docs/img/robot_front.webp" width="49%" alt="The balancing robot from the front" />
   <img src="docs/img/robot_side.webp" width="49%" alt="The balancing robot from the side" />
 </p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/run_dark.gif" />
-  <img src="docs/img/run_light.gif" width="100%" alt="The robot stands up, takes a push, drives and lies down; its tilt is drawn below" />
-</picture>
-
-<p align="center"><em>One recorded run, to scale. The arrow shows the motor command.</em></p>
 
 | | |
 |---|---|
@@ -37,6 +35,13 @@ and a web app in the browser controls it.
 
 In a series of 50 runs in random order the robot stood up, was pushed, drove and lay down again without
 help. Every stand-up and every landing succeeded, and all 200 control cycles per second were recorded.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/run_dark.gif" />
+  <img src="docs/img/run_light.gif" width="100%" alt="The robot stands up, takes a push, drives and lies down; its tilt is drawn below" />
+</picture>
+
+<p align="center"><em>One recorded run, to scale. The arrow shows the motor command.</em></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/repeat_dark.webp" />
