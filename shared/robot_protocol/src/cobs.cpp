@@ -14,7 +14,7 @@ std::optional<std::size_t> cobsEncode(const std::uint8_t* input, std::size_t siz
   bool block_open = false;
 
   // Reserves the code byte of a new block at the current write position.
-  const auto open_block = [&]() {
+  const auto open_block = [&] {
     if (write >= capacity) {
       return false;
     }
