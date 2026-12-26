@@ -15,12 +15,11 @@ and a web app in the browser controls it.
 
 <p align="center">
   <img src="docs/img/robot.webp" width="100%" alt="The robot stands up from the floor, drives and lies down again" />
-  <br /><em>The real robot in real time. The background was replaced and the colours corrected.</em>
+  <br /><em>The robot in real time</em>
 </p>
 
 <p align="center">
-  <img src="docs/img/robot_front.webp" width="49%" alt="The balancing robot from the front" />
-  <img src="docs/img/robot_side.webp" width="49%" alt="The balancing robot from the side" />
+  <img src="docs/img/robot_front.webp" width="70%" alt="The balancing robot from the front" />
 </p>
 
 | | |
