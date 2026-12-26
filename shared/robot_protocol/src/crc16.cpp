@@ -30,12 +30,12 @@ constexpr std::array<std::uint16_t, 256> kTable = makeTable();
 }  // namespace
 
 std::uint16_t crc16(const std::uint8_t* data, std::size_t size) noexcept {
-  std::uint16_t crc = kInitialValue;
+  std::uint32_t crc = kInitialValue;
   for (std::size_t i = 0; i < size; ++i) {
-    const auto index = static_cast<std::uint8_t>((crc >> 8U) ^ data[i]);
-    crc = static_cast<std::uint16_t>((crc << 8U) ^ kTable[index]);
+    const std::uint32_t index = (crc >> 8U) ^ std::uint32_t{data[i]};
+    crc = ((crc << 8U) ^ std::uint32_t{kTable[index]}) & 0xFFFFU;
   }
-  return crc;
+  return static_cast<std::uint16_t>(crc);
 }
 
 }  // namespace robot::protocol

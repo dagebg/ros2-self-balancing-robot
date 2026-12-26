@@ -24,12 +24,14 @@ First balance on the real robot, tuned and driven from the web app.
 - All constants in `config/robot_params.yaml` are measured, except for the centre-of-mass height.
 - Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.
 - The top speed is 0.5 m/s, and the fall limit 22 degrees.
+- Development tools and web app packages are up to date.
 
 ### Fixed
 
 - The I2C driver could block the control task for a second. A software bus with bounded transfers
   replaces it, and the motors stop if the control task stalls.
 - A message from the Pi that arrived during a control cycle was taken for a lost link.
+- Docker Compose uses `/dev/ttyAMA0` by default, because `/dev/serial0` does not exist on Ubuntu.
 
 ## [0.1.0] - 2026-10-10
 

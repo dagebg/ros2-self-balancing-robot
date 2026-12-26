@@ -17,7 +17,8 @@ Checks: >
   -readability-avoid-const-params-in-decls,
   -readability-identifier-length,
   -readability-magic-numbers,
-  -readability-math-missing-parentheses
+  -readability-math-missing-parentheses,
+  -readability-trailing-comma
 # Rationale for the exclusions above:
 # - magic numbers: protocol layouts and physical constants are clearer inline with a comment.
 # - pointer arithmetic / array index / unchecked access: byte-level codecs over fixed buffers.
@@ -26,6 +27,7 @@ Checks: >
 # - vararg: printf-style logging is deliberate and format-checked by the compiler.
 # - math parentheses: physics formulas follow normal precedence (a*b + c*d); extra parentheses
 #   make the equations harder to compare with their derivation.
+# - trailing comma: the layout of initializer lists is left to clang-format.
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/(shared|ros2_ws/src)/.*\.hpp$'
 FormatStyle: file
