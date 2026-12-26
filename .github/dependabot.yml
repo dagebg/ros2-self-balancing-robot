@@ -17,6 +17,9 @@ updates:
     groups:
       python-tools:
         patterns: ["*"]
+    ignore:
+      - dependency-name: sphinx
+        versions: [">=9.2"]  # needs Python 3.13, CI uses 3.12
 
   - package-ecosystem: npm
     directory: /webapp
@@ -25,3 +28,8 @@ updates:
     groups:
       webapp:
         patterns: ["*"]
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]  # not supported by typescript-eslint yet
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]  # has to match the Node.js in .nvmrc
