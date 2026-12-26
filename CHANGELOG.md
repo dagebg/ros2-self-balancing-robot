@@ -24,7 +24,7 @@ First balance on the real robot, tuned and driven from the web app.
 - All constants in `config/robot_params.yaml` are measured, except for the centre-of-mass height.
 - Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.
 - The top speed is 0.5 m/s, and the fall limit 22 degrees.
-- Development tools and web app packages are up to date.
+- Development tools and web app packages are up to date, without known vulnerabilities.
 
 ### Fixed
 
