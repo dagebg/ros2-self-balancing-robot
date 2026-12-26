@@ -321,7 +321,7 @@ particular robot is wired and assembled. The bring-up firmware measures them on 
 the Pi link idle while flashing (UART0 is shared, see <a class="reference internal" href="known-issues.html"><span class="doc">Known hardware issues</span></a>).</p>
 </div>
 <section id="flash-and-connect">
-<h2>1. Flash and connect<a class="headerlink" href="#flash-and-connect" title="Link to this heading">¶</a></h2>
+<span id="1-flash-and-connect"></span><h2>1. Flash and connect<a class="headerlink" href="#flash-and-connect" title="Link to this heading">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>firmware/esp32/robot-firmware
 pio<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>bringup<span class="w"> </span>-t<span class="w"> </span>upload
 </pre></div>
@@ -356,7 +356,7 @@ same network and press <code class="docutils literal notranslate"><span class="p
 </div>
 </section>
 <section id="motors-and-encoders-wiring">
-<h2>2. Motors and encoders → <code class="docutils literal notranslate"><span class="pre">wiring</span></code><a class="headerlink" href="#motors-and-encoders-wiring" title="Link to this heading">¶</a></h2>
+<span id="2-motors-and-encoders--wiring"></span><h2>2. Motors and encoders → <code class="docutils literal notranslate"><span class="pre">wiring</span></code><a class="headerlink" href="#motors-and-encoders-wiring" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">a</span></code>, watch which wheel turns, and read the output, for example:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>INF channel A positive: J5 +0 counts, J6 +1840 counts
 INF channel A negative: J5 +0 counts, J6 -1835 counts
@@ -387,7 +387,7 @@ INF channel A negative: J5 +0 counts, J6 -1835 counts
 </div>
 </section>
 <section id="encoder-resolution-drivetrain">
-<h2>3. Encoder resolution → <code class="docutils literal notranslate"><span class="pre">drivetrain</span></code><a class="headerlink" href="#encoder-resolution-drivetrain" title="Link to this heading">¶</a></h2>
+<span id="3-encoder-resolution--drivetrain"></span><h2>3. Encoder resolution → <code class="docutils literal notranslate"><span class="pre">drivetrain</span></code><a class="headerlink" href="#encoder-resolution-drivetrain" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">e</span></code>, mark a wheel and turn it by hand exactly 10 revolutions forwards. Counts per wheel
 revolution = total counts / 10, and with ×4 decoding:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>counts per wheel revolution = 4 × encoder_pulses_per_motor_rev × gear_ratio
@@ -398,7 +398,7 @@ revolution; otherwise keep the default pulses and adjust <code class="docutils l
 for odometry.</p>
 </section>
 <section id="imu-orientation-imu-mounting">
-<h2>4. IMU orientation → <code class="docutils literal notranslate"><span class="pre">imu_mounting</span></code><a class="headerlink" href="#imu-orientation-imu-mounting" title="Link to this heading">¶</a></h2>
+<span id="4-imu-orientation--imu_mounting"></span><h2>4. IMU orientation → <code class="docutils literal notranslate"><span class="pre">imu_mounting</span></code><a class="headerlink" href="#imu-orientation-imu-mounting" title="Link to this heading">¶</a></h2>
 <p>Stand the robot upright and run <code class="docutils literal notranslate"><span class="pre">i</span></code>. Each IMU reports which of its axes points up, for example
 <code class="docutils literal notranslate"><span class="pre">'up'</span> <span class="pre">is</span> <span class="pre">sensor</span> <span class="pre">-y</span></code>. Then tilt the robot forwards and note which sensor axis now carries part of
 gravity. Write the codes so that the body-frame accelerometer reads about <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">0</span> <span class="pre">+9.8]</span></code> when upright
@@ -426,7 +426,7 @@ and gains a positive x component when tilted backwards.</p>
 <p>The build rejects combinations that are not a rotation, so a typo cannot slip through.</p>
 </section>
 <section id="geometry-geometry">
-<h2>5. Geometry → <code class="docutils literal notranslate"><span class="pre">geometry</span></code><a class="headerlink" href="#geometry-geometry" title="Link to this heading">¶</a></h2>
+<span id="5-geometry--geometry"></span><h2>5. Geometry → <code class="docutils literal notranslate"><span class="pre">geometry</span></code><a class="headerlink" href="#geometry-geometry" title="Link to this heading">¶</a></h2>
 <p>Measure with a caliper and a scale:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">wheel_radius</span></code>: half the wheel diameter including the tyre.</p></li>
@@ -437,7 +437,7 @@ CAD model; measure from the wheel axle.</p></li>
 </ul>
 </section>
 <section id="apply">
-<h2>6. Apply<a class="headerlink" href="#apply" title="Link to this heading">¶</a></h2>
+<span id="6-apply"></span><h2>6. Apply<a class="headerlink" href="#apply" title="Link to this heading">¶</a></h2>
 <p>Set <code class="docutils literal notranslate"><span class="pre">measured:</span> <span class="pre">true</span></code> for every value you determined, then regenerate and rebuild:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/gen_config.py
 <span class="nb">cd</span><span class="w"> </span>firmware/esp32/robot-firmware<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pio<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>esp32<span class="w"> </span>-t<span class="w"> </span>upload

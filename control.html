@@ -350,11 +350,9 @@ still. Any movement during the window restarts it.</p>
 accelerometer’s estimate:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[
-\hat\theta_k = \hat\theta_{k-1} + \omega_y \,\Delta t, \qquad
+\[\hat\theta_k = \hat\theta_{k-1} + \omega_y \,\Delta t, \qquad
 \hat\theta_k \leftarrow \hat\theta_k + \alpha\,(\theta_{acc} - \hat\theta_k), \qquad
-\alpha = \frac{\Delta t}{\tau + \Delta t}
-\]</div>
+\alpha = \frac{\Delta t}{\tau + \Delta t}\]</div>
 </div>
 <p>with <span class="math notranslate nohighlight">\(\theta_{acc} = \operatorname{atan2}\!\big(-a_x, \sqrt{a_y^2 + a_z^2}\big)\)</span> and
 <span class="math notranslate nohighlight">\(\tau = 0.5\,\mathrm{s}\)</span>. The gyro dominates at high frequency, the accelerometer removes drift at
@@ -369,12 +367,10 @@ coordinates, the Lagrangian gives (body mass <span class="math notranslate nohig
 body inertia <span class="math notranslate nohighlight">\(J\)</span>, wheel radius <span class="math notranslate nohighlight">\(r\)</span>, total motor torque <span class="math notranslate nohighlight">\(\tau_m\)</span>):</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[\begin{split}
-\begin{aligned}
+\[\begin{split}\begin{aligned}
 m_{\mathit{eff}}\,\ddot x + M l \cos\theta\,\ddot\theta &amp;= \frac{\tau_m}{r} + M l \sin\theta\,\dot\theta^2 - c\,\dot x \\
 M l \cos\theta\,\ddot x + (J + M l^2)\,\ddot\theta &amp;= M g l \sin\theta - \tau_m
-\end{aligned}
-\end{split}\]</div>
+\end{aligned}\end{split}\]</div>
 </div>
 <p>The motor torque drives the wheels and reacts on the body with the opposite sign: accelerating
 forwards tilts the body backwards. Each N20 motor follows the DC-motor line
@@ -399,9 +395,7 @@ state-space (LQR) controller is in <a class="reference internal" href="developme
 <p><strong>PID details.</strong> Each loop is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[
-u = K_p\,e + \operatorname{clamp}\!\Big(\sum K_i\,e\,\Delta t\Big) - K_d\,\dot y
-\]</div>
+\[u = K_p\,e + \operatorname{clamp}\!\Big(\sum K_i\,e\,\Delta t\Big) - K_d\,\dot y\]</div>
 </div>
 <ul class="simple">
 <li><p>derivative on measurement (<span class="math notranslate nohighlight">\(\dot y\)</span>, not <span class="math notranslate nohighlight">\(\dot e\)</span>), so a setpoint step does not kick the output;</p></li>
@@ -481,10 +475,8 @@ rotation <strong>relative to the chassis</strong>. When the body pitches, the wh
 the robot stands still. The rotation over ground adds the pitch:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[
-v = r\,\frac{(\omega_L + \dot\theta) + (\omega_R + \dot\theta)}{2}, \qquad
-\omega_z = r\,\frac{\omega_R - \omega_L}{b}
-\]</div>
+\[v = r\,\frac{(\omega_L + \dot\theta) + (\omega_R + \dot\theta)}{2}, \qquad
+\omega_z = r\,\frac{\omega_R - \omega_L}{b}\]</div>
 </div>
 <p>with track width <span class="math notranslate nohighlight">\(b\)</span>. <code class="docutils literal notranslate"><span class="pre">Odometry</span></code> integrates the pose with midpoint integration and applies the same
 pitch correction to wheel angle increments. The ROS 2 bridge uses the same class to publish

@@ -337,6 +337,7 @@ and in <code class="docutils literal notranslate"><span class="pre">tools/robot.
 <li><p>All constants in <code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code> are measured, except for the centre-of-mass height.</p></li>
 <li><p>Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.</p></li>
 <li><p>The top speed is 0.5 m/s, and the fall limit 22 degrees.</p></li>
+<li><p>Development tools and web app packages are up to date, without known vulnerabilities.</p></li>
 </ul>
 </section>
 <section id="fixed">
@@ -345,15 +346,16 @@ and in <code class="docutils literal notranslate"><span class="pre">tools/robot.
 <li><p>The I2C driver could block the control task for a second. A software bus with bounded transfers
 replaces it, and the motors stop if the control task stalls.</p></li>
 <li><p>A message from the Pi that arrived during a control cycle was taken for a lost link.</p></li>
+<li><p>Docker Compose uses <code class="docutils literal notranslate"><span class="pre">/dev/ttyAMA0</span></code> by default, because <code class="docutils literal notranslate"><span class="pre">/dev/serial0</span></code> does not exist on Ubuntu.</p></li>
 </ul>
 </section>
 </section>
 <section id="id1">
-<h2><a class="reference external" href="https://github.com/dagebg/ros2-self-balancing-robot/releases/tag/v0.1.0">0.1.0</a> - 2026-10-10<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<span id="010---2026-10-10"></span><h2><a class="reference external" href="https://github.com/dagebg/ros2-self-balancing-robot/releases/tag/v0.1.0">0.1.0</a> - 2026-10-10<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <p>First complete software stack: firmware, shared C++ libraries, ROS 2 packages, simulation, web
 app, CI/CD and documentation. Verified in simulation; hardware bring-up and tuning follow.</p>
 <section id="id2">
-<h3>Added<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Sphinx documentation with Markdown (MyST), Mermaid diagrams and Doxygen API reference.</p></li>
 <li><p>Hardware reference: bill of materials, netlist-derived pinout, power rails and known issues.</p></li>
@@ -431,7 +433,7 @@ ELF, the web app bundle and git-cliff release notes.</p></li>
 </ul>
 </section>
 <section id="id3">
-<h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">robot_bridge</span></code> publishes odometry for <code class="docutils literal notranslate"><span class="pre">base_footprint</span></code> and the body pitch in <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p></li>
 <li><p>The development image and CI skip GUI-only dependencies (RViz, joint sliders).</p></li>
@@ -446,7 +448,7 @@ and superseded runs are cancelled.</p></li>
 </ul>
 </section>
 <section id="id4">
-<h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Documentation build warnings, broken links and leftover citation markers.</p></li>
 <li><p>Documentation is now built on every pull request, with warnings treated as errors.</p></li>

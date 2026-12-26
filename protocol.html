@@ -312,7 +312,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <section class="tex2jax_ignore mathjax_ignore" id="esp32-pi-protocol-v1">
-<h1>ESP32 ↔ Pi protocol (v1)<a class="headerlink" href="#esp32-pi-protocol-v1" title="Link to this heading">¶</a></h1>
+<span id="esp32--pi-protocol-v1"></span><h1>ESP32 ↔ Pi protocol (v1)<a class="headerlink" href="#esp32-pi-protocol-v1" title="Link to this heading">¶</a></h1>
 <p>The ESP32 and the Raspberry Pi exchange small binary messages over UART
 (460 800 Bd, 8N1, Pi GPIO 14/15 ↔ ESP32 UART0). Both ends use the same C++17 implementation,
 <code class="docutils literal notranslate"><span class="pre">shared/robot_protocol</span></code>, so encoder and decoder cannot disagree. The design rationale is in
@@ -362,7 +362,7 @@ arrive again.</p>
 <p>Type identifiers <code class="docutils literal notranslate"><span class="pre">0x01</span></code>–<code class="docutils literal notranslate"><span class="pre">0x3F</span></code> travel Pi → ESP32, <code class="docutils literal notranslate"><span class="pre">0x40</span></code>–<code class="docutils literal notranslate"><span class="pre">0x7F</span></code> ESP32 → Pi. Offsets are within the
 body.</p>
 <section id="pi-esp32">
-<h3>Pi → ESP32<a class="headerlink" href="#pi-esp32" title="Link to this heading">¶</a></h3>
+<span id="pi--esp32"></span><h3>Pi → ESP32<a class="headerlink" href="#pi-esp32" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -454,7 +454,7 @@ body.</p>
 </div>
 </section>
 <section id="esp32-pi">
-<h3>ESP32 → Pi<a class="headerlink" href="#esp32-pi" title="Link to this heading">¶</a></h3>
+<span id="esp32--pi"></span><h3>ESP32 → Pi<a class="headerlink" href="#esp32-pi" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
