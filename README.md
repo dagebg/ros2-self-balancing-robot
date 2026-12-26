@@ -28,10 +28,30 @@ and a web app in the browser controls it.
 | | |
 |---|---|
 | **Balance loop** | 200 Hz on a dedicated ESP32 core, sensors to motors in less than 5 ms |
-| **Standing up** | from lying on the floor to upright in about 0.2 s, without extra actuators |
+| **Standing up** | from lying on the floor to upright in 0.16 s, without extra actuators |
 | **Lying down** | the motors brake the fall, so that it touches down softly |
 | **Driving** | up to 0.5 m/s, from a browser or phone, the keyboard, a gamepad or ROS 2 |
 | **Safety** | tilt cut-off, dead man's switch, sensor supervision and an independent motor stop |
+
+## Measured on the robot
+
+In a series of 50 runs in random order the robot stood up, was pushed, drove and lay down again without
+help. Every stand-up and every landing succeeded, and all 200 control cycles per second were recorded.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/repeat_dark.webp" />
+  <img src="docs/img/repeat_light.webp" width="100%" alt="Tilt of the robot in 50 stand-ups and 50 landings; the curves nearly coincide" />
+</picture>
+
+To accelerate, the robot has to lean. Leaning at once follows the speed more closely, but shakes the
+robot with every short key press. With a smoothed lean, the shaking falls by 70 % (85 to 25 °/s rms).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/commands_dark.webp" />
+  <img src="docs/img/commands_light.webp" width="100%" alt="Tilt rate during four short commands, with the full lean at once and with a smoothed lean" />
+</picture>
+
+The data and scripts of these figures are in [`docs/plots`](docs/plots).
 
 ## How it works
 
