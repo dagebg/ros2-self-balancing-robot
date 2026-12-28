@@ -303,6 +303,8 @@ class Session:
 class Tuner:
     stand_time = 3.0  # [s]
 
+    takes_over = True  # False: the person drives in the web app
+
     def __init__(self, session, voice, keyboard):
         self.session, self.voice, self.keyboard = session, voice, keyboard
         self.robot, self.state, self.next_tick, self.active = None, "0", 0, {}
@@ -314,8 +316,9 @@ class Tuner:
         while True:
             try:
                 self.robot = Robot(self._handle)
-                self.robot.send("disarm")
-                self.robot.wait_for("arm/disarm:")
+                if self.takes_over:
+                    self.robot.send("disarm")
+                    self.robot.wait_for("arm/disarm:")
                 self.robot.send(f"stream {self.next_tick}")  # also what was missed before
                 self.robot.wait_for("stream from")
                 self.active = {}

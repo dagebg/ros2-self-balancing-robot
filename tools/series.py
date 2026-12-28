@@ -8,6 +8,7 @@ tools/series.py --straight    without turning and curves, needs only a straight 
 tools/series.py --stand       which values stand most quietly? It stays on the spot
 tools/series.py --blind       shows sets of values for standing without naming them, you give marks
 tools/series.py --check       does it still drive as well with softer values while standing?
+tools/series.py --feel        you drive in the web app and give marks, without knowing the values
 tools/series.py --taps        many weak and strong pushes, to find play and compliance
 
 In every run the robot stands up from the floor, stands still, gets two pushes from its motors,
@@ -35,7 +36,7 @@ import threading
 import time
 from pathlib import Path
 
-from robot import Keyboard, Voice, lies_still
+from robot import MAX_SPEED, Keyboard, Voice, lies_still
 from tune import (
     ALL_PARTS,
     METRES_PER_COUNT,
@@ -81,9 +82,11 @@ KINDS = {
     "stand": STAND_VARIANTS,
     "blind": BLIND_VARIANTS,
     "check": CHECK_VARIANTS,
+    "feel": CHECK_VARIANTS,
     "taps": {"taps": {}},
 }
-BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "check": 6, "taps": 1}
+BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "check": 6, "feel": 3, "taps": 1}
+FEEL_TIME = 25.0  # [s] of driving before each mark
 STAND_PARTS = ("stand", "push+", "push-")
 TAPS = [  # [share of full command], each 15 times in random order
     sign * strength for strength in (0.08, 0.15, 0.25, 0.35) for sign in (1, -1)
@@ -186,6 +189,7 @@ class Series(Tuner):
     def __init__(self, *arguments):
         super().__init__(*arguments)
         self.kind = self.session.state["kind"]
+        self.takes_over = self.kind != "feel"
         self.stand_time = {"stand": 12.0, "blind": 10.0}.get(self.kind, 6.0)  # [s]
         self.x, self.y, self.heading = 0.0, 0.0, 0.0  # [m], [rad] from the start
         self.lie_down_way = LIE_DOWN_WAY
@@ -325,7 +329,7 @@ class Series(Tuner):
     def half_time(self):
         """Was this run the last one before the break in the middle?"""
         state = self.session.state
-        return self.kind != "blind" and state["done"] + 1 == len(state["order"]) // 2
+        return self.kind not in ("blind", "feel") and state["done"] + 1 == len(state["order"]) // 2
 
     def ask_mark(self, name):
         """The robot keeps standing with these values meanwhile, and Enter still switches it off."""
@@ -358,6 +362,34 @@ class Series(Tuner):
             self.go_home(ahead=0.0)
         return not (bumped and self.ask_cause("Er wurde gestört.", repeat=True))
 
+    def drive_in_web_app(self, text):
+        self.voice.say(text)
+        first = self.next_tick
+        while self.next_tick < first + FEEL_TIME / TICK:
+            self.run_for(0.1)
+        return [first, self.next_tick]
+
+    def feel(self, name):
+        """The person drives in the web app with one set of values and gives a mark here."""
+        state = self.session.state
+        if self.state != "2":
+            self.voice.say("Lass ihn in der Web-App aufstehen.")
+            while self.state != "2":
+                self.listen()
+        if not state.get("practised"):
+            self.use({"max_vel": MAX_SPEED})
+            self.drive_in_web_app("Probefahrt, sie zählt nicht. Fahr los.")
+            state["practised"] = True
+        self.use({**state["best"], **KINDS[self.kind][name], "max_vel": MAX_SPEED})
+        ticks = self.drive_in_web_app(f"{state['done'] + 1} von {len(state['order'])}. Fahr los.")
+        self.note(event="drive", variant=name, metrics=None, ticks=ticks)
+        self.ask_mark(name)
+        if state["done"] + 1 == len(state["order"]):
+            self.voice.say("Das war die letzte. Leg ihn in der Web-App hin.")
+            while self.state == "2":
+                self.listen()
+        return True
+
     def taps(self):
         """Pushes of different strength at irregular times, while the robot stands."""
         rng, sent = random.Random(self.session.state["seed"]), []
@@ -380,6 +412,8 @@ class Series(Tuner):
         """One complete run. False if it has to be repeated."""
         if self.kind in ("stand", "blind"):
             return self.stand(name)
+        if self.kind == "feel":
+            return self.feel(name)
         if self.kind == "taps":
             return self.taps()
         best, bumped = self.session.state["best"], False
@@ -437,13 +471,13 @@ def main():
     kinds.add_argument("--stand", action="store_true", help="which values stand most quietly")
     kinds.add_argument("--blind", action="store_true", help="you give marks without knowing")
     kinds.add_argument("--check", action="store_true", help="driving with softer standing")
+    kinds.add_argument("--feel", action="store_true", help="you drive and give marks")
     kinds.add_argument("--taps", action="store_true", help="many weak and strong pushes")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
 
-    kind = next(
-        (name for name in ("stand", "blind", "check", "taps") if getattr(options, name)), "drive"
-    )
+    chosen = [name for name in KINDS if getattr(options, name, False)]
+    kind = chosen[0] if chosen else "drive"
     folder = None if options.new else last_unfinished(kind)
     if folder:
         print(f"Setze {folder.name} fort.")
@@ -471,10 +505,11 @@ def main():
             if series.robot:
                 with contextlib.suppress(OSError):
                     series.robot.send("disarm")
+                    series.use({**START, "max_vel": MAX_SPEED})  # for driving afterwards
             session.save()
     report = summary(session.entries())
     (session.folder / "report.txt").write_text(report + "\n", encoding="utf-8")
-    if kind != "blind" or session.state["finished"]:  # otherwise it would no longer be blind
+    if session.state["finished"] or kind not in ("blind", "feel"):  # else it is no longer blind
         print("\r\033[K" + report)
     print(f"Fehlende Messwerte: {series.missing}\nDaten: {session.folder}")
     voice.say(text, wait=True)
