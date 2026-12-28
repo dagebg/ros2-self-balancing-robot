@@ -328,7 +328,8 @@ and in <code class="docutils literal notranslate"><span class="pre">tools/robot.
 <li><p><code class="docutils literal notranslate"><span class="pre">tools/tune.py</span></code>: automatic tuning on the robot with a gap-free 200 Hz recording over WiFi, and
 <code class="docutils literal notranslate"><span class="pre">tools/series.py</span></code> for randomised series of repeated experiments.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tools/setup-pi.sh</span></code>: sets up a fresh Raspberry Pi and installs locally built images.</p></li>
-<li><p>Friction compensation and acceleration feedforward in the balance controller.</p></li>
+<li><p>Friction compensation and acceleration feedforward in the balance controller, and softer values
+while the robot stands still.</p></li>
 </ul>
 </section>
 <section id="changed">
@@ -336,7 +337,9 @@ and in <code class="docutils literal notranslate"><span class="pre">tools/robot.
 <ul class="simple">
 <li><p>All constants in <code class="docutils literal notranslate"><span class="pre">config/robot_params.yaml</span></code> are measured, except for the centre-of-mass height.</p></li>
 <li><p>Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.</p></li>
-<li><p>The top speed is 0.5 m/s, and the fall limit 22 degrees.</p></li>
+<li><p>The top speed is 0.5 m/s, also in the web app, and the fall limit 22 degrees.</p></li>
+<li><p>The robot accelerates faster and hardly overshoots the commanded speed any more.</p></li>
+<li><p>The robot stops before it lies down, so that it lands gently also when it was still driving.</p></li>
 <li><p>Development tools and web app packages are up to date, without known vulnerabilities.</p></li>
 </ul>
 </section>

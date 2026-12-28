@@ -621,6 +621,35 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 </dd></dl>
 
 <dl class="cpp struct">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13SpeedResponseE">
+<span id="_CPPv3N5robot7balance13SpeedResponseE"></span><span id="_CPPv2N5robot7balance13SpeedResponseE"></span><span id="robot::balance::SpeedResponse"></span><span class="target" id="structrobot_1_1balance_1_1SpeedResponse"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SpeedResponse</span></span></span><a class="headerlink" href="#_CPPv4N5robot7balance13SpeedResponseE" title="Link to this definition">¶</a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;balance_controller.hpp&gt;</em></div>
+<p>How the speed follows a command. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13SpeedResponse12accelerationE">
+<span id="_CPPv3N5robot7balance13SpeedResponse12accelerationE"></span><span id="_CPPv2N5robot7balance13SpeedResponse12accelerationE"></span><span id="robot::balance::SpeedResponse::acceleration__float"></span><span class="target" id="structrobot_1_1balance_1_1SpeedResponse_1aaef9fcf3651dbf56721650adcbf1561a"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">acceleration</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.7F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13SpeedResponse12accelerationE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[m/s^2] ramp </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13SpeedResponse11feedforwardE">
+<span id="_CPPv3N5robot7balance13SpeedResponse11feedforwardE"></span><span id="_CPPv2N5robot7balance13SpeedResponse11feedforwardE"></span><span id="robot::balance::SpeedResponse::feedforward__float"></span><span class="target" id="structrobot_1_1balance_1_1SpeedResponse_1a755913cdc55aa4b26514aa7eac816c7d"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">feedforward</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.7F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13SpeedResponse11feedforwardE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>lean at once for the acceleration of the ramp (1 = a / g) </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13SpeedResponse3lagE">
+<span id="_CPPv3N5robot7balance13SpeedResponse3lagE"></span><span id="_CPPv2N5robot7balance13SpeedResponse3lagE"></span><span id="robot::balance::SpeedResponse::lag__float"></span><span class="target" id="structrobot_1_1balance_1_1SpeedResponse_1a322642754e8fd231789db6e99a5e25f7"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lag</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.4F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13SpeedResponse3lagE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[s] the robot leans first and follows the ramp this much later </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="cpp struct">
 <dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfigE">
 <span id="_CPPv3N5robot7balance13BalanceConfigE"></span><span id="_CPPv2N5robot7balance13BalanceConfigE"></span><span id="robot::balance::BalanceConfig"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">BalanceConfig</span></span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfigE" title="Link to this definition">¶</a><br /></dt>
 <dd><div class="docutils container">
@@ -664,12 +693,6 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 </dd></dl>
 
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig16max_accelerationE">
-<span id="_CPPv3N5robot7balance13BalanceConfig16max_accelerationE"></span><span id="_CPPv2N5robot7balance13BalanceConfig16max_accelerationE"></span><span id="robot::balance::BalanceConfig::max_acceleration__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1a7565be0bf3de8d8e296e3fef00ae2b9d"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">max_acceleration</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.5F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig16max_accelerationE" title="Link to this definition">¶</a><br /></dt>
-<dd><p>[m/s^2] velocity command ramp </p>
-</dd></dl>
-
-<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig20max_yaw_accelerationE">
 <span id="_CPPv3N5robot7balance13BalanceConfig20max_yaw_accelerationE"></span><span id="_CPPv2N5robot7balance13BalanceConfig20max_yaw_accelerationE"></span><span id="robot::balance::BalanceConfig::max_yaw_acceleration__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1aa0e282a553bbeee683e6f3c09d06ff81"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">max_yaw_acceleration</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">6.0F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig20max_yaw_accelerationE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>[rad/s^2] yaw-rate command ramp </p>
@@ -688,9 +711,19 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 </dd></dl>
 
 <dl class="cpp var">
-<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig16lean_feedforwardE">
-<span id="_CPPv3N5robot7balance13BalanceConfig16lean_feedforwardE"></span><span id="_CPPv2N5robot7balance13BalanceConfig16lean_feedforwardE"></span><span id="robot::balance::BalanceConfig::lean_feedforward__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1ae7f3b8ed9d5d449db0e67c59af49dbc1"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lean_feedforward</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.5F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig16lean_feedforwardE" title="Link to this definition">¶</a><br /></dt>
-<dd><p>lean at once for the commanded acceleration (1 = a / g) </p>
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig11speeding_upE">
+<span id="_CPPv3N5robot7balance13BalanceConfig11speeding_upE"></span><span id="_CPPv2N5robot7balance13BalanceConfig11speeding_upE"></span><span id="robot::balance::BalanceConfig::speeding_up__SpeedResponse"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1aa11f34a5320128c5fce31a84ce0f7a8f"></span><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponseE" title="robot::balance::SpeedResponse"><span class="n"><span class="pre">SpeedResponse</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">speeding_up</span></span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig11speeding_upE" title="Link to this definition">¶</a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig7brakingE">
+<span id="_CPPv3N5robot7balance13BalanceConfig7brakingE"></span><span id="_CPPv2N5robot7balance13BalanceConfig7brakingE"></span><span id="robot::balance::BalanceConfig::braking__SpeedResponse"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1a7b67dcd43369952f0e1b3885e22a36c5"></span><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponseE" title="robot::balance::SpeedResponse"><span class="n"><span class="pre">SpeedResponse</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">braking</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.9F</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.85F</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.3F</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig7brakingE" title="Link to this definition">¶</a><br /></dt>
+<dd></dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig10lying_downE">
+<span id="_CPPv3N5robot7balance13BalanceConfig10lying_downE"></span><span id="_CPPv2N5robot7balance13BalanceConfig10lying_downE"></span><span id="robot::balance::BalanceConfig::lying_down__SpeedResponse"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1ad759d2dce9633af13e7fe3b0ad17552a"></span><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponseE" title="robot::balance::SpeedResponse"><span class="n"><span class="pre">SpeedResponse</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lying_down</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="p"><span class="pre">{</span></span><span class="m"><span class="pre">0.5F</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.5F</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0.0F</span></span><span class="p"><span class="pre">}</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig10lying_downE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>the landing was tuned with the speed it gives </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -703,6 +736,30 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 <dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig8frictionE">
 <span id="_CPPv3N5robot7balance13BalanceConfig8frictionE"></span><span id="_CPPv2N5robot7balance13BalanceConfig8frictionE"></span><span id="robot::balance::BalanceConfig::friction__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1aef5827c2a3d97296750c9cd6de5061d5"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">friction</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.04F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig8frictionE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>motor command that overcomes the gearbox friction </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig14stand_pitch_kiE">
+<span id="_CPPv3N5robot7balance13BalanceConfig14stand_pitch_kiE"></span><span id="_CPPv2N5robot7balance13BalanceConfig14stand_pitch_kiE"></span><span id="robot::balance::BalanceConfig::stand_pitch_ki__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1a5b740af1129334d297a6a1dde258b769"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stand_pitch_ki</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">14.0F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig14stand_pitch_kiE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>replaces pitch_gains.ki </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig14stand_frictionE">
+<span id="_CPPv3N5robot7balance13BalanceConfig14stand_frictionE"></span><span id="_CPPv2N5robot7balance13BalanceConfig14stand_frictionE"></span><span id="robot::balance::BalanceConfig::stand_friction__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1ab58abdd83ca468991d2ab18ed031ecdf"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stand_friction</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.02F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig14stand_frictionE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>replaces friction </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig9push_rateE">
+<span id="_CPPv3N5robot7balance13BalanceConfig9push_rateE"></span><span id="_CPPv2N5robot7balance13BalanceConfig9push_rateE"></span><span id="robot::balance::BalanceConfig::push_rate__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1a0d276a9b7307a2229b6ef66b230aded7"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">push_rate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.87F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig9push_rateE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[rad/s] a faster tilt is a push </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13BalanceConfig13push_velocityE">
+<span id="_CPPv3N5robot7balance13BalanceConfig13push_velocityE"></span><span id="_CPPv2N5robot7balance13BalanceConfig13push_velocityE"></span><span id="robot::balance::BalanceConfig::push_velocity__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceConfig_1a6eafcee810b1d810292115a8645f59d9"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">push_velocity</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.12F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13BalanceConfig13push_velocityE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[m/s] standing still is slower than this </p>
 </dd></dl>
 
 </div>
@@ -749,6 +806,12 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 <dt class="sig sig-object cpp" id="_CPPv4N5robot7balance12BalanceInput15target_yaw_rateE">
 <span id="_CPPv3N5robot7balance12BalanceInput15target_yaw_rateE"></span><span id="_CPPv2N5robot7balance12BalanceInput15target_yaw_rateE"></span><span id="robot::balance::BalanceInput::target_yaw_rate__float"></span><span class="target" id="structrobot_1_1balance_1_1BalanceInput_1a724ed1b499d3597a1a4ddad0bebc7255"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">target_yaw_rate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.0F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance12BalanceInput15target_yaw_rateE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>[rad/s] commanded </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance12BalanceInput10lying_downE">
+<span id="_CPPv3N5robot7balance12BalanceInput10lying_downE"></span><span id="_CPPv2N5robot7balance12BalanceInput10lying_downE"></span><span id="robot::balance::BalanceInput::lying_down__b"></span><span class="target" id="structrobot_1_1balance_1_1BalanceInput_1a3d3f023c063ea152c945d7903c1725d2"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">lying_down</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">false</span></span><a class="headerlink" href="#_CPPv4N5robot7balance12BalanceInput10lying_downE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>drives backwards to lie down </p>
 </dd></dl>
 
 <dl class="cpp var">
@@ -810,7 +873,8 @@ used by the closed-loop tests is in the nested <code class="docutils literal not
 w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------+--&gt; right = u + s
 </pre></div>
 </div>
-<p>To move forwards the robot must first lean forwards; the velocity loop therefore commands a lean angle and the inner pitch loop, running on the gyroscope rate for its D term, produces the common motor command. Steering is added differentially and is reduced first when the motors saturate, because balance has priority. </p>
+<p>To move forwards the robot must first lean forwards; the velocity loop therefore commands a lean angle and the inner pitch loop, running on the gyroscope rate for its D term, produces the common motor command. Steering is added differentially and is reduced first when the motors saturate, because balance has priority.</p>
+<p>While the robot stands still, softer values apply. A command or a push brings the full ones back at once. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
@@ -854,6 +918,12 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <dt class="sig sig-object cpp" id="_CPPv4NK5robot7balance17BalanceController6configEv">
 <span id="_CPPv3NK5robot7balance17BalanceController6configEv"></span><span id="_CPPv2NK5robot7balance17BalanceController6configEv"></span><span id="robot::balance::BalanceController::configC"></span><span class="target" id="classrobot_1_1balance_1_1BalanceController_1a9fe60551402e2bc5ae13fb7a930b084e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfigE" title="robot::balance::BalanceConfig"><span class="n"><span class="pre">BalanceConfig</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="sig-name descname"><span class="n"><span class="pre">config</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">noexcept</span></span><a class="headerlink" href="#_CPPv4NK5robot7balance17BalanceController6configEv" title="Link to this definition">¶</a><br /></dt>
 <dd></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK5robot7balance17BalanceController9sharpnessEv">
+<span id="_CPPv3NK5robot7balance17BalanceController9sharpnessEv"></span><span id="_CPPv2NK5robot7balance17BalanceController9sharpnessEv"></span><span id="robot::balance::BalanceController::sharpnessC"></span><span class="target" id="classrobot_1_1balance_1_1BalanceController_1a3edad22df537933e8cef32a9d547eccf"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sharpness</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">noexcept</span></span><a class="headerlink" href="#_CPPv4NK5robot7balance17BalanceController9sharpnessEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>0 = the values for standing still, 1 = the full ones. </p>
+</dd></dl>
 
 </div>
 </dd></dl>
@@ -1047,6 +1117,30 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
 <dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13LayDownConfig16still_wheel_rateE">
+<span id="_CPPv3N5robot7balance13LayDownConfig16still_wheel_rateE"></span><span id="_CPPv2N5robot7balance13LayDownConfig16still_wheel_rateE"></span><span id="robot::balance::LayDownConfig::still_wheel_rate__float"></span><span class="target" id="structrobot_1_1balance_1_1LayDownConfig_1aae9f9dab79047755e0437b0c66f8e689"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">still_wheel_rate</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">2.5F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13LayDownConfig16still_wheel_rateE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[rad/s] it first stops until it is slower than this </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13LayDownConfig11still_pitchE">
+<span id="_CPPv3N5robot7balance13LayDownConfig11still_pitchE"></span><span id="_CPPv2N5robot7balance13LayDownConfig11still_pitchE"></span><span id="robot::balance::LayDownConfig::still_pitch__float"></span><span class="target" id="structrobot_1_1balance_1_1LayDownConfig_1a05d3f596bbd4cde1d5745d7fbb0488dc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">still_pitch</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="#_CPPv4N5robot7balance8degToRadEf" title="robot::balance::degToRad"><span class="n"><span class="pre">degToRad</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">3.0F</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13LayDownConfig11still_pitchE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[rad] and stands this upright </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13LayDownConfig10still_timeE">
+<span id="_CPPv3N5robot7balance13LayDownConfig10still_timeE"></span><span id="_CPPv2N5robot7balance13LayDownConfig10still_timeE"></span><span id="robot::balance::LayDownConfig::still_time__float"></span><span class="target" id="structrobot_1_1balance_1_1LayDownConfig_1a2f24918c9312e448c75f8cad49545adc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">still_time</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.7F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13LayDownConfig10still_timeE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[s] for this long, also counted before start() </p>
+</dd></dl>
+
+<dl class="cpp var">
+<dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13LayDownConfig12stop_timeoutE">
+<span id="_CPPv3N5robot7balance13LayDownConfig12stop_timeoutE"></span><span id="_CPPv2N5robot7balance13LayDownConfig12stop_timeoutE"></span><span id="robot::balance::LayDownConfig::stop_timeout__float"></span><span class="target" id="structrobot_1_1balance_1_1LayDownConfig_1a91a4ad1cf0cec90c9fe11ecd07ad391b"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stop_timeout</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">3.0F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13LayDownConfig12stop_timeoutE" title="Link to this definition">¶</a><br /></dt>
+<dd><p>[s] then it lies down anyway </p>
+</dd></dl>
+
+<dl class="cpp var">
 <dt class="sig sig-object cpp" id="_CPPv4N5robot7balance13LayDownConfig13reverse_speedE">
 <span id="_CPPv3N5robot7balance13LayDownConfig13reverse_speedE"></span><span id="_CPPv2N5robot7balance13LayDownConfig13reverse_speedE"></span><span id="robot::balance::LayDownConfig::reverse_speed__float"></span><span class="target" id="structrobot_1_1balance_1_1LayDownConfig_1a27845f2dfbd218ba57a900a11bc296dc"></span><span class="kt"><span class="pre">float</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">reverse_speed</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0.32F</span></span><a class="headerlink" href="#_CPPv4N5robot7balance13LayDownConfig13reverse_speedE" title="Link to this definition">¶</a><br /></dt>
 <dd><p>[m/s] so that the motors have room to brake the fall </p>
@@ -1120,7 +1214,7 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <span id="_CPPv3N5robot7balance7LayDownE"></span><span id="_CPPv2N5robot7balance7LayDownE"></span><span id="robot::balance::LayDown"></span><span class="target" id="classrobot_1_1balance_1_1LayDown"></span><span class="k"><span class="pre">class</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">LayDown</span></span></span><a class="headerlink" href="#_CPPv4N5robot7balance7LayDownE" title="Link to this definition">¶</a><br /></dt>
 <dd><div class="docutils container">
 <em>#include &lt;lay_down.hpp&gt;</em></div>
-<p>Lays the balancing robot down on its front edge, the reverse of standing up: it drives backwards, leans forwards and accelerates forwards meanwhile, which brakes the fall. </p>
+<p>Lays the balancing robot down on its front edge, the reverse of standing up: it stops, drives backwards, leans forwards and accelerates forwards meanwhile, which brakes the fall. </p>
 <div class="breathe-sectiondef docutils container">
 <p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-functions">Public Functions</p>
 <dl class="cpp function">
@@ -1147,6 +1241,12 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <dd class="field-odd"><p><strong>wheel_rate</strong> – Mean wheel speed relative to the chassis [rad/s]. </p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4NK5robot7balance7LayDown8stoppingEv">
+<span id="_CPPv3NK5robot7balance7LayDown8stoppingEv"></span><span id="_CPPv2NK5robot7balance7LayDown8stoppingEv"></span><span id="robot::balance::LayDown::stoppingC"></span><span class="target" id="classrobot_1_1balance_1_1LayDown_1a36edee3e602a8df118ee4af55a3daaea"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stopping</span></span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">noexcept</span></span><a class="headerlink" href="#_CPPv4NK5robot7balance7LayDown8stoppingEv" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Comes to a stop first, otherwise it does not reach the speed it needs for the landing. </p>
 </dd></dl>
 
 <dl class="cpp function">
@@ -1931,6 +2031,12 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 </li>
 </ul>
 </li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponseE"><code class="docutils literal notranslate"><span class="pre">robot::balance::SpeedResponse</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponse12accelerationE"><code class="docutils literal notranslate"><span class="pre">acceleration</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponse11feedforwardE"><code class="docutils literal notranslate"><span class="pre">feedforward</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13SpeedResponse3lagE"><code class="docutils literal notranslate"><span class="pre">lag</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfigE"><code class="docutils literal notranslate"><span class="pre">robot::balance::BalanceConfig</span></code></a><ul>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig11pitch_gainsE"><code class="docutils literal notranslate"><span class="pre">pitch_gains</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig14velocity_gainsE"><code class="docutils literal notranslate"><span class="pre">velocity_gains</span></code></a></li>
@@ -1938,13 +2044,18 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig8max_leanE"><code class="docutils literal notranslate"><span class="pre">max_lean</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig12max_velocityE"><code class="docutils literal notranslate"><span class="pre">max_velocity</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig12max_yaw_rateE"><code class="docutils literal notranslate"><span class="pre">max_yaw_rate</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig16max_accelerationE"><code class="docutils literal notranslate"><span class="pre">max_acceleration</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig20max_yaw_accelerationE"><code class="docutils literal notranslate"><span class="pre">max_yaw_acceleration</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig12max_steeringE"><code class="docutils literal notranslate"><span class="pre">max_steering</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig20velocity_filter_timeE"><code class="docutils literal notranslate"><span class="pre">velocity_filter_time</span></code></a></li>
-<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig16lean_feedforwardE"><code class="docutils literal notranslate"><span class="pre">lean_feedforward</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig11speeding_upE"><code class="docutils literal notranslate"><span class="pre">speeding_up</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig7brakingE"><code class="docutils literal notranslate"><span class="pre">braking</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig10lying_downE"><code class="docutils literal notranslate"><span class="pre">lying_down</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig14lean_smoothingE"><code class="docutils literal notranslate"><span class="pre">lean_smoothing</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig8frictionE"><code class="docutils literal notranslate"><span class="pre">friction</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig14stand_pitch_kiE"><code class="docutils literal notranslate"><span class="pre">stand_pitch_ki</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig14stand_frictionE"><code class="docutils literal notranslate"><span class="pre">stand_friction</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig9push_rateE"><code class="docutils literal notranslate"><span class="pre">push_rate</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13BalanceConfig13push_velocityE"><code class="docutils literal notranslate"><span class="pre">push_velocity</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInputE"><code class="docutils literal notranslate"><span class="pre">robot::balance::BalanceInput</span></code></a><ul>
@@ -1954,6 +2065,7 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInput16forward_velocityE"><code class="docutils literal notranslate"><span class="pre">forward_velocity</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInput15target_velocityE"><code class="docutils literal notranslate"><span class="pre">target_velocity</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInput15target_yaw_rateE"><code class="docutils literal notranslate"><span class="pre">target_yaw_rate</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInput10lying_downE"><code class="docutils literal notranslate"><span class="pre">lying_down</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance12BalanceInput2dtE"><code class="docutils literal notranslate"><span class="pre">dt</span></code></a></li>
 </ul>
 </li>
@@ -1974,6 +2086,7 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <li><a class="reference internal" href="#_CPPv4N5robot7balance17BalanceController9setConfigERK13BalanceConfig"><code class="docutils literal notranslate"><span class="pre">setConfig()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK5robot7balance17BalanceController5gainsE4Loop"><code class="docutils literal notranslate"><span class="pre">gains()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK5robot7balance17BalanceController6configEv"><code class="docutils literal notranslate"><span class="pre">config()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK5robot7balance17BalanceController9sharpnessEv"><code class="docutils literal notranslate"><span class="pre">sharpness()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13LowPassFilterE"><code class="docutils literal notranslate"><span class="pre">robot::balance::LowPassFilter</span></code></a><ul>
@@ -2013,6 +2126,10 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 </ul>
 </li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfigE"><code class="docutils literal notranslate"><span class="pre">robot::balance::LayDownConfig</span></code></a><ul>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig16still_wheel_rateE"><code class="docutils literal notranslate"><span class="pre">still_wheel_rate</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig11still_pitchE"><code class="docutils literal notranslate"><span class="pre">still_pitch</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig10still_timeE"><code class="docutils literal notranslate"><span class="pre">still_time</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig12stop_timeoutE"><code class="docutils literal notranslate"><span class="pre">stop_timeout</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig13reverse_speedE"><code class="docutils literal notranslate"><span class="pre">reverse_speed</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig12reverse_timeE"><code class="docutils literal notranslate"><span class="pre">reverse_time</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance13LayDownConfig10lower_timeE"><code class="docutils literal notranslate"><span class="pre">lower_time</span></code></a></li>
@@ -2031,6 +2148,7 @@ w_cmd -&gt; ramp -&gt; [yaw-rate PID] -----------------------------&gt; s ------
 <li><a class="reference internal" href="#_CPPv4N5robot7balance7LayDown5startEv"><code class="docutils literal notranslate"><span class="pre">start()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance7LayDown4stopEv"><code class="docutils literal notranslate"><span class="pre">stop()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4N5robot7balance7LayDown6updateEffff"><code class="docutils literal notranslate"><span class="pre">update()</span></code></a></li>
+<li><a class="reference internal" href="#_CPPv4NK5robot7balance7LayDown8stoppingEv"><code class="docutils literal notranslate"><span class="pre">stopping()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK5robot7balance7LayDown9reversingEv"><code class="docutils literal notranslate"><span class="pre">reversing()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK5robot7balance7LayDown8loweringEv"><code class="docutils literal notranslate"><span class="pre">lowering()</span></code></a></li>
 <li><a class="reference internal" href="#_CPPv4NK5robot7balance7LayDown4doneEv"><code class="docutils literal notranslate"><span class="pre">done()</span></code></a></li>

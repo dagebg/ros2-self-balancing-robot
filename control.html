@@ -385,7 +385,7 @@ controller needs a bandwidth well above that, at a 200 Hz loop rate with about 5
 <h2>Controller<a class="headerlink" href="#controller" title="Link to this heading">¶</a></h2>
 <pre  class="mermaid">
         flowchart LR
-  V[&quot;v_cmd&quot;] --&gt; RV[&quot;ramp&lt;br/&gt;0.5 m/s²&quot;] --&gt; PV[&quot;velocity PID&quot;] -- &quot;target pitch&lt;br/&gt;≤ 10°&quot; --&gt; PP[&quot;pitch PID&lt;br/&gt;D = gyro rate&quot;] -- &quot;u&quot; --&gt; MIX
+  V[&quot;v_cmd&quot;] --&gt; RV[&quot;ramp&lt;br/&gt;0.7 m/s²&quot;] --&gt; PV[&quot;velocity PID&quot;] -- &quot;target pitch&lt;br/&gt;≤ 10°&quot; --&gt; PP[&quot;pitch PID&lt;br/&gt;D = gyro rate&quot;] -- &quot;u&quot; --&gt; MIX
   W[&quot;ω_cmd&quot;] --&gt; RW[&quot;ramp&lt;br/&gt;6 rad/s²&quot;] --&gt; PW[&quot;yaw-rate PID&quot;] -- &quot;s&quot; --&gt; MIX[&quot;left = u − s&lt;br/&gt;right = u + s&quot;]
     </pre><p><strong>Why a cascade.</strong> A two-wheeled robot cannot accelerate without first leaning into the motion.
 The outer loop turns a velocity error into a lean angle; the inner loop turns the pitch error into
@@ -409,6 +409,11 @@ the motors saturate, balance wins over turning.</p>
 the 11 V rail; the controller needs speed reserve beyond the commanded velocity to catch the robot,
 so the velocity limit stays well below that. Part of the lean that an acceleration needs is fed
 forward, smoothed over 0.3 s so that short commands do not shake the robot.</p>
+<p>The robot has to lean before it accelerates, so it always follows the ramp late. The velocity loop
+therefore compares the speed with the ramp delayed by 0.4 s. Otherwise it pushes harder to make up
+for a delay that is unavoidable: at a command of 0.4 m/s the robot then overshot by 28 % and slowed
+down again. With the delay it drives 0.5 m/s with 8 % overshoot (4 runs each). Speeding up, braking
+and driving backwards to lie down each have their own values (<code class="docutils literal notranslate"><span class="pre">SpeedResponse</span></code>).</p>
 <section id="default-gains">
 <h3>Default gains<a class="headerlink" href="#default-gains" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -442,13 +447,18 @@ forward, smoothed over 0.3 s so that short commands do not shake the robot.</p>
 <p>These were tuned on the robot with <code class="docutils literal notranslate"><span class="pre">tools/tune.py</span></code>, which compares parameters in repeated trials.
 Gains found on the rigid model alone (28 / 5 / 0.1) make the real robot oscillate: the connection
 between motors and floor is compliant. The gains can be changed at runtime from the Pi.</p>
+<p><strong>Standing still</strong> needs softer values, because the play in the gearbox otherwise makes the robot
+tremble: <span class="math notranslate nohighlight">\(K_i\)</span> = 14 in the pitch loop and half the friction compensation. In 36 runs with 18 sets of
+values, a smaller <span class="math notranslate nohighlight">\(K_i\)</span> clearly reduced the trembling, and in 18 more the robot drove as well as
+before. It changes to the softer values within half a second after half a second of calm. A command,
+or a tilt rate above 50 °/s as after a push, brings the full ones back within 50 ms.</p>
 </section>
 <section id="standing-up-and-lying-down">
 <h3>Standing up and lying down<a class="headerlink" href="#standing-up-and-lying-down" title="Link to this heading">¶</a></h3>
 <p>Lying on its front edge at about 27°, the robot stands up by driving at full command under its own
-body until the pitch changes sign. To lie down, it moves back briefly, follows a planned lean to the
-edge and accelerates forwards meanwhile, which brakes the fall (<code class="docutils literal notranslate"><span class="pre">LayDown</span></code>). The fall limit is
-suspended only for these short moments, and disarming works at any time.</p>
+body until the pitch changes sign. To lie down, it comes to a stop, moves back briefly, follows a
+planned lean to the edge and accelerates forwards meanwhile, which brakes the fall (<code class="docutils literal notranslate"><span class="pre">LayDown</span></code>). The
+fall limit is suspended only for these short moments, and disarming works at any time.</p>
 </section>
 </section>
 <section id="safety">
