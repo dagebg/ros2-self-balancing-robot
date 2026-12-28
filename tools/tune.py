@@ -55,6 +55,7 @@ BROKEN = 1.6  # a score this bad with the current values means that something ca
 # Metric: (weight, smallest value that still counts as a difference)
 METRICS = {
     "stand_shake": (2, 2.0),  # [deg/s] rms of the pitch rate
+    "stand_restless": (0, 0.02),  # share of the time in which it trembles, for information
     "stand_drift": (1, 0.03),  # [m]
     "push_peak": (1, 2.0),  # [deg]
     "push_settle": (1, 0.4),  # [s]
@@ -133,6 +134,16 @@ def fast_part(values, window=50):
     return result
 
 
+def restless(values, window=60, limit=15.0):
+    """Share of the time in which the rms over 0.3 s is above the limit."""
+    squares = [v * v for v in values]
+    total, count = sum(squares[:window]), 0
+    for i in range(window, len(squares)):
+        count += total > window * limit**2
+        total += squares[i] - squares[i - window]
+    return count / max(1, len(squares) - window)
+
+
 def ramp(targets, rate):
     value, result = 0.0, []
     for target in targets:
@@ -147,6 +158,7 @@ def evaluate(parts, parameters):
     if "stand" in parts:
         ticks, speed = parts["stand"], speeds(parts["stand"])
         result["stand_shake"] = rms(t["rate"] for t in ticks)
+        result["stand_restless"] = restless([t["rate"] for t in ticks])
         result["stand_drift"] = abs(sum(speed) * TICK)
     pushes = [parts[name] for name in ("push+", "push-") if name in parts]
     if pushes:

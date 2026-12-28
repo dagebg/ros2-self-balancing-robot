@@ -5,6 +5,8 @@ tools/series.py               starts, or continues the last unfinished series
 tools/series.py --new         starts from the beginning
 tools/series.py --blocks 5    fewer repetitions than the usual 10
 tools/series.py --straight    without turning and curves, needs only a straight lane
+tools/series.py --stand       which values stand most quietly? It stays on the spot
+tools/series.py --taps        many weak and strong pushes, to find play and compliance
 
 In every run the robot stands up from the floor, stands still, gets two pushes from its motors,
 drives, reacts to short commands, turns, drives a curve, returns to the start and lies down. A block
@@ -21,6 +23,8 @@ the robot off.
 import argparse
 import contextlib
 import datetime
+import itertools
+import json
 import math
 import os
 import random
@@ -41,6 +45,20 @@ VARIANTS = {
     "calculated": {"pitch_kp": 4.6, "pitch_kd": 0.065, "vel_kp": 0.27},
     "full feedforward": {"lean_ff": 1.0, "lean_smooth": 0.0, "max_acc": 0.6},
 }
+STAND_VARIANTS = {
+    f"ki {ki:g}, friction {friction:g}, kd {kd:g}": {
+        "pitch_ki": ki,
+        "friction": friction,
+        "pitch_kd": kd,
+    }
+    for ki, friction, kd in itertools.product((14.0, 20.0, 26.0), (0.0, 0.02, 0.04), (0.05, 0.065))
+}
+KINDS = {"drive": VARIANTS, "stand": STAND_VARIANTS, "taps": {"taps": {}}}
+BLOCKS = {"drive": 10, "stand": 2, "taps": 1}
+STAND_PARTS = ("stand", "push+", "push-")
+TAPS = [  # [share of full command], each 15 times in random order
+    sign * strength for strength in (0.08, 0.15, 0.25, 0.35) for sign in (1, -1)
+]
 # What the person can answer. True: disturbed from outside, repeat the run.
 CAUSES = {
     "1": ("Berührung oder Hindernis", True),
@@ -58,10 +76,10 @@ def wrap(angle):
     return math.remainder(angle, 2 * math.pi)
 
 
-def randomised(blocks, seed):
+def randomised(names, blocks, seed):
     rng, order = random.Random(seed), []
     for _ in range(blocks):
-        order += rng.sample(list(VARIANTS), len(VARIANTS))
+        order += rng.sample(names, len(names))
     return order
 
 
@@ -103,7 +121,8 @@ def summary(entries):
         for e in entries
         if not e.get("disturbed") and (e.get("event") or e["time"] > repeated.get(e["run"], 0))
     ]
-    groups = [(name, [e for e in entries if e.get("note") == name]) for name in VARIANTS]
+    names = sorted({e["note"] for e in entries if e.get("note")})
+    groups = [(name, [e for e in entries if e.get("note") == name]) for name in names]
     groups += [(name, [e for e in entries if e.get("event") == name]) for name in ("up", "down")]
     for name, group in groups:
         good = [entry["metrics"] for entry in group if entry["metrics"]]
@@ -115,16 +134,24 @@ def summary(entries):
     return "\n".join(lines)
 
 
+def last_unfinished(kind):
+    for folder in sorted(FOLDER.glob("20*"), reverse=True):
+        state = json.loads((folder / "state.json").read_text())
+        if not state["finished"] and state.get("kind", "drive") == kind:
+            return folder
+    return None
+
+
 class SeriesSession(Session):
     def add_trial(self, entry):
         super().add_trial({"run": self.state["done"], **entry})
 
 
 class Series(Tuner):
-    stand_time = 6.0
-
     def __init__(self, *arguments):
         super().__init__(*arguments)
+        self.kind = self.session.state["kind"]
+        self.stand_time = 12.0 if self.kind == "stand" else 6.0  # [s]
         self.x, self.y, self.heading = 0.0, 0.0, 0.0  # [m], [rad] from the start
         self.lie_down_way = LIE_DOWN_WAY
 
@@ -205,11 +232,12 @@ class Series(Tuner):
             self.run_for(abs(angle) / 1.2, f"drive 0 {math.copysign(1.2, angle)}")
             self.run_for(0.7, "drive 0 0")
 
-    def go_home(self):
-        """Back to the start, so far in front of it that the robot lies down on it."""
+    def go_home(self, ahead=None):
+        """To this place in front of the start [m]. By default so that the robot lies down on it."""
+        ahead = self.lie_down_way if ahead is None else ahead
         straight = self.session.state["straight"]
         for _ in range(3):
-            dx, dy = self.lie_down_way - self.x, 0.0 if straight else -self.y
+            dx, dy = ahead - self.x, 0.0 if straight else -self.y
             distance = math.hypot(dx, dy)
             if distance < 0.05:
                 break
@@ -259,8 +287,49 @@ class Series(Tuner):
 
     # --- procedure ----------------------------------------------------------------------------
 
+    def stand(self, name):
+        """One set of values on the spot. The robot lies down only after a block or for a pause."""
+        best, bumped, state = self.session.state["best"], False, self.session.state
+        if self.state != "2":
+            self.stand_up()
+        self.voice.say(f"{state['done'] + 1} von {len(state['order'])}.")
+        try:
+            self.trial({**best, **STAND_VARIANTS[name]}, STAND_PARTS, name)
+        except Bumped:
+            bumped = True
+        self.use(best)
+        self.run_for(0.5, "drive 0 0")
+        if bumped or self.keyboard.space or (state["done"] + 1) % len(STAND_VARIANTS) == 0:
+            self.go_home()
+            self.lie_down()
+        else:
+            self.go_home(ahead=0.0)
+        return not (bumped and self.ask_cause("Er wurde gestört.", repeat=True))
+
+    def taps(self):
+        """Pushes of different strength at irregular times, while the robot stands."""
+        rng, sent = random.Random(self.session.state["seed"]), []
+        pushes = [push for push in TAPS for _ in range(15)]
+        rng.shuffle(pushes)
+        self.stand_up()
+        self.voice.say("Klopftest. Etwa zwei Minuten.")
+        for number, push in enumerate(pushes):
+            if number % 20 == 0:
+                self.go_home(ahead=0.0)
+                self.run_for(1.0, "drive 0 0")
+            sent.append((self.next_tick, push))
+            self.run_for(rng.uniform(0.5, 0.9), f"push {push} 40")
+        self.note(event="taps", metrics=None, pushes=sent)  # number of the last tick before it
+        self.go_home()
+        self.lie_down()
+        return True
+
     def run(self, name):
         """One complete run. False if it has to be repeated."""
+        if self.kind == "stand":
+            return self.stand(name)
+        if self.kind == "taps":
+            return self.taps()
         best, bumped = self.session.state["best"], False
         self.stand_up()
         try:
@@ -309,19 +378,26 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--new", action="store_true", help="do not continue an unfinished series")
-    parser.add_argument("--blocks", type=int, default=10, help="runs with each set of values")
-    parser.add_argument("--straight", action="store_true", help="no turning, no curves")
+    parser.add_argument("--blocks", type=int, help="runs with each set of values")
+    kinds = parser.add_mutually_exclusive_group()
+    kinds.add_argument("--straight", action="store_true", help="no turning, no curves")
+    kinds.add_argument("--stand", action="store_true", help="which values stand most quietly")
+    kinds.add_argument("--taps", action="store_true", help="many weak and strong pushes")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
 
-    folder = None if options.new else Session.last_unfinished(FOLDER)
+    kind = "stand" if options.stand else "taps" if options.taps else "drive"
+    folder = None if options.new else last_unfinished(kind)
     if folder:
         print(f"Setze {folder.name} fort.")
     started = datetime.datetime.now()
     session = SeriesSession(folder or FOLDER / started.strftime("%Y-%m-%d_%H%M%S"))
-    session.state.setdefault("order", randomised(options.blocks, int(started.timestamp())))
+    session.state.setdefault("kind", kind)
+    session.state.setdefault("seed", int(started.timestamp()))
+    blocks, names = options.blocks or BLOCKS[kind], list(KINDS[kind])
+    session.state.setdefault("order", randomised(names, blocks, session.state["seed"]))
     session.state.setdefault("done", 0)
-    session.state.setdefault("straight", options.straight)
+    session.state.setdefault("straight", options.straight or kind != "drive")
     session.save()
     voice = Voice(not options.quiet)
     with Keyboard() as keyboard:

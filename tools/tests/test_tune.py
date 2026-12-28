@@ -80,3 +80,10 @@ def test_a_session_continues_where_it_stopped(tmp_path, monkeypatch):
     again.state["finished"] = True
     again.save()
     assert tune.Session.last_unfinished() is None
+
+
+def test_restless_is_the_share_of_the_time_in_which_it_trembles():
+    calm = [2.0, -2.0] * 500
+    assert tune.restless(calm) == 0
+    assert tune.restless([30.0, -30.0] * 500) == 1
+    assert 0.4 < tune.restless(calm + [30.0, -30.0] * 500) < 0.6
