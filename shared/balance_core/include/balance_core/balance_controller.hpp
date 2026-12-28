@@ -99,6 +99,7 @@ class BalanceController {
   [[nodiscard]] float sharpness() const noexcept { return sharpness_; }
 
  private:
+  [[nodiscard]] const SpeedResponse& speedResponse(float command, bool lying_down) const noexcept;
   void updateSharpness(bool busy, float dt) noexcept;
 
   BalanceConfig config_;

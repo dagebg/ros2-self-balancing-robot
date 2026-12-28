@@ -37,11 +37,7 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   const float yaw_rate_cmd =
       clampFinite(input.target_yaw_rate, -config_.max_yaw_rate, config_.max_yaw_rate);
   const float previous_velocity = velocity_ramp_.value();
-  const bool braking = velocity_cmd * previous_velocity < 0.0F ||
-                       std::fabs(velocity_cmd) < std::fabs(previous_velocity);
-  const SpeedResponse& response = input.lying_down ? config_.lying_down
-                                  : braking        ? config_.braking
-                                                   : config_.speeding_up;
+  const SpeedResponse& response = speedResponse(velocity_cmd, input.lying_down);
   velocity_ramp_.setMaxRate(response.acceleration);
   output.ramped_velocity = velocity_ramp_.update(velocity_cmd, dt);
   output.ramped_yaw_rate = yaw_rate_ramp_.update(yaw_rate_cmd, dt);
@@ -83,6 +79,16 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   output.left = overcomeFriction(common - steering, friction);
   output.right = overcomeFriction(common + steering, friction);
   return output;
+}
+
+const SpeedResponse& BalanceController::speedResponse(float command,
+                                                      bool lying_down) const noexcept {
+  if (lying_down) {
+    return config_.lying_down;
+  }
+  const float ramp = velocity_ramp_.value();
+  const bool braking = command * ramp < 0.0F || std::fabs(command) < std::fabs(ramp);
+  return braking ? config_.braking : config_.speeding_up;
 }
 
 /// Full values within 50 ms, softer ones slowly after half a second of calm. Neither makes a jump.
