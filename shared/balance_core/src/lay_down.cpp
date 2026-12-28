@@ -7,13 +7,21 @@ namespace robot::balance {
 
 void LayDown::start() noexcept {
   if (phase_ == Phase::kOff || phase_ == Phase::kDone) {
-    phase_ = Phase::kReversing;
+    phase_ = Phase::kStopping;
     time_ = 0.0F;
   }
 }
 
 void LayDown::update(float pitch, float pitch_rate, float wheel_rate, float dt) noexcept {
   time_ += dt;
+  const bool still =
+      std::fabs(wheel_rate) < config_.still_wheel_rate && std::fabs(pitch) < config_.still_pitch;
+  still_time_ = still ? still_time_ + dt : 0.0F;
+  if (phase_ == Phase::kStopping &&
+      (still_time_ > config_.still_time || time_ > config_.stop_timeout)) {
+    phase_ = Phase::kReversing;
+    time_ = 0.0F;
+  }
   if (phase_ == Phase::kReversing && time_ > config_.reverse_time) {
     phase_ = Phase::kLowering;
     time_ = 0.0F;

@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import series
+import tune
 
 
 def tick(**values):
@@ -13,8 +14,9 @@ def tick(**values):
 
 
 def test_every_block_contains_every_variant_once():
-    order = series.randomised(10, seed=1)
-    assert order == series.randomised(10, seed=1)
+    names = list(series.VARIANTS)
+    order = series.randomised(names, 10, seed=1)
+    assert order == series.randomised(names, 10, seed=1)
     size = len(series.VARIANTS)
     blocks = [order[i : i + size] for i in range(0, len(order), size)]
     assert len(blocks) == 10
@@ -51,3 +53,20 @@ def test_summary_leaves_out_only_what_was_disturbed():
     assert "tuned: 2 von 3 gelungen" in text
     assert "11.000 ± 1.414" in text
     assert "up: 1 von 2 gelungen" in text
+
+
+def test_stand_series_covers_all_combinations_around_the_tuned_values():
+    assert len(series.STAND_VARIANTS) == 18
+    best = {name: tune.START[name] for name in ("stand_ki", "stand_fric", "pitch_kd")}
+    assert best in series.STAND_VARIANTS.values()
+
+
+def test_blind_series_reports_the_marks_best_first():
+    entries = [
+        {"time": 1, "run": 0, "mark": 4, "variant": "as while driving"},
+        {"time": 2, "run": 1, "mark": 1, "variant": "quiet"},
+        {"time": 3, "run": 2, "mark": 2, "variant": "quiet"},
+    ]
+    text = series.summary(entries)
+    assert text.index("quiet: Note 1.5 [1, 2]") < text.index("as while driving: Note 4.0 [4]")
+    assert tune.STAND in series.BLIND_VARIANTS.values()

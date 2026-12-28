@@ -17,13 +17,16 @@ First balance on the real robot, tuned and driven from the web app.
 - `tools/tune.py`: automatic tuning on the robot with a gap-free 200 Hz recording over WiFi, and
   `tools/series.py` for randomised series of repeated experiments.
 - `tools/setup-pi.sh`: sets up a fresh Raspberry Pi and installs locally built images.
-- Friction compensation and acceleration feedforward in the balance controller.
+- Friction compensation and acceleration feedforward in the balance controller, and softer values
+  while the robot stands still.
 
 ### Changed
 
 - All constants in `config/robot_params.yaml` are measured, except for the centre-of-mass height.
 - Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.
-- The top speed is 0.5 m/s, and the fall limit 22 degrees.
+- The top speed is 0.5 m/s, also in the web app, and the fall limit 22 degrees.
+- The robot accelerates faster and hardly overshoots the commanded speed any more.
+- The robot stops before it lies down, so that it lands gently also when it was still driving.
 - Development tools and web app packages are up to date, without known vulnerabilities.
 
 ### Fixed

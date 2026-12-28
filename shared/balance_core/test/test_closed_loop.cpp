@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "balance_core/balance_controller.hpp"
+#include "balance_core/lay_down.hpp"
 #include "closed_loop.hpp"
 
 namespace {
@@ -69,7 +70,7 @@ TEST(BalanceControllerTest, CommandsAreRampedAndClamped) {
   auto in = input(0.0F);
   in.target_velocity = 5.0F;  // far above max_velocity
   const auto first = controller.update(in);
-  EXPECT_NEAR(first.ramped_velocity, controller.config().max_acceleration * kDt, 1e-6F);
+  EXPECT_NEAR(first.ramped_velocity, controller.config().speeding_up.acceleration * kDt, 1e-6F);
   for (int i = 0; i < 1000; ++i) {
     controller.update(in);
   }
@@ -100,12 +101,12 @@ TEST(BalanceControllerTest, NonFiniteCommandsAreTreatedAsZero) {
 
 TEST(BalanceControllerTest, LeansAtOnceForTheCommandedAcceleration) {
   rb::BalanceConfig config;
-  config.lean_feedforward = 1.0F;
+  config.speeding_up.feedforward = 1.0F;
   config.lean_smoothing = 0.0F;
   rb::BalanceController controller(config);
   auto in = input(0.0F);
   in.target_velocity = 0.2F;
-  const float expected = config.max_acceleration / rb::kGravity;
+  const float expected = config.speeding_up.acceleration / rb::kGravity;
   EXPECT_NEAR(controller.update(in).target_pitch, expected, 0.002F);
 }
 
@@ -121,13 +122,123 @@ TEST(BalanceControllerTest, OvercomesFrictionInBothDirections) {
   }
 }
 
+TEST(BalanceControllerTest, IsSoftWhileStandingAndSharpAfterAPushOrACommand) {
+  rb::BalanceController controller;
+  const auto run = [&](const rb::BalanceInput& in, float seconds) {
+    for (float t = 0.0F; t < seconds; t += in.dt) {
+      (void)controller.update(in);
+    }
+  };
+  const auto calm = input(0.0F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+  run(calm, 0.4F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+  run(calm, 0.8F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 0.0F);
+
+  auto push = calm;
+  push.pitch_rate = degToRad(60.0F);
+  auto drive = calm;
+  drive.target_velocity = -0.2F;
+  auto turn = calm;
+  turn.target_yaw_rate = 1.0F;
+  for (const auto& busy : {push, drive, turn}) {
+    run(busy, 0.08F);
+    EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+    run(calm, 3.0F);
+    EXPECT_FLOAT_EQ(controller.sharpness(), 0.0F);
+  }
+  controller.reset();
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+}
+
+TEST(BalanceControllerTest, ChangesBetweenSoftAndSharpWithoutAJump) {
+  rb::BalanceController controller;
+  auto in = input(degToRad(0.5F));
+  float previous = controller.update(in).left;
+  for (int i = 0; i < 1000; ++i) {
+    in.pitch_rate = degToRad(i == 500 ? 55.0F : 0.0F);  // only one tick, back to calm after it
+    const float command = controller.update(in).left;
+    if (i != 500 && i != 501) {
+      EXPECT_NEAR(command, previous, 0.005F) << i;
+    }
+    previous = command;
+  }
+}
+
+TEST(BalanceControllerTest, DoesNotOvershootIfItMayFollowTheRampLater) {
+  const auto peak = [](float velocity_lag) {
+    rb::BalanceConfig config;
+    config.speeding_up.lag = velocity_lag;
+    rb::testing::ClosedLoop loop({}, config);
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    float highest = 0.0F;
+    for (int i = 0; i < 600; ++i) {
+      loop.tick(0.4F, 0.0F);
+      highest = std::max(highest, loop.plant().state().velocity);
+    }
+    EXPECT_NEAR(loop.plant().state().velocity, 0.4F, 0.05F);
+    return highest;
+  };
+  EXPECT_GT(peak(0.0F), 0.48F);
+  EXPECT_LT(peak(0.5F), 0.44F);
+}
+
+TEST(BalanceControllerTest, DrivingValuesDoNotChangeHowItLiesDown) {
+  const auto reverse = [](const rb::SpeedResponse& driving) {
+    rb::BalanceConfig config;
+    config.speeding_up = driving;
+    config.braking = driving;
+    rb::testing::ClosedLoop loop({}, config);
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    loop.run(3.0F);
+    const rb::LayDownConfig lay_down;
+    for (float t = 0.0F; t < lay_down.reverse_time; t += kDt) {
+      loop.tick(-lay_down.reverse_speed, 0.0F, true);
+    }
+    return loop.plant().state();
+  };
+  const auto slow = reverse({0.3F, 0.0F, 1.0F});
+  const auto fast = reverse({2.0F, 1.0F, 0.0F});
+  EXPECT_FLOAT_EQ(slow.velocity, fast.velocity);
+  EXPECT_FLOAT_EQ(slow.pitch, fast.pitch);
+  EXPECT_LT(fast.velocity, -0.2F);  // enough room for the motors to brake the fall
+}
+
+TEST(BalanceControllerTest, LiesDownWithTheSameSpeedWhileDriving) {
+  const auto speed_before_the_landing = [](float driving) {
+    rb::testing::ClosedLoop loop;
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    loop.run(3.0F, driving);
+    rb::LayDown lay_down;
+    lay_down.start();
+    float last_angle = loop.plant().state().left_wheel_angle;
+    for (int i = 0; i < 1000 && !lay_down.lowering(); ++i) {
+      loop.tick(lay_down.targetVelocity(), 0.0F, lay_down.reversing());
+      const auto& state = loop.plant().state();
+      lay_down.update(state.pitch, state.pitch_rate, (state.left_wheel_angle - last_angle) / kDt,
+                      kDt);
+      last_angle = state.left_wheel_angle;
+    }
+    EXPECT_TRUE(lay_down.lowering());
+    return loop.plant().state().velocity;
+  };
+  const float standing = speed_before_the_landing(0.0F);
+  EXPECT_LT(standing, -0.2F);
+  EXPECT_NEAR(speed_before_the_landing(0.5F), standing, 0.04F);
+  EXPECT_NEAR(speed_before_the_landing(-0.5F), standing, 0.04F);
+}
+
 TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
   rb::BalanceController controller;
   auto in = input(0.0F);
   in.target_velocity = 1.0F;
   rb::BalanceConfig config;
   config.max_velocity = 0.4F;
-  config.max_acceleration = 100.0F;
+  config.speeding_up.acceleration = 100.0F;
   config.pitch_gains.kp = 5.0F;
   controller.setConfig(config);
   EXPECT_FLOAT_EQ(controller.update(in).ramped_velocity, 0.4F);

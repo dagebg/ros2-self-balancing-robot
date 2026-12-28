@@ -3,6 +3,7 @@
 import json
 import struct
 
+import pytest
 import tune
 
 
@@ -80,3 +81,30 @@ def test_a_session_continues_where_it_stopped(tmp_path, monkeypatch):
     again.state["finished"] = True
     again.save()
     assert tune.Session.last_unfinished() is None
+
+
+def test_restless_is_the_share_of_the_time_in_which_it_trembles():
+    calm = [2.0, -2.0] * 500
+    assert tune.restless(calm) == 0
+    assert tune.restless([30.0, -30.0] * 500) == 1
+    assert 0.4 < tune.restless(calm + [30.0, -30.0] * 500) < 0.6
+
+
+def test_stops_if_the_firmware_does_not_know_a_value(tmp_path):
+    tuner = tune.Tuner(tune.Session(tmp_path / "session"), None, None)
+    with pytest.raises(SystemExit, match="Firmware"):
+        tuner._handle("ERR set: unknown parameter or bad value")
+
+
+def test_long_drives_show_the_overshoot():
+    counts = lambda speed: speed * tune.TICK / tune.METRES_PER_COUNT  # noqa: E731
+    ticks, position = [], 0.0
+    for sign in (1, -1):
+        for real in [0.1] * 100 + [0.6] * 100 + [0.36] * 200:
+            position += sign * counts(real)
+            sides = dict.fromkeys(("left_ticks", "right_ticks"), round(position))
+            ticks.append({"rate": 0.0, "speed": sign * 0.4, "turn": 0.0, **sides})
+    metrics = tune.evaluate({"long": ticks}, {"max_vel": 0.4})
+    assert metrics["speed_over"] == pytest.approx(0.5, abs=0.06)
+    assert metrics["speed_low"] == pytest.approx(0.9, abs=0.06)
+    assert metrics["speed_time"] == pytest.approx(0.5, abs=0.05)

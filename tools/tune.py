@@ -34,9 +34,12 @@ FIELDS = ("pitch", "rate", "yaw", "left", "right", "left_ticks", "right_ticks", 
 SCALES = (0.01, 0.1, 0.1, 0.001, 0.001, 1, 1, 0.001, 0.001)
 
 START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
-START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04, "lean_ff": 1.0})
-START.update({"max_vel": 0.3, "max_acc": 0.5, "max_lean": math.radians(10), "yaw_acc": 6.0})
-START.update({"lean_ff": 0.5, "lean_smooth": 0.3})
+START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04})
+START.update({"max_vel": 0.3, "max_acc": 0.7, "max_lean": math.radians(10), "yaw_acc": 6.0})
+START.update({"lean_ff": 0.7, "lean_smooth": 0.3, "vel_lag": 0.4})
+START.update({"brake_acc": 0.9, "brake_ff": 0.85, "brake_lag": 0.3})
+STAND = {"stand_ki": 14.0, "stand_fric": 0.02}  # instead of pitch_ki and friction, standing still
+START.update(STAND)
 # The two values of each parameter in the plan, around the current ones.
 FACTORS = {
     "pitch_kp": (3.3, 4.6),
@@ -47,19 +50,23 @@ FACTORS = {
     "yaw_kp": (0.11, 0.18),
     "yaw_ki": (0.4, 0.7),
     "friction": (0.0, 0.04),
-    "lean_ff": (0.2, 0.8),
+    "lean_ff": (0.4, 1.0),
     "lean_smooth": (0.15, 0.45),
-    "max_acc": (0.4, 0.7),
+    "max_acc": (0.5, 0.9),
 }
 BROKEN = 1.6  # a score this bad with the current values means that something came loose
 # Metric: (weight, smallest value that still counts as a difference)
 METRICS = {
     "stand_shake": (2, 2.0),  # [deg/s] rms of the pitch rate
+    "stand_restless": (0, 0.02),  # share of the time in which it trembles, for information
     "stand_drift": (1, 0.03),  # [m]
     "push_peak": (1, 2.0),  # [deg]
     "push_settle": (1, 0.4),  # [s]
     "drive_error": (2, 0.05),  # mean speed error / speed
     "drive_shake": (2, 4.0),  # [deg/s] rms of the fast part of the pitch rate
+    "speed_over": (0, 0.1),  # highest speed above the command, as a share of it
+    "speed_low": (0, 0.1),  # the lowest speed after that, as a share of the command
+    "speed_time": (0, 0.3),  # [s] until 90 % of the command
     "tap_shake": (3, 4.0),  # the same during short key presses
     "turn_error": (1, 0.05),
     "turn_shake": (1, 2.0),
@@ -133,6 +140,16 @@ def fast_part(values, window=50):
     return result
 
 
+def restless(values, window=60, limit=15.0):
+    """Share of the time in which the rms over 0.3 s is above the limit."""
+    squares = [v * v for v in values]
+    total, count = sum(squares[:window]), 0
+    for i in range(window, len(squares)):
+        count += total > window * limit**2
+        total += squares[i] - squares[i - window]
+    return count / max(1, len(squares) - window)
+
+
 def ramp(targets, rate):
     value, result = 0.0, []
     for target in targets:
@@ -147,6 +164,7 @@ def evaluate(parts, parameters):
     if "stand" in parts:
         ticks, speed = parts["stand"], speeds(parts["stand"])
         result["stand_shake"] = rms(t["rate"] for t in ticks)
+        result["stand_restless"] = restless([t["rate"] for t in ticks])
         result["stand_drift"] = abs(sum(speed) * TICK)
     pushes = [parts[name] for name in ("push+", "push-") if name in parts]
     if pushes:
@@ -166,6 +184,21 @@ def evaluate(parts, parameters):
         error = [abs(w - v) for w, v in zip(wanted, speeds(ticks))]
         result["drive_error"] = sum(error) / len(error) / max(0.05, max(map(abs, wanted)))
         result["drive_shake"] = rms(fast_part([t["rate"] for t in ticks]))
+    if "long" in parts:
+        drives = [
+            [
+                sign * v
+                for t, v in zip(parts["long"], speeds(parts["long"]))
+                if sign * t["speed"] > 0
+            ]
+            for sign in (1, -1)
+        ]
+        speed, peaks = parameters["max_vel"], [drive.index(max(drive)) for drive in drives]
+        result["speed_over"] = mean([max(drive) / speed - 1 for drive in drives])
+        result["speed_low"] = mean([min(d[peak:]) / speed for d, peak in zip(drives, peaks)])
+        result["speed_time"] = TICK * mean(
+            [sum(v < 0.9 * speed for v in d[: peak + 1]) for d, peak in zip(drives, peaks)]
+        )
     if "tap" in parts:
         result["tap_shake"] = rms(fast_part([t["rate"] for t in parts["tap"]]))
     if "curve" in parts:
@@ -289,6 +322,8 @@ class Session:
 class Tuner:
     stand_time = 3.0  # [s]
 
+    takes_over = True  # False: the person drives in the web app
+
     def __init__(self, session, voice, keyboard):
         self.session, self.voice, self.keyboard = session, voice, keyboard
         self.robot, self.state, self.next_tick, self.active = None, "0", 0, {}
@@ -300,8 +335,9 @@ class Tuner:
         while True:
             try:
                 self.robot = Robot(self._handle)
-                self.robot.send("disarm")
-                self.robot.wait_for("arm/disarm:")
+                if self.takes_over:
+                    self.robot.send("disarm")
+                    self.robot.wait_for("arm/disarm:")
                 self.robot.send(f"stream {self.next_tick}")  # also what was missed before
                 self.robot.wait_for("stream from")
                 self.active = {}
@@ -329,6 +365,10 @@ class Tuner:
     def _handle(self, line):
         """Saves every line at once, collects the ticks and watches the robot's state."""
         self.session.log(line)
+        if "set: unknown parameter" in line:  # all sets of values would be the same
+            raise SystemExit(
+                "Der Roboter kennt einen der Werte nicht. Bitte die Firmware erneuern."
+            )
         state = re.search(r" state (\d) pitch", line)
         if state:
             self.state = state[1]
@@ -438,6 +478,12 @@ class Tuner:
                 (1.4, "drive 0 0"),
                 (1.4, f"drive {-speed} 0"),
                 (1.4, "drive 0 0"),
+            ],
+            "long": [
+                (2.2, f"drive {speed} 0"),
+                (1.8, "drive 0 0"),
+                (2.2, f"drive {-speed} 0"),
+                (1.8, "drive 0 0"),
             ],
             "turn": [(1.0, "drive 0 1.5"), (1.0, "drive 0 -1.5"), (0.8, "drive 0 0")],
             "tap": [

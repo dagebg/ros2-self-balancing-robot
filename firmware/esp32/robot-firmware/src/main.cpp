@@ -341,7 +341,7 @@ void streamRecording() {
 
 /// The parameter with this name, or nullptr.
 float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name) {
-  const std::array<std::pair<std::string_view, float*>, 16> parameters{
+  const std::array<std::pair<std::string_view, float*>, 22> parameters{
       {{"pitch_kp", &c.pitch_gains.kp},
        {"pitch_ki", &c.pitch_gains.ki},
        {"pitch_kd", &c.pitch_gains.kd},
@@ -350,14 +350,20 @@ float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name)
        {"yaw_kp", &c.yaw_rate_gains.kp},
        {"yaw_ki", &c.yaw_rate_gains.ki},
        {"max_vel", &c.max_velocity},
-       {"max_acc", &c.max_acceleration},
+       {"max_acc", &c.speeding_up.acceleration},
        {"max_lean", &c.max_lean},
        {"max_yaw", &c.max_yaw_rate},
        {"yaw_acc", &c.max_yaw_acceleration},
        {"max_steer", &c.max_steering},
-       {"lean_ff", &c.lean_feedforward},
+       {"lean_ff", &c.speeding_up.feedforward},
        {"lean_smooth", &c.lean_smoothing},
-       {"friction", &c.friction}}};
+       {"vel_lag", &c.speeding_up.lag},
+       {"brake_acc", &c.braking.acceleration},
+       {"brake_ff", &c.braking.feedforward},
+       {"brake_lag", &c.braking.lag},
+       {"friction", &c.friction},
+       {"stand_ki", &c.stand_pitch_ki},
+       {"stand_fric", &c.stand_friction}}};
   for (const auto& [known, value] : parameters) {
     if (known == name) {
       return value;

@@ -67,7 +67,7 @@ class ClosedLoop {
     }
   }
 
-  void tick(float target_velocity, float target_yaw_rate) {
+  void tick(float target_velocity, float target_yaw_rate, bool lying_down = false) {
     const Attitude attitude = estimate();
     const SafetyUpdate safety = safety_.update(attitude.pitch, true, kDt);
     if (safety.started_balancing) {
@@ -92,6 +92,7 @@ class ClosedLoop {
       input.forward_velocity = twist.linear;
       input.target_velocity = target_velocity;
       input.target_yaw_rate = target_yaw_rate;
+      input.lying_down = lying_down;
       input.dt = kDt;
       command = controller_.update(input);
     }
