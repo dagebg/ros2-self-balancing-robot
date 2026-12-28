@@ -7,6 +7,7 @@ tools/series.py --blocks 5    fewer repetitions than the usual 10
 tools/series.py --straight    without turning and curves, needs only a straight lane
 tools/series.py --stand       which values stand most quietly? It stays on the spot
 tools/series.py --blind       shows sets of values for standing without naming them, you give marks
+tools/series.py --check       does it still drive as well with softer values while standing?
 tools/series.py --taps        many weak and strong pushes, to find play and compliance
 
 In every run the robot stands up from the floor, stands still, gets two pushes from its motors,
@@ -70,13 +71,19 @@ BLIND_VARIANTS = {
     "in between": {"stand_ki": 20.0, "stand_fric": 0.02},
     "quiet": {"stand_ki": 14.0, "stand_fric": 0.02},
 }
+CHECK_VARIANTS = {
+    "same everywhere": {"stand_ki": START["pitch_ki"], "stand_fric": START["friction"]},
+    "softer standing": {},
+    "softer standing, calculated": VARIANTS["calculated"],
+}
 KINDS = {
     "drive": VARIANTS,
     "stand": STAND_VARIANTS,
     "blind": BLIND_VARIANTS,
+    "check": CHECK_VARIANTS,
     "taps": {"taps": {}},
 }
-BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "taps": 1}
+BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "check": 6, "taps": 1}
 STAND_PARTS = ("stand", "push+", "push-")
 TAPS = [  # [share of full command], each 15 times in random order
     sign * strength for strength in (0.08, 0.15, 0.25, 0.35) for sign in (1, -1)
@@ -379,7 +386,7 @@ class Series(Tuner):
         self.stand_up()
         try:
             parts = STRAIGHT_PARTS if self.session.state["straight"] else ALL_PARTS
-            self.trial({**best, **VARIANTS[name]}, parts, name)
+            self.trial({**best, **KINDS[self.kind][name]}, parts, name)
         except Bumped:
             bumped = True
         self.use(best)
@@ -429,11 +436,14 @@ def main():
     kinds.add_argument("--straight", action="store_true", help="no turning, no curves")
     kinds.add_argument("--stand", action="store_true", help="which values stand most quietly")
     kinds.add_argument("--blind", action="store_true", help="you give marks without knowing")
+    kinds.add_argument("--check", action="store_true", help="driving with softer standing")
     kinds.add_argument("--taps", action="store_true", help="many weak and strong pushes")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
 
-    kind = next((name for name in ("stand", "blind", "taps") if getattr(options, name)), "drive")
+    kind = next(
+        (name for name in ("stand", "blind", "check", "taps") if getattr(options, name)), "drive"
+    )
     folder = None if options.new else last_unfinished(kind)
     if folder:
         print(f"Setze {folder.name} fort.")

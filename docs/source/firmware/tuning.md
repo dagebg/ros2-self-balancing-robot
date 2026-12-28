@@ -12,6 +12,7 @@ the Raspberry Pi is not needed. The tools need only Python 3.
 | `tools/series.py` | repeat one experiment many times in random order, for statistics |
 | `tools/series.py --stand` | find the values with which it stands most quietly |
 | `tools/series.py --blind` | judge sets of values by eye, without knowing which one it is |
+| `tools/series.py --check` | compare driving with and without the softer values for standing |
 
 The robot switches its motors off when it hears nothing from the tool for a second.
 
