@@ -24,7 +24,7 @@ BalanceController::BalanceController(const BalanceConfig& config) noexcept
       pitch_pid_(config.pitch_gains, symmetric(1.0F)),
       velocity_pid_(config.velocity_gains, symmetric(config.max_lean)),
       yaw_rate_pid_(config.yaw_rate_gains, symmetric(config.max_steering)),
-      velocity_ramp_(config.max_acceleration),
+      velocity_ramp_(config.speeding_up.acceleration),
       yaw_rate_ramp_(config.max_yaw_acceleration),
       velocity_filter_(config.velocity_filter_time) {}
 
@@ -37,6 +37,12 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   const float yaw_rate_cmd =
       clampFinite(input.target_yaw_rate, -config_.max_yaw_rate, config_.max_yaw_rate);
   const float previous_velocity = velocity_ramp_.value();
+  const bool braking = velocity_cmd * previous_velocity < 0.0F ||
+                       std::fabs(velocity_cmd) < std::fabs(previous_velocity);
+  const SpeedResponse& response = input.lying_down ? config_.lying_down
+                                  : braking        ? config_.braking
+                                                   : config_.speeding_up;
+  velocity_ramp_.setMaxRate(response.acceleration);
   output.ramped_velocity = velocity_ramp_.update(velocity_cmd, dt);
   output.ramped_yaw_rate = yaw_rate_ramp_.update(yaw_rate_cmd, dt);
 
@@ -48,11 +54,10 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
         dt / (config_.lean_smoothing + dt) * (acceleration - smooth_acceleration_);
   }
   if (dt > 0.0F) {
-    expected_velocity_ +=
-        dt / (config_.velocity_lag + dt) * (output.ramped_velocity - expected_velocity_);
+    expected_velocity_ += dt / (response.lag + dt) * (output.ramped_velocity - expected_velocity_);
   }
   output.target_pitch = std::clamp(velocity_pid_.update(expected_velocity_, velocity, dt) +
-                                       config_.lean_feedforward * smooth_acceleration_ / kGravity,
+                                       response.feedforward * smooth_acceleration_ / kGravity,
                                    -config_.max_lean, config_.max_lean);
 
   constexpr float kNoCommand = 0.01F;
@@ -129,7 +134,6 @@ void BalanceController::setConfig(const BalanceConfig& config) noexcept {
   velocity_pid_.setLimits(symmetric(config.max_lean));
   yaw_rate_pid_.setGains(config.yaw_rate_gains);
   yaw_rate_pid_.setLimits(symmetric(config.max_steering));
-  velocity_ramp_.setMaxRate(config.max_acceleration);
   yaw_rate_ramp_.setMaxRate(config.max_yaw_acceleration);
 }
 

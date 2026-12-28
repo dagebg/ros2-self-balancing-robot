@@ -14,6 +14,13 @@ namespace robot::balance {
 /// Controller loops with tunable gains.
 enum class Loop : std::uint8_t { kPitch = 0, kVelocity = 1, kYawRate = 2 };
 
+/// How the speed follows a command.
+struct SpeedResponse {
+  float acceleration = 0.7F;  ///< [m/s^2] ramp
+  float feedforward = 0.7F;   ///< lean at once for the acceleration of the ramp (1 = a / g)
+  float lag = 0.4F;           ///< [s] the robot leans first and follows the ramp this much later
+};
+
 struct BalanceConfig {
   // Tuned on the robot with tools/tune.py. Seven times higher pitch gains work on the
   // WheeledPendulum model, but make the real robot oscillate.
@@ -24,13 +31,13 @@ struct BalanceConfig {
   float max_lean = degToRad(10.0F);    ///< [rad] largest lean the velocity loop may request
   float max_velocity = 0.5F;           ///< [m/s] commands are clamped to this
   float max_yaw_rate = 2.0F;           ///< [rad/s]
-  float max_acceleration = 0.7F;       ///< [m/s^2] velocity command ramp
   float max_yaw_acceleration = 6.0F;   ///< [rad/s^2] yaw-rate command ramp
   float max_steering = 0.3F;           ///< largest share of the motor command used for turning
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
-  float lean_feedforward = 0.7F;       ///< lean at once for the commanded acceleration (1 = a / g)
+  SpeedResponse speeding_up;
+  SpeedResponse braking{0.9F, 0.85F, 0.3F};
+  SpeedResponse lying_down{0.5F, 0.5F, 0.0F};  ///< the landing was tuned with the speed it gives
   float lean_smoothing = 0.3F;  ///< [s] low-pass on that lean, so that short commands do not jerk
-  float velocity_lag = 0.4F;    ///< [s] the robot follows the ramp this much later
   float friction = 0.04F;       ///< motor command that overcomes the gearbox friction
 
   // Standing still needs less, otherwise the play in the gearbox makes the robot tremble.
@@ -47,6 +54,7 @@ struct BalanceInput {
   float forward_velocity = 0.0F;  ///< [m/s] over ground (see Odometry)
   float target_velocity = 0.0F;   ///< [m/s] commanded
   float target_yaw_rate = 0.0F;   ///< [rad/s] commanded
+  bool lying_down = false;        ///< drives backwards to lie down
   float dt = 0.0F;                ///< [s] since the previous update
 };
 

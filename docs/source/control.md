@@ -111,7 +111,8 @@ forward, smoothed over 0.3 s so that short commands do not shake the robot.
 The robot has to lean before it accelerates, so it always follows the ramp late. The velocity loop
 therefore compares the speed with the ramp delayed by 0.4 s. Otherwise it pushes harder to make up
 for a delay that is unavoidable: at a command of 0.4 m/s the robot then overshot by 28 % and slowed
-down again. With the delay it drives 0.5 m/s with 8 % overshoot (4 runs each).
+down again. With the delay it drives 0.5 m/s with 8 % overshoot (4 runs each). Speeding up, braking
+and driving backwards to lie down each have their own values (`SpeedResponse`).
 
 ### Default gains
 

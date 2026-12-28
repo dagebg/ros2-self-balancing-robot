@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "balance_core/balance_controller.hpp"
+#include "balance_core/lay_down.hpp"
 #include "closed_loop.hpp"
 
 namespace {
@@ -69,7 +70,7 @@ TEST(BalanceControllerTest, CommandsAreRampedAndClamped) {
   auto in = input(0.0F);
   in.target_velocity = 5.0F;  // far above max_velocity
   const auto first = controller.update(in);
-  EXPECT_NEAR(first.ramped_velocity, controller.config().max_acceleration * kDt, 1e-6F);
+  EXPECT_NEAR(first.ramped_velocity, controller.config().speeding_up.acceleration * kDt, 1e-6F);
   for (int i = 0; i < 1000; ++i) {
     controller.update(in);
   }
@@ -100,12 +101,12 @@ TEST(BalanceControllerTest, NonFiniteCommandsAreTreatedAsZero) {
 
 TEST(BalanceControllerTest, LeansAtOnceForTheCommandedAcceleration) {
   rb::BalanceConfig config;
-  config.lean_feedforward = 1.0F;
+  config.speeding_up.feedforward = 1.0F;
   config.lean_smoothing = 0.0F;
   rb::BalanceController controller(config);
   auto in = input(0.0F);
   in.target_velocity = 0.2F;
-  const float expected = config.max_acceleration / rb::kGravity;
+  const float expected = config.speeding_up.acceleration / rb::kGravity;
   EXPECT_NEAR(controller.update(in).target_pitch, expected, 0.002F);
 }
 
@@ -168,7 +169,7 @@ TEST(BalanceControllerTest, ChangesBetweenSoftAndSharpWithoutAJump) {
 TEST(BalanceControllerTest, DoesNotOvershootIfItMayFollowTheRampLater) {
   const auto peak = [](float velocity_lag) {
     rb::BalanceConfig config;
-    config.velocity_lag = velocity_lag;
+    config.speeding_up.lag = velocity_lag;
     rb::testing::ClosedLoop loop({}, config);
     loop.calibrate();
     EXPECT_TRUE(loop.armAndStart());
@@ -184,13 +185,35 @@ TEST(BalanceControllerTest, DoesNotOvershootIfItMayFollowTheRampLater) {
   EXPECT_LT(peak(0.5F), 0.44F);
 }
 
+TEST(BalanceControllerTest, DrivingValuesDoNotChangeHowItLiesDown) {
+  const auto reverse = [](const rb::SpeedResponse& driving) {
+    rb::BalanceConfig config;
+    config.speeding_up = driving;
+    config.braking = driving;
+    rb::testing::ClosedLoop loop({}, config);
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    loop.run(3.0F);
+    const rb::LayDownConfig lay_down;
+    for (float t = 0.0F; t < lay_down.reverse_time; t += kDt) {
+      loop.tick(-lay_down.reverse_speed, 0.0F, true);
+    }
+    return loop.plant().state();
+  };
+  const auto slow = reverse({0.3F, 0.0F, 1.0F});
+  const auto fast = reverse({2.0F, 1.0F, 0.0F});
+  EXPECT_FLOAT_EQ(slow.velocity, fast.velocity);
+  EXPECT_FLOAT_EQ(slow.pitch, fast.pitch);
+  EXPECT_LT(fast.velocity, -0.2F);  // enough room for the motors to brake the fall
+}
+
 TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
   rb::BalanceController controller;
   auto in = input(0.0F);
   in.target_velocity = 1.0F;
   rb::BalanceConfig config;
   config.max_velocity = 0.4F;
-  config.max_acceleration = 100.0F;
+  config.speeding_up.acceleration = 100.0F;
   config.pitch_gains.kp = 5.0F;
   controller.setConfig(config);
   EXPECT_FLOAT_EQ(controller.update(in).ramped_velocity, 0.4F);

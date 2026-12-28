@@ -195,6 +195,7 @@ ControlOutput ControlLoop::step(const SensorFrame& frame, const MotionCommand& c
     if (lay_down_.reversing()) {
       input.target_velocity = lay_down_.targetVelocity();
       input.target_yaw_rate = 0.0F;
+      input.lying_down = true;
     }
     input.dt = dt;
     const balance::BalanceOutput result = controller_.update(input);

@@ -78,11 +78,12 @@ CHECK_VARIANTS = {
     "softer standing": {},
     "softer standing, calculated": VARIANTS["calculated"],
 }
+BEFORE = {"max_acc": 0.5, "lean_ff": 0.5, "vel_lag": 0.0}  # one response for everything
+BEFORE.update({"brake_acc": 0.5, "brake_ff": 0.5, "brake_lag": 0.0})
 FAST_VARIANTS = {
-    "0.4 before": {"max_vel": 0.4, "vel_lag": 0.0, "lean_ff": 0.5, "max_acc": 0.5},
-    "0.5 gentle": {"max_vel": 0.5, "vel_lag": 0.5, "lean_ff": 0.5, "max_acc": 0.5},
-    "0.5 brisk": {"max_vel": 0.5, "vel_lag": 0.4, "lean_ff": 0.7, "max_acc": 0.7},
-    "0.5 calculated": {"max_vel": 0.5, "vel_lag": 0.5, "lean_ff": 1.0, "max_acc": 0.7},
+    "0.4 before": {**BEFORE, "max_vel": 0.4},
+    "0.5": {"max_vel": 0.5},
+    "0.5 braking gently": {"max_vel": 0.5, "brake_acc": 0.7, "brake_ff": 0.7, "brake_lag": 0.4},
 }
 KINDS = {
     "drive": VARIANTS,

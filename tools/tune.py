@@ -37,6 +37,7 @@ START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "ve
 START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04})
 START.update({"max_vel": 0.3, "max_acc": 0.7, "max_lean": math.radians(10), "yaw_acc": 6.0})
 START.update({"lean_ff": 0.7, "lean_smooth": 0.3, "vel_lag": 0.4})
+START.update({"brake_acc": 0.9, "brake_ff": 0.85, "brake_lag": 0.3})
 STAND = {"stand_ki": 14.0, "stand_fric": 0.02}  # instead of pitch_ki and friction, standing still
 START.update(STAND)
 # The two values of each parameter in the plan, around the current ones.
