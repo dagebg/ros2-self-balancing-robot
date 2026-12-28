@@ -80,11 +80,11 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   return output;
 }
 
-/// Full values within 50 ms, softer ones slowly after a second of calm. Neither makes a jump.
+/// Full values within 50 ms, softer ones slowly after half a second of calm. Neither makes a jump.
 void BalanceController::updateSharpness(bool busy, float dt) noexcept {
   constexpr float kSharpenTime = 0.05F;
-  constexpr float kCalmTime = 1.0F;
-  constexpr float kSoftenTime = 1.0F;
+  constexpr float kCalmTime = 0.5F;
+  constexpr float kSoftenTime = 0.5F;
   if (!(dt > 0.0F)) {
     return;
   }

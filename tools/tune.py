@@ -34,9 +34,9 @@ FIELDS = ("pitch", "rate", "yaw", "left", "right", "left_ticks", "right_ticks", 
 SCALES = (0.01, 0.1, 0.1, 0.001, 0.001, 1, 1, 0.001, 0.001)
 
 START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
-START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04, "lean_ff": 1.0})
-START.update({"max_vel": 0.3, "max_acc": 0.5, "max_lean": math.radians(10), "yaw_acc": 6.0})
-START.update({"lean_ff": 0.5, "lean_smooth": 0.3, "vel_lag": 0.0})
+START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04})
+START.update({"max_vel": 0.3, "max_acc": 0.7, "max_lean": math.radians(10), "yaw_acc": 6.0})
+START.update({"lean_ff": 0.7, "lean_smooth": 0.3, "vel_lag": 0.4})
 STAND = {"stand_ki": 14.0, "stand_fric": 0.02}  # instead of pitch_ki and friction, standing still
 START.update(STAND)
 # The two values of each parameter in the plan, around the current ones.
@@ -49,9 +49,9 @@ FACTORS = {
     "yaw_kp": (0.11, 0.18),
     "yaw_ki": (0.4, 0.7),
     "friction": (0.0, 0.04),
-    "lean_ff": (0.2, 0.8),
+    "lean_ff": (0.4, 1.0),
     "lean_smooth": (0.15, 0.45),
-    "max_acc": (0.4, 0.7),
+    "max_acc": (0.5, 0.9),
 }
 BROKEN = 1.6  # a score this bad with the current values means that something came loose
 # Metric: (weight, smallest value that still counts as a difference)

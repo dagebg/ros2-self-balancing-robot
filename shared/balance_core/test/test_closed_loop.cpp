@@ -130,9 +130,9 @@ TEST(BalanceControllerTest, IsSoftWhileStandingAndSharpAfterAPushOrACommand) {
   };
   const auto calm = input(0.0F);
   EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
-  run(calm, 0.9F);
+  run(calm, 0.4F);
   EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
-  run(calm, 1.3F);
+  run(calm, 0.8F);
   EXPECT_FLOAT_EQ(controller.sharpness(), 0.0F);
 
   auto push = calm;

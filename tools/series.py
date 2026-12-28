@@ -79,8 +79,8 @@ CHECK_VARIANTS = {
     "softer standing, calculated": VARIANTS["calculated"],
 }
 FAST_VARIANTS = {
-    "0.4 as before": {"max_vel": 0.4},
-    "0.5 gentle": {"max_vel": 0.5, "vel_lag": 0.5},
+    "0.4 before": {"max_vel": 0.4, "vel_lag": 0.0, "lean_ff": 0.5, "max_acc": 0.5},
+    "0.5 gentle": {"max_vel": 0.5, "vel_lag": 0.5, "lean_ff": 0.5, "max_acc": 0.5},
     "0.5 brisk": {"max_vel": 0.5, "vel_lag": 0.4, "lean_ff": 0.7, "max_acc": 0.7},
     "0.5 calculated": {"max_vel": 0.5, "vel_lag": 0.5, "lean_ff": 1.0, "max_acc": 0.7},
 }

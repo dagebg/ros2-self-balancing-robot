@@ -24,13 +24,13 @@ struct BalanceConfig {
   float max_lean = degToRad(10.0F);    ///< [rad] largest lean the velocity loop may request
   float max_velocity = 0.5F;           ///< [m/s] commands are clamped to this
   float max_yaw_rate = 2.0F;           ///< [rad/s]
-  float max_acceleration = 0.5F;       ///< [m/s^2] velocity command ramp
+  float max_acceleration = 0.7F;       ///< [m/s^2] velocity command ramp
   float max_yaw_acceleration = 6.0F;   ///< [rad/s^2] yaw-rate command ramp
   float max_steering = 0.3F;           ///< largest share of the motor command used for turning
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
-  float lean_feedforward = 0.5F;       ///< lean at once for the commanded acceleration (1 = a / g)
+  float lean_feedforward = 0.7F;       ///< lean at once for the commanded acceleration (1 = a / g)
   float lean_smoothing = 0.3F;  ///< [s] low-pass on that lean, so that short commands do not jerk
-  float velocity_lag = 0.0F;    ///< [s] the robot follows the ramp this much later
+  float velocity_lag = 0.4F;    ///< [s] the robot follows the ramp this much later
   float friction = 0.04F;       ///< motor command that overcomes the gearbox friction
 
   // Standing still needs less, otherwise the play in the gearbox makes the robot tremble.

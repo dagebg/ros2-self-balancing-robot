@@ -79,7 +79,7 @@ controller needs a bandwidth well above that, at a 200 Hz loop rate with about 5
 
 ```mermaid
 flowchart LR
-  V["v_cmd"] --> RV["ramp<br/>0.5 m/s²"] --> PV["velocity PID"] -- "target pitch<br/>≤ 10°" --> PP["pitch PID<br/>D = gyro rate"] -- "u" --> MIX
+  V["v_cmd"] --> RV["ramp<br/>0.7 m/s²"] --> PV["velocity PID"] -- "target pitch<br/>≤ 10°" --> PP["pitch PID<br/>D = gyro rate"] -- "u" --> MIX
   W["ω_cmd"] --> RW["ramp<br/>6 rad/s²"] --> PW["yaw-rate PID"] -- "s" --> MIX["left = u − s<br/>right = u + s"]
 ```
 
@@ -108,6 +108,11 @@ the 11 V rail; the controller needs speed reserve beyond the commanded velocity 
 so the velocity limit stays well below that. Part of the lean that an acceleration needs is fed
 forward, smoothed over 0.3 s so that short commands do not shake the robot.
 
+The robot has to lean before it accelerates, so it always follows the ramp late. The velocity loop
+therefore compares the speed with the ramp delayed by 0.4 s. Otherwise it pushes harder to make up
+for a delay that is unavoidable: at a command of 0.4 m/s the robot then overshot by 28 % and slowed
+down again. With the delay it drives 0.5 m/s with 8 % overshoot (4 runs each).
+
 ### Default gains
 
 | Loop | $K_p$ | $K_i$ | $K_d$ |
@@ -122,9 +127,9 @@ between motors and floor is compliant. The gains can be changed at runtime from 
 
 **Standing still** needs softer values, because the play in the gearbox otherwise makes the robot
 tremble: $K_i$ = 14 in the pitch loop and half the friction compensation. In 36 runs with 18 sets of
-values, a smaller $K_i$ clearly reduced the trembling. The robot changes to the softer values within
-a second after a second of calm. A command, or a tilt rate above 50 °/s as after a push, brings the
-full ones back within 50 ms.
+values, a smaller $K_i$ clearly reduced the trembling, and in 18 more the robot drove as well as
+before. It changes to the softer values within half a second after half a second of calm. A command,
+or a tilt rate above 50 °/s as after a push, brings the full ones back within 50 ms.
 
 ### Standing up and lying down
 
