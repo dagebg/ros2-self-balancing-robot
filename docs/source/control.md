@@ -135,9 +135,9 @@ or a tilt rate above 50 °/s as after a push, brings the full ones back within 5
 ### Standing up and lying down
 
 Lying on its front edge at about 27°, the robot stands up by driving at full command under its own
-body until the pitch changes sign. To lie down, it moves back briefly, follows a planned lean to the
-edge and accelerates forwards meanwhile, which brakes the fall (`LayDown`). The fall limit is
-suspended only for these short moments, and disarming works at any time.
+body until the pitch changes sign. To lie down, it comes to a stop, moves back briefly, follows a
+planned lean to the edge and accelerates forwards meanwhile, which brakes the fall (`LayDown`). The
+fall limit is suspended only for these short moments, and disarming works at any time.
 
 ## Safety
 

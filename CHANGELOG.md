@@ -26,6 +26,7 @@ First balance on the real robot, tuned and driven from the web app.
 - Both IMUs are averaged; one whose tilt jumps is ignored within 40 ms and restarted.
 - The top speed is 0.5 m/s, also in the web app, and the fall limit 22 degrees.
 - The robot accelerates faster and hardly overshoots the commanded speed any more.
+- The robot stops before it lies down, so that it lands gently also when it was still driving.
 - Development tools and web app packages are up to date, without known vulnerabilities.
 
 ### Fixed

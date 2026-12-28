@@ -207,6 +207,31 @@ TEST(BalanceControllerTest, DrivingValuesDoNotChangeHowItLiesDown) {
   EXPECT_LT(fast.velocity, -0.2F);  // enough room for the motors to brake the fall
 }
 
+TEST(BalanceControllerTest, LiesDownWithTheSameSpeedWhileDriving) {
+  const auto speed_before_the_landing = [](float driving) {
+    rb::testing::ClosedLoop loop;
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    loop.run(3.0F, driving);
+    rb::LayDown lay_down;
+    lay_down.start();
+    float last_angle = loop.plant().state().left_wheel_angle;
+    for (int i = 0; i < 1000 && !lay_down.lowering(); ++i) {
+      loop.tick(lay_down.targetVelocity(), 0.0F, lay_down.reversing());
+      const auto& state = loop.plant().state();
+      lay_down.update(state.pitch, state.pitch_rate, (state.left_wheel_angle - last_angle) / kDt,
+                      kDt);
+      last_angle = state.left_wheel_angle;
+    }
+    EXPECT_TRUE(lay_down.lowering());
+    return loop.plant().state().velocity;
+  };
+  const float standing = speed_before_the_landing(0.0F);
+  EXPECT_LT(standing, -0.2F);
+  EXPECT_NEAR(speed_before_the_landing(0.5F), standing, 0.04F);
+  EXPECT_NEAR(speed_before_the_landing(-0.5F), standing, 0.04F);
+}
+
 TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
   rb::BalanceController controller;
   auto in = input(0.0F);
