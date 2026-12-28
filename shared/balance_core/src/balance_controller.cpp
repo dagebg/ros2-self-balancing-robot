@@ -47,7 +47,11 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
     smooth_acceleration_ +=
         dt / (config_.lean_smoothing + dt) * (acceleration - smooth_acceleration_);
   }
-  output.target_pitch = std::clamp(velocity_pid_.update(output.ramped_velocity, velocity, dt) +
+  if (dt > 0.0F) {
+    expected_velocity_ +=
+        dt / (config_.velocity_lag + dt) * (output.ramped_velocity - expected_velocity_);
+  }
+  output.target_pitch = std::clamp(velocity_pid_.update(expected_velocity_, velocity, dt) +
                                        config_.lean_feedforward * smooth_acceleration_ / kGravity,
                                    -config_.max_lean, config_.max_lean);
 
@@ -102,6 +106,7 @@ void BalanceController::reset() noexcept {
   yaw_rate_ramp_.reset();
   velocity_filter_.reset();
   smooth_acceleration_ = 0.0F;
+  expected_velocity_ = 0.0F;
 }
 
 void BalanceController::setGains(Loop loop, const PidGains& gains) noexcept {

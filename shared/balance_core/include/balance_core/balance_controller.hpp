@@ -30,6 +30,7 @@ struct BalanceConfig {
   float velocity_filter_time = 0.05F;  ///< [s] low-pass on the measured forward velocity
   float lean_feedforward = 0.5F;       ///< lean at once for the commanded acceleration (1 = a / g)
   float lean_smoothing = 0.3F;  ///< [s] low-pass on that lean, so that short commands do not jerk
+  float velocity_lag = 0.0F;    ///< [s] the robot follows the ramp this much later
   float friction = 0.04F;       ///< motor command that overcomes the gearbox friction
 
   // Standing still needs less, otherwise the play in the gearbox makes the robot tremble.
@@ -99,6 +100,7 @@ class BalanceController {
   SlewRateLimiter velocity_ramp_;
   SlewRateLimiter yaw_rate_ramp_;
   LowPassFilter velocity_filter_;
+  float expected_velocity_ = 0.0F;    ///< [m/s] the ramp as the robot can follow it
   float smooth_acceleration_ = 0.0F;  ///< [m/s^2]
   float sharpness_ = 1.0F;
   float calm_time_ = 0.0F;  ///< [s]

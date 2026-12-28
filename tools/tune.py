@@ -36,7 +36,7 @@ SCALES = (0.01, 0.1, 0.1, 0.001, 0.001, 1, 1, 0.001, 0.001)
 START = {"pitch_kp": 4.0, "pitch_ki": 26.0, "pitch_kd": 0.05, "vel_kp": 0.3, "vel_ki": 0.1}
 START.update({"yaw_kp": 0.12, "yaw_ki": 0.4, "friction": 0.04, "lean_ff": 1.0})
 START.update({"max_vel": 0.3, "max_acc": 0.5, "max_lean": math.radians(10), "yaw_acc": 6.0})
-START.update({"lean_ff": 0.5, "lean_smooth": 0.3})
+START.update({"lean_ff": 0.5, "lean_smooth": 0.3, "vel_lag": 0.0})
 STAND = {"stand_ki": 14.0, "stand_fric": 0.02}  # instead of pitch_ki and friction, standing still
 START.update(STAND)
 # The two values of each parameter in the plan, around the current ones.
@@ -63,6 +63,9 @@ METRICS = {
     "push_settle": (1, 0.4),  # [s]
     "drive_error": (2, 0.05),  # mean speed error / speed
     "drive_shake": (2, 4.0),  # [deg/s] rms of the fast part of the pitch rate
+    "speed_over": (0, 0.1),  # highest speed above the command, as a share of it
+    "speed_low": (0, 0.1),  # the lowest speed after that, as a share of the command
+    "speed_time": (0, 0.3),  # [s] until 90 % of the command
     "tap_shake": (3, 4.0),  # the same during short key presses
     "turn_error": (1, 0.05),
     "turn_shake": (1, 2.0),
@@ -180,6 +183,21 @@ def evaluate(parts, parameters):
         error = [abs(w - v) for w, v in zip(wanted, speeds(ticks))]
         result["drive_error"] = sum(error) / len(error) / max(0.05, max(map(abs, wanted)))
         result["drive_shake"] = rms(fast_part([t["rate"] for t in ticks]))
+    if "long" in parts:
+        drives = [
+            [
+                sign * v
+                for t, v in zip(parts["long"], speeds(parts["long"]))
+                if sign * t["speed"] > 0
+            ]
+            for sign in (1, -1)
+        ]
+        speed, peaks = parameters["max_vel"], [drive.index(max(drive)) for drive in drives]
+        result["speed_over"] = mean([max(drive) / speed - 1 for drive in drives])
+        result["speed_low"] = mean([min(d[peak:]) / speed for d, peak in zip(drives, peaks)])
+        result["speed_time"] = TICK * mean(
+            [sum(v < 0.9 * speed for v in d[: peak + 1]) for d, peak in zip(drives, peaks)]
+        )
     if "tap" in parts:
         result["tap_shake"] = rms(fast_part([t["rate"] for t in parts["tap"]]))
     if "curve" in parts:
@@ -459,6 +477,12 @@ class Tuner:
                 (1.4, "drive 0 0"),
                 (1.4, f"drive {-speed} 0"),
                 (1.4, "drive 0 0"),
+            ],
+            "long": [
+                (2.2, f"drive {speed} 0"),
+                (1.8, "drive 0 0"),
+                (2.2, f"drive {-speed} 0"),
+                (1.8, "drive 0 0"),
             ],
             "turn": [(1.0, "drive 0 1.5"), (1.0, "drive 0 -1.5"), (0.8, "drive 0 0")],
             "tap": [

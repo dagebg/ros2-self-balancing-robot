@@ -165,6 +165,25 @@ TEST(BalanceControllerTest, ChangesBetweenSoftAndSharpWithoutAJump) {
   }
 }
 
+TEST(BalanceControllerTest, DoesNotOvershootIfItMayFollowTheRampLater) {
+  const auto peak = [](float velocity_lag) {
+    rb::BalanceConfig config;
+    config.velocity_lag = velocity_lag;
+    rb::testing::ClosedLoop loop({}, config);
+    loop.calibrate();
+    EXPECT_TRUE(loop.armAndStart());
+    float highest = 0.0F;
+    for (int i = 0; i < 600; ++i) {
+      loop.tick(0.4F, 0.0F);
+      highest = std::max(highest, loop.plant().state().velocity);
+    }
+    EXPECT_NEAR(loop.plant().state().velocity, 0.4F, 0.05F);
+    return highest;
+  };
+  EXPECT_GT(peak(0.0F), 0.48F);
+  EXPECT_LT(peak(0.5F), 0.44F);
+}
+
 TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
   rb::BalanceController controller;
   auto in = input(0.0F);

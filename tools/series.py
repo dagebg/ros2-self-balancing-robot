@@ -9,6 +9,7 @@ tools/series.py --stand       which values stand most quietly? It stays on the s
 tools/series.py --blind       shows sets of values for standing without naming them, you give marks
 tools/series.py --check       does it still drive as well with softer values while standing?
 tools/series.py --feel        you drive in the web app and give marks, without knowing the values
+tools/series.py --fast        how fast can it drive without overshooting?
 tools/series.py --taps        many weak and strong pushes, to find play and compliance
 
 In every run the robot stands up from the floor, stands still, gets two pushes from its motors,
@@ -77,15 +78,22 @@ CHECK_VARIANTS = {
     "softer standing": {},
     "softer standing, calculated": VARIANTS["calculated"],
 }
+FAST_VARIANTS = {
+    "0.4 as before": {"max_vel": 0.4},
+    "0.5 gentle": {"max_vel": 0.5, "vel_lag": 0.5},
+    "0.5 brisk": {"max_vel": 0.5, "vel_lag": 0.4, "lean_ff": 0.7, "max_acc": 0.7},
+    "0.5 calculated": {"max_vel": 0.5, "vel_lag": 0.5, "lean_ff": 1.0, "max_acc": 0.7},
+}
 KINDS = {
     "drive": VARIANTS,
     "stand": STAND_VARIANTS,
     "blind": BLIND_VARIANTS,
     "check": CHECK_VARIANTS,
     "feel": CHECK_VARIANTS,
+    "fast": FAST_VARIANTS,
     "taps": {"taps": {}},
 }
-BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "check": 6, "feel": 3, "taps": 1}
+BLOCKS = {"drive": 10, "stand": 2, "blind": 3, "check": 6, "feel": 3, "fast": 4, "taps": 1}
 FEEL_TIME = 25.0  # [s] of driving before each mark
 STAND_PARTS = ("stand", "push+", "push-")
 TAPS = [  # [share of full command], each 15 times in random order
@@ -420,6 +428,8 @@ class Series(Tuner):
         self.stand_up()
         try:
             parts = STRAIGHT_PARTS if self.session.state["straight"] else ALL_PARTS
+            if self.kind == "fast":
+                parts = ("long", "tap")
             self.trial({**best, **KINDS[self.kind][name]}, parts, name)
         except Bumped:
             bumped = True
@@ -472,6 +482,7 @@ def main():
     kinds.add_argument("--blind", action="store_true", help="you give marks without knowing")
     kinds.add_argument("--check", action="store_true", help="driving with softer standing")
     kinds.add_argument("--feel", action="store_true", help="you drive and give marks")
+    kinds.add_argument("--fast", action="store_true", help="higher speed on a straight lane")
     kinds.add_argument("--taps", action="store_true", help="many weak and strong pushes")
     parser.add_argument("--quiet", action="store_true", help="print only, do not speak")
     options = parser.parse_args()
