@@ -3,6 +3,7 @@
 import json
 import struct
 
+import pytest
 import tune
 
 
@@ -87,3 +88,9 @@ def test_restless_is_the_share_of_the_time_in_which_it_trembles():
     assert tune.restless(calm) == 0
     assert tune.restless([30.0, -30.0] * 500) == 1
     assert 0.4 < tune.restless(calm + [30.0, -30.0] * 500) < 0.6
+
+
+def test_stops_if_the_firmware_does_not_know_a_value(tmp_path):
+    tuner = tune.Tuner(tune.Session(tmp_path / "session"), None, None)
+    with pytest.raises(SystemExit, match="Firmware"):
+        tuner._handle("ERR set: unknown parameter or bad value")

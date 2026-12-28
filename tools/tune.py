@@ -343,6 +343,10 @@ class Tuner:
     def _handle(self, line):
         """Saves every line at once, collects the ticks and watches the robot's state."""
         self.session.log(line)
+        if "set: unknown parameter" in line:  # all sets of values would be the same
+            raise SystemExit(
+                "Der Roboter kennt einen der Werte nicht. Bitte die Firmware erneuern."
+            )
         state = re.search(r" state (\d) pitch", line)
         if state:
             self.state = state[1]
