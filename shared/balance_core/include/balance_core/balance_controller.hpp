@@ -31,6 +31,12 @@ struct BalanceConfig {
   float lean_feedforward = 0.5F;       ///< lean at once for the commanded acceleration (1 = a / g)
   float lean_smoothing = 0.3F;  ///< [s] low-pass on that lean, so that short commands do not jerk
   float friction = 0.04F;       ///< motor command that overcomes the gearbox friction
+
+  // Standing still needs less, otherwise the play in the gearbox makes the robot tremble.
+  float stand_pitch_ki = 14.0F;  ///< replaces pitch_gains.ki
+  float stand_friction = 0.02F;  ///< replaces friction
+  float push_rate = 0.87F;       ///< [rad/s] a faster tilt is a push
+  float push_velocity = 0.12F;   ///< [m/s] standing still is slower than this
 };
 
 struct BalanceInput {
@@ -62,6 +68,9 @@ struct BalanceOutput {
 /// lean angle and the inner pitch loop, running on the gyroscope rate for its D term, produces the
 /// common motor command. Steering is added differentially and is reduced first when the motors
 /// saturate, because balance has priority.
+///
+/// While the robot stands still, softer values apply. A command or a push brings the full ones back
+/// at once.
 class BalanceController {
  public:
   BalanceController() noexcept : BalanceController(BalanceConfig{}) {}
@@ -77,8 +86,12 @@ class BalanceController {
   void setConfig(const BalanceConfig& config) noexcept;
   [[nodiscard]] PidGains gains(Loop loop) const noexcept;
   [[nodiscard]] const BalanceConfig& config() const noexcept { return config_; }
+  /// 0 = the values for standing still, 1 = the full ones.
+  [[nodiscard]] float sharpness() const noexcept { return sharpness_; }
 
  private:
+  void updateSharpness(bool busy, float dt) noexcept;
+
   BalanceConfig config_;
   Pid pitch_pid_;
   Pid velocity_pid_;
@@ -87,6 +100,8 @@ class BalanceController {
   SlewRateLimiter yaw_rate_ramp_;
   LowPassFilter velocity_filter_;
   float smooth_acceleration_ = 0.0F;  ///< [m/s^2]
+  float sharpness_ = 1.0F;
+  float calm_time_ = 0.0F;  ///< [s]
 };
 
 }  // namespace robot::balance

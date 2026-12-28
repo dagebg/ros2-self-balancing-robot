@@ -341,7 +341,7 @@ void streamRecording() {
 
 /// The parameter with this name, or nullptr.
 float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name) {
-  const std::array<std::pair<std::string_view, float*>, 16> parameters{
+  const std::array<std::pair<std::string_view, float*>, 18> parameters{
       {{"pitch_kp", &c.pitch_gains.kp},
        {"pitch_ki", &c.pitch_gains.ki},
        {"pitch_kd", &c.pitch_gains.kd},
@@ -357,7 +357,9 @@ float* balanceParameter(robot::balance::BalanceConfig& c, std::string_view name)
        {"max_steer", &c.max_steering},
        {"lean_ff", &c.lean_feedforward},
        {"lean_smooth", &c.lean_smoothing},
-       {"friction", &c.friction}}};
+       {"friction", &c.friction},
+       {"stand_ki", &c.stand_pitch_ki},
+       {"stand_fric", &c.stand_friction}}};
   for (const auto& [known, value] : parameters) {
     if (known == name) {
       return value;

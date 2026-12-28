@@ -120,6 +120,12 @@ These were tuned on the robot with `tools/tune.py`, which compares parameters in
 Gains found on the rigid model alone (28 / 5 / 0.1) make the real robot oscillate: the connection
 between motors and floor is compliant. The gains can be changed at runtime from the Pi.
 
+**Standing still** needs softer values, because the play in the gearbox otherwise makes the robot
+tremble: $K_i$ = 14 in the pitch loop and half the friction compensation. In 36 runs with 18 sets of
+values, a smaller $K_i$ clearly reduced the trembling. The robot changes to the softer values within
+a second after a second of calm. A command, or a tilt rate above 50 °/s as after a push, brings the
+full ones back within 50 ms.
+
 ### Standing up and lying down
 
 Lying on its front edge at about 27°, the robot stands up by driving at full command under its own

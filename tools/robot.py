@@ -111,7 +111,7 @@ KEY_EVENT = re.compile(
     rb"\x1b(?:\[(?:1;\d+(?::(?P<arrow_event>\d))?)?|O)(?P<arrow>[ABCD])"
     rb"|\x1b\[(?P<code>\d+)(?:;(?P<modifiers>\d+)(?::(?P<event>\d))?)?u"
     rb"|\x1b\[(?P<focus>[IO])"
-    rb"|(?P<plain>[\r\n wasdl])"
+    rb"|(?P<plain>[\r\n wasdl1-6])"
 )
 UNFINISHED = re.compile(rb"\x1b(?:\[[\d;:?]*|O)?$")
 RELEASED = b"3"
@@ -129,6 +129,7 @@ class Keyboard:
         self.open, self.buffer, self.held, self.reports_releases = True, b"", {}, False
         self.space = False  # set when the space bar was pressed
         self.lie_down = False  # set when L was pressed
+        self.digit = None  # the last digit from 1 to 6
         self.terminal = termios.tcgetattr(sys.stdin) if sys.stdin.isatty() else None
         if self.terminal:
             tty.setcbreak(sys.stdin)
@@ -150,10 +151,11 @@ class Keyboard:
             data = os.read(sys.stdin.fileno(), 256)
             self.open = data != b""
             self.buffer += data
-            for event in KEY_EVENT.finditer(self.buffer):
-                off = self._handle(event) or off
             unfinished = UNFINISHED.search(self.buffer)
-            self.buffer = unfinished[0] if unfinished else b""
+            end = unfinished.start() if unfinished else len(self.buffer)
+            for event in KEY_EVENT.finditer(self.buffer[:end]):
+                off = self._handle(event) or off
+            self.buffer = self.buffer[end:]
         now = time.monotonic()
         self.held = {key: until for key, until in self.held.items() if until > now}
         return off
@@ -163,6 +165,8 @@ class Keyboard:
             return True
         if event["plain"] == b" ":
             self.space = True
+        if event["plain"] and event["plain"].isdigit():
+            self.digit = int(event["plain"])
         if event["focus"]:  # another window is active and gets the releases
             self.held.clear()
             return False

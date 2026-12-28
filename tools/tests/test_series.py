@@ -57,5 +57,16 @@ def test_summary_leaves_out_only_what_was_disturbed():
 
 def test_stand_series_covers_all_combinations_around_the_tuned_values():
     assert len(series.STAND_VARIANTS) == 18
-    best = {name: tune.START[name] for name in ("pitch_ki", "friction", "pitch_kd")}
+    best = {name: tune.START[name] for name in ("stand_ki", "stand_fric", "pitch_kd")}
     assert best in series.STAND_VARIANTS.values()
+
+
+def test_blind_series_reports_the_marks_best_first():
+    entries = [
+        {"time": 1, "run": 0, "mark": 4, "variant": "as while driving"},
+        {"time": 2, "run": 1, "mark": 1, "variant": "quiet"},
+        {"time": 3, "run": 2, "mark": 2, "variant": "quiet"},
+    ]
+    text = series.summary(entries)
+    assert text.index("quiet: Note 1.5 [1, 2]") < text.index("as while driving: Note 4.0 [4]")
+    assert tune.STAND in series.BLIND_VARIANTS.values()

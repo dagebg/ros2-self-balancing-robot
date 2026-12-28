@@ -15,6 +15,8 @@ float overcomeFriction(float command, float friction) noexcept {
   constexpr float kSoftZone = 0.05F;
   return std::clamp(command + friction * std::clamp(command / kSoftZone, -1.0F, 1.0F), -1.0F, 1.0F);
 }
+
+float blend(float from, float to, float share) noexcept { return from + share * (to - from); }
 }  // namespace
 
 BalanceController::BalanceController(const BalanceConfig& config) noexcept
@@ -49,6 +51,17 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
                                        config_.lean_feedforward * smooth_acceleration_ / kGravity,
                                    -config_.max_lean, config_.max_lean);
 
+  constexpr float kNoCommand = 0.01F;
+  updateSharpness(std::fabs(output.ramped_velocity) > kNoCommand ||
+                      std::fabs(output.ramped_yaw_rate) > kNoCommand ||
+                      std::fabs(velocity) > config_.push_velocity ||
+                      std::fabs(input.pitch_rate) > config_.push_rate,
+                  dt);
+  PidGains pitch_gains = config_.pitch_gains;
+  pitch_gains.ki = blend(config_.stand_pitch_ki, pitch_gains.ki, sharpness_);
+  pitch_pid_.setGains(pitch_gains);
+  const float friction = blend(config_.stand_friction, config_.friction, sharpness_);
+
   // Inner loop: drive the wheels under the centre of mass. The PID's output has the sign of
   // (target - pitch); tilting forwards beyond the target needs a forward (positive) command.
   const float common = -pitch_pid_.update(output.target_pitch, input.pitch, dt, input.pitch_rate);
@@ -58,12 +71,30 @@ BalanceOutput BalanceController::update(const BalanceInput& input) noexcept {
   const float headroom = std::max(0.0F, 1.0F - std::fabs(common));
   steering = std::clamp(steering, -headroom, headroom);
 
-  output.left = overcomeFriction(common - steering, config_.friction);
-  output.right = overcomeFriction(common + steering, config_.friction);
+  output.left = overcomeFriction(common - steering, friction);
+  output.right = overcomeFriction(common + steering, friction);
   return output;
 }
 
+/// Full values within 50 ms, softer ones slowly after a second of calm. Neither makes a jump.
+void BalanceController::updateSharpness(bool busy, float dt) noexcept {
+  constexpr float kSharpenTime = 0.05F;
+  constexpr float kCalmTime = 1.0F;
+  constexpr float kSoftenTime = 1.0F;
+  if (!(dt > 0.0F)) {
+    return;
+  }
+  calm_time_ = busy ? 0.0F : std::min(calm_time_ + dt, kCalmTime);
+  if (busy) {
+    sharpness_ = std::min(sharpness_ + dt / kSharpenTime, 1.0F);
+  } else if (calm_time_ >= kCalmTime) {
+    sharpness_ = std::max(sharpness_ - dt / kSoftenTime, 0.0F);
+  }
+}
+
 void BalanceController::reset() noexcept {
+  sharpness_ = 1.0F;
+  calm_time_ = 0.0F;
   pitch_pid_.reset();
   velocity_pid_.reset();
   yaw_rate_pid_.reset();
@@ -76,7 +107,7 @@ void BalanceController::reset() noexcept {
 void BalanceController::setGains(Loop loop, const PidGains& gains) noexcept {
   switch (loop) {
     case Loop::kPitch:
-      pitch_pid_.setGains(gains);
+      config_.pitch_gains = gains;  // update() passes them on
       break;
     case Loop::kVelocity:
       velocity_pid_.setGains(gains);
@@ -89,7 +120,6 @@ void BalanceController::setGains(Loop loop, const PidGains& gains) noexcept {
 
 void BalanceController::setConfig(const BalanceConfig& config) noexcept {
   config_ = config;
-  pitch_pid_.setGains(config.pitch_gains);
   velocity_pid_.setGains(config.velocity_gains);
   velocity_pid_.setLimits(symmetric(config.max_lean));
   yaw_rate_pid_.setGains(config.yaw_rate_gains);
@@ -101,7 +131,7 @@ void BalanceController::setConfig(const BalanceConfig& config) noexcept {
 PidGains BalanceController::gains(Loop loop) const noexcept {
   switch (loop) {
     case Loop::kPitch:
-      return pitch_pid_.gains();
+      return config_.pitch_gains;
     case Loop::kVelocity:
       return velocity_pid_.gains();
     case Loop::kYawRate:

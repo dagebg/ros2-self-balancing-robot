@@ -121,6 +121,50 @@ TEST(BalanceControllerTest, OvercomesFrictionInBothDirections) {
   }
 }
 
+TEST(BalanceControllerTest, IsSoftWhileStandingAndSharpAfterAPushOrACommand) {
+  rb::BalanceController controller;
+  const auto run = [&](const rb::BalanceInput& in, float seconds) {
+    for (float t = 0.0F; t < seconds; t += in.dt) {
+      (void)controller.update(in);
+    }
+  };
+  const auto calm = input(0.0F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+  run(calm, 0.9F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+  run(calm, 1.3F);
+  EXPECT_FLOAT_EQ(controller.sharpness(), 0.0F);
+
+  auto push = calm;
+  push.pitch_rate = degToRad(60.0F);
+  auto drive = calm;
+  drive.target_velocity = -0.2F;
+  auto turn = calm;
+  turn.target_yaw_rate = 1.0F;
+  for (const auto& busy : {push, drive, turn}) {
+    run(busy, 0.08F);
+    EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+    run(calm, 3.0F);
+    EXPECT_FLOAT_EQ(controller.sharpness(), 0.0F);
+  }
+  controller.reset();
+  EXPECT_FLOAT_EQ(controller.sharpness(), 1.0F);
+}
+
+TEST(BalanceControllerTest, ChangesBetweenSoftAndSharpWithoutAJump) {
+  rb::BalanceController controller;
+  auto in = input(degToRad(0.5F));
+  float previous = controller.update(in).left;
+  for (int i = 0; i < 1000; ++i) {
+    in.pitch_rate = degToRad(i == 500 ? 55.0F : 0.0F);  // only one tick, back to calm after it
+    const float command = controller.update(in).left;
+    if (i != 500 && i != 501) {
+      EXPECT_NEAR(command, previous, 0.005F) << i;
+    }
+    previous = command;
+  }
+}
+
 TEST(BalanceControllerTest, ConfigCanBeChangedWhileRunning) {
   rb::BalanceController controller;
   auto in = input(0.0F);

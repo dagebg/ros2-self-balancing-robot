@@ -17,7 +17,8 @@ First balance on the real robot, tuned and driven from the web app.
 - `tools/tune.py`: automatic tuning on the robot with a gap-free 200 Hz recording over WiFi, and
   `tools/series.py` for randomised series of repeated experiments.
 - `tools/setup-pi.sh`: sets up a fresh Raspberry Pi and installs locally built images.
-- Friction compensation and acceleration feedforward in the balance controller.
+- Friction compensation and acceleration feedforward in the balance controller, and softer values
+  while the robot stands still.
 
 ### Changed
 
