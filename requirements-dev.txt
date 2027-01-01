@@ -2,7 +2,7 @@
 # Docs dependencies live in docs/requirements.txt.
 clang-format==23.1.8
 clang-tidy==23.1.8
-cmake==4.5.1
+cmake==4.5.2
 gcovr==8.9
 git-cliff==2.14.2
 ninja==1.13.2
